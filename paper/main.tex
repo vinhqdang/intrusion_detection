@@ -1,0 +1,604 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\sloppy
+
+% Model and feature names are written verbatim (underscores are kept as typed).
+\newcommand{\dfn}[1]{\texttt{\detokenize{#1}}}
+
+\journal{Computers \& Security}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Robustness Is Generator-Specific: Client-Side Evasion, Mutation Fingerprints, and Cross-Generator Evaluation of Machine-Learning Network Intrusion Detectors}
+
+\author[buv]{Quang-Vinh Dang\corref{cor1}\fnref{fn1}}
+\cortext[cor1]{Corresponding author.}
+\fntext[fn1]{ORCID: 0000-0002-3877-8024.}
+\ead{vinh.dq4@buv.edu.vn}
+
+\affiliation[buv]{organization={British University Vietnam},
+            city={Hung Yen},
+            country={Vietnam}}
+
+\begin{abstract}
+Adversarial robustness claims for flow-based machine-learning network intrusion detection systems (ML-NIDS) depend on the mutation generator used to produce and to test them. We study an attacker who controls only the client end of a connection and can delay packets, pad client payload, or add packets. We instantiate this threat with two feature-space generators (G1 and G2) and a packet-level generator (P) that mutates raw CIC-IDS2017 captures and re-extracts flows. At a false-positive rate (FPR) of $10^{-3}$, a gradient-boosted tree detector falls from 0.968 clean recall to a packet-level worst-case recall of 0.177. Attack-only adversarial training raises the alarm rate on mutated benign traffic. On packets, the naive defender's mutated-benign FPR is about 2.9 times the baseline's on average (1.6 to 5.4 times per seed) and above the baseline on all ten seeds. Symmetric augmentation brings this excess down under P, but robustness does not transfer across generators. A detector trained with G1 and G2 reaches 0.93 worst-case recall under G1 and G2 but 0.49 under P, while a packet-level oracle reaches 0.83 under P but 0.46 under G1. Robustness depends on both the budget and the generator: Zaro's small-radius result is reproduced only for G1 in feature space at a multiplier of 1.5. We propose an evaluation protocol that reports a mutated-benign FPR control and cross-generator held-out recall. Scope: one XGBoost configuration, two days of CIC-IDS2017 packet captures, two flow-feature datasets, and three generators built for this study.
+\end{abstract}
+
+\begin{keyword}
+adversarial robustness \sep network intrusion detection \sep flow features \sep adversarial training \sep evasion \sep cross-generator evaluation
+\end{keyword}
+
+\end{frontmatter}
+
+%==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Machine-learning network intrusion detection systems (ML-NIDS) that classify bidirectional flows routinely report area under the ROC curve (AUROC) close to 1 on the CIC datasets. Deployment, however, requires strict operating points, where the false-positive rate (FPR) is at most $10^{-3}$, and resistance to manipulations that an attacker can carry out with little effort. A detector that scores well on a clean test set can still be defeated by an attacker who changes the timing or the size of its traffic without changing what the attack does. Apruzzese et al.\ argue that real attackers rarely compute gradients and instead use simple, practical manipulations~\cite{apruzzese2022gradients}, which makes this threat the relevant one for operations.
+
+Adversarial training is the most common defence proposed against such manipulations. Vitorino et al.\ train multilayer perceptrons and random forests with perturbation patterns that they generate in a realistic way and report improved robustness~\cite{vitorino2022a2pm}. Their enterprise benchmark trains RF, XGBoost, LightGBM and EBM models with constrained adversarial examples, and reports no increase in false alarms on clean benign traffic~\cite{vitorino2024benchmark}. A related paper combines feature selection with adversarial training and reports no loss in clean performance~\cite{vitorino2024feature}. These studies measure false alarms on unmutated benign traffic and evaluate robustness against the generator that produced the training data. elShehaby and Matrawy take a different route: they score flow features by how far they can be manipulated and mask the most manipulable ones, without adversarial training~\cite{elshehaby2024}.
+
+Two recent papers bracket the effect size. Zaro reports that tree ensembles and neural models (random forest, XGBoost, a 1D-CNN and an FT-Transformer) keep 90.9 to 99.7 per cent detection at 1 per cent FPR under a two-sided $L_\infty$ perturbation of 42 attacker-controllable features, bounded at $\varepsilon \leq 0.2$ in standardised signed-log space, and that leave-one-attack-out detection is far lower~\cite{zaro2026}. Domico et al.\ use reinforcement-learning policies to craft flow-level perturbations of bytes, packets and delay against black-box detectors, and they study alert inflation, in which benign-looking traffic is perturbed to raise the false-alarm rate~\cite{domico2026}. The two results are not directly comparable, because they use different operating points, perturbation models and budgets. The open question is at which budget a detector breaks under a realistic client-side threat, and whether a defence tuned against one generator protects against another.
+
+Our study addresses this question in four steps. We define a client-side-only threat model that permits delay, padding up to the maximum segment size, and packet insertion, but never reduction and never a change to server packets (Section~\ref{sec:method}). We instantiate it with three generators: G1 and G2 act on CICFlowMeter-style feature vectors, and P mutates raw packets and re-extracts the flow features with our own extractor. We then evaluate a set of defenders under all three generators at 21 budgets, using 10 seeds, and we report both recall and the false-alarm rate on mutated benign traffic. The contributions are as follows.
+
+\begin{itemize}
+\item[C1.] \textbf{Threat model and three generators.} A client-side-only threat model instantiated by G1 (proportional, feature space), G2 (additive and coupled, feature space) and P (packet level, on raw CIC-IDS2017 captures with causal timing and re-extraction). P comes with a CICFlowMeter-style extractor and a label join to the CIC flow table.
+\item[C2.] \textbf{Mutated-benign FPR control.} Naive attack-only adversarial training raises the FPR on mutated benign traffic. Under G1 and under G2 the mutated-benign FPR is about 10.5 times that of the baseline, and under P it is 2.9 times on average (1.6 to 5.4 times per seed). In feature space it is 14 to 330 times the nominal FPR. To our knowledge, prior adversarial-training studies for NIDS measure false alarms only on unmutated benign data.
+\item[C3.] \textbf{Cross-generator protocol.} A detector trained with G1 and G2 reaches 0.93 worst-case recall under G1 and G2 but 0.49 under P. A packet-level oracle reaches 0.83 under P but 0.46 under G1. Feature-space generators are far from P, with a fingerprint AUROC of about 0.98 between G and P. To our knowledge, cross-generator transfer has not been reported for NIDS adversarial training.
+\item[C4.] \textbf{Budget- and generator-resolved reconciliation.} Small budgets ($m = 1.5$) agree with the high robustness that Zaro reports, but only for G1 in feature space. Under G2, and on packets, the baseline already loses recall at that budget. Removing client-controllable features costs 0.38 matched-FPR clean recall on CIC-IDS2017, and on packets the remaining columns give a detector whose threshold cannot be set at a strict FPR.
+\end{itemize}
+
+The client-side threat needs no cooperation from the server. A client can wait longer before sending a packet, send more bytes in its own packets, or send extra packets, and the server's replies follow from those choices. A detector that treats server-side flow statistics as fixed evidence therefore inherits the client's control over much of the feature vector. The operator's question is whether a detector keeps its strict-FPR recall when the attacker spends a bounded budget on timing, padding and packet insertion. We answer it at the level of flows and check the answer on raw packets, where the features are recomputed from the traffic rather than mutated by formula.
+
+We also include a secondary Stackelberg cost lens (Section~\ref{sec:cost}). It shows how the chosen detector depends on the detector set and on a share of mutated-looking benign traffic. Its operating points lie on the boundary of the search grid, so its numbers are illustrative and are not a basis for the main claims.
+
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews flow-based NIDS evaluation, adversarial attacks and defences, and generator overfitting in adversarial training. Section~\ref{sec:method} defines the threat model, the generators, the packet pipeline, the defenders and the evaluation protocol. Section~\ref{sec:results} reports the packet-level results, the feature-space extension and the cost lens. Section~\ref{sec:discussion} discusses implications and limitations. Section~\ref{sec:conclusion} concludes.
+
+%==============================================================================
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{Flow-based NIDS and evaluation pitfalls}
+
+CICFlowMeter converts captured packets into bidirectional flow records with about 80 statistical features. The CIC-IDS2017 and CSE-CIC-IDS2018 datasets publish flow tables, and CIC-IDS2017 also publishes the raw captures~\cite{sharafaldin2018}. Both datasets have been studied intensively, and several flaws have been reported. Engelen et al.\ report errors in the CICFlowMeter-derived features and in the labels of CIC-IDS2017 and propose corrections~\cite{engelen2021}. Lanvin et al.\ show that these errors produce significant differences in detection performance~\cite{lanvin2023}. Our packet study therefore re-extracts every feature with our own extractor, rather than relying on the published CSV values, and it checks the agreement of the two (Section~\ref{sec:methodpipeline}).
+
+Evaluation practice has also been questioned. Apruzzese et al.\ survey pragmatic assessment of ML-NIDS and argue for realistic operating points, realistic assumptions and attention to deployment conditions~\cite{apruzzese2023sok}. Accuracy averaged over a test set hides the recall that is available at a strict FPR, which is the regime analysts can use. The value of a detector also depends on which attacks it is tested against, so a robustness claim is only as strong as the attack that supports it. We use a strict FPR of $10^{-3}$ as the primary operating point, report a grid of FPRs in the feature-space study, and make the attack explicit in every table.
+
+\subsection{Adversarial attacks on NIDS}
+
+Attacks against NIDS fall into three groups. Problem-space attacks change the traffic itself and recompute the features afterwards. Pierazzi et al.\ formalise this distinction for adversarial machine learning and show that feature-space attacks can be infeasible in the problem space~\cite{pierazzi2020}; an extended version appears in ACM Transactions on Privacy and Security~\cite{cortellazzi2025}. Our packet generator P is a problem-space attack in this sense, although it is restricted to client-side changes and is applied to captured traffic rather than to a live system.
+
+Constrained feature-space attacks enforce domain rules on flow features. Chernikova and Oprea give feasible evasion attacks with dependencies between features, including NIDS examples, and evaluate adversarial training in constrained environments~\cite{chernikova2022}. Sheatsley et al.\ craft adversarial examples for NIDS that respect constraints on feature values~\cite{sheatsley2022}, and Teuffenbach et al.\ account for domain-specific constraints in the same way~\cite{teuffenbach2020}. Packet-level manipulation is less common. Hashemi et al.\ evaluate NIDS under packet-level manipulation~\cite{hashemi2019}.
+
+The realism of such attacks is contested. Apruzzese et al.\ model realistic attacks on NIDS by the attacker's knowledge and access~\cite{apruzzese2022dtrap}, and elShehaby and Matrawy argue that evasion attacks remain impractical against ML-NIDS, particularly when the model is retrained~\cite{elshehaby2023}. Debicha et al.\ review the feasibility of evasion attacks and defences for NIDS~\cite{debicha2023review} and build realistic adversarial botnet attacks against them~\cite{debicha2023advbot}.
+
+Recent work moves toward learned, budget-limited attacks. Domico et al.\ train reinforcement-learning policies that produce flow-level perturbations of bytes, packets and delay, and their abstract reports evasion across detectors and datasets as well as alert inflation~\cite{domico2026}. Zaro evaluates several model families on corrected CIC-IDS2017 under a small $L_\infty$ budget and finds high robustness at that budget~\cite{zaro2026}. These two results are the closest to our budget-resolved question. Domico et al.'s alert-inflation experiment attacks a clean detector. Zaro measures robustness at one small radius only.
+
+Several attack papers report results at a single budget or radius, so the budget at which a defence breaks is often not visible. The strength of a generator is also hard to compare across papers, because feature sets, mutation rules and threat assumptions differ. A consistent comparison fixes the threat model and varies only the generator and the budget, which is the design we adopt in Section~\ref{sec:method}.
+
+\subsection{Defences}
+
+The main defence is adversarial training: augmenting training data with perturbed attack samples. Vitorino et al.\ propose the adaptive perturbation pattern method, which generates realistic perturbations for adversarial learning and reports gains in robustness~\cite{vitorino2022a2pm}. Their benchmark applies adversarial training with perturbed malicious samples only and reports no increase in false alarms on clean benign data~\cite{vitorino2024benchmark}. A second study shows that feature selection combined with adversarial training improves robustness without a loss in clean performance~\cite{vitorino2024feature}. The robust-feature baseline in our study is related to this feature-selection direction, but the clean-recall cost we measure on feature-space data is much larger.
+
+Other defences change the feature set or add detection layers. elShehaby and Matrawy score each flow feature by its manipulability and mask features with high scores~\cite{elshehaby2024}. Debicha et al.\ detect adversarial flows with transfer learning across several adversarial detectors~\cite{debicha2023tad}. Tafreshian and Zhang combine adversarial training with other measures and report false-alarm changes on clean data only~\cite{tafreshian2025}. Because such defences are usually tested against the attack they were trained on, we test them against a second generator below.
+
+\subsection{Generator overfitting and shortcuts in adversarial training}
+
+Adversarial training can learn artefacts of the perturbation method rather than the robustness the method is meant to provide. Kurakin et al.\ show label leaking, in which adversarial examples built with the true label let a model learn to detect the perturbation~\cite{kurakin2016}. Wong et al.\ show catastrophic overfitting for single-step attacks~\cite{wong2020}. Raghunathan et al.\ show that adversarial training can hurt clean generalisation~\cite{raghunathan2019}. For malware, Bostani et al.\ show that the effectiveness of adversarial training depends on the data, the features, the classifier and the realism of the attack, and they list evaluation pitfalls~\cite{bostani2024}. Labaca-Castro et al.\ report, for malware, that adversarial training with problem-space-informed perturbations hardens classifiers against realizable universal perturbations more effectively than feature-space adversarial training~\cite{labacacastro2021}. The general mechanism, a model learning a shortcut from the generator, is studied in other domains as shortcut learning~\cite{geirhos2020}.
+
+As far as the literature we reviewed shows, the mechanism has not been measured for NIDS in the form we use. Attack-only augmentation teaches a detector that mutated flows are attacks. If the defender never tests benign flows that have been through the same mutation, the false-alarm cost of that lesson is invisible. Our mutated-benign test makes it visible, and cross-generator testing checks whether the robustness is tied to the generator.
+
+\subsection{Security games for operating points}
+
+Stackelberg models of detection place the defender as a leader who commits to an operating point and the attacker as a follower who responds. Lisý et al.\ study randomised operating-point selection in adversarial classification with false-positive and false-negative costs~\cite{lisy2014}. Schlenker et al.\ allocate cyber-security alerts under analyst capacity with a Stackelberg game~\cite{schlenker2017}. We use this framing only as a cost lens for the operating-point choice in Section~\ref{sec:cost}.
+
+%==============================================================================
+\section{Threat Model and Methodology}
+\label{sec:method}
+
+\subsection{Threat model}
+\label{sec:threat}
+
+The attacker controls the client socket of a flow and nothing else. The client is the initiator, so the forward direction is the client's direction. The attacker may:
+\begin{itemize}
+\item delay client packets;
+\item pad client payload up to the maximum segment size (MSS): 1460 bytes for IPv4 TCP, assuming no TCP options (with the timestamp option the payload limit would be 1448 bytes, and we use 1460 as stated), and 1472 bytes for UDP;
+\item insert client packets. For TCP flows with a complete handshake, count adds pure ACKs. Count is a no-op on UDP flows, which never receive count insertions.
+\end{itemize}
+The attacker may not reduce any quantity, may not change a server packet or a server flag, and may not change the server's reaction. Under the packet generator, server packets move in time only causally: a server packet answers an earlier client packet and therefore moves when that client packet moves. A pure client ACK is not delayed on its own; it moves with the causal shift.
+
+We consider two query settings. The strong and greedy attackers query the detector's score (the raw margin, in the case of XGBoost). The transfer attacker has no query access to the defender: it attacks the base XGBoost model and replays the resulting states against each defender. A budget is a non-empty subset of the three groups (timing, length, count) and a multiplier $m \in \{1.5, 2, 5\}$. There are seven subsets and three multipliers, so 21 budgets.
+
+The multiplier has a concrete cost. At $m = 5$, the added delay totals four times the original forward inter-arrival time of the flow, each client data packet can grow to five times its size (capped at the MSS), and the number of forward packets can grow by a factor of five. Such traffic is plausible for brute-force and bot traffic, which is not latency-critical, at the price of throughput. We do not quantify that price, and we do not claim that DDoS or PortScan traffic would tolerate it. Results at $m = 5$ therefore describe a strong client, not a cheap one.
+
+\subsection{Three generators}
+\label{sec:generators}
+
+\paragraph{G1: proportional, feature space} G1 multiplies forward inter-arrival times and the duration by the multiplier. It scales forward packet lengths up to a cap of 1500 bytes, and it scales the forward packet and byte totals for the count group. Derived features are updated by delta rules that keep the offset of original flows, and Fwd Packet Length Std uses the Bhatia--Davis bound. Backward timing, Active and Idle are unchanged. G1 also produces the augmentation copies of the primary defenders.
+
+\paragraph{G2: additive and coupled, feature space} G2 is written as an independent code path. For a flow with $n_\mathrm{fwd}$ forward packets, the timing group adds a per-packet delay with mean $\delta$ to each client inter-arrival. The budget is
+\begin{equation}
+\delta = (m-1)\,\overline{\mathrm{IAT}}_\mathrm{fwd}, \qquad \text{with a floor of 1 ms when the mean is zero},
+\label{eq:g2delta}
+\end{equation}
+so the added duration equals the duration that G1 adds at the same multiplier. The updates are
+\begin{align*}
+\text{Fwd IAT Total} &\mathrel{+}= (n_\mathrm{fwd}-1)\,\delta, \\
+\text{Fwd IAT Mean} &\mathrel{+}= \delta, \\
+\text{Fwd IAT Max} &\mathrel{+}= c_\mathrm{max}\,\delta, \quad c_\mathrm{max} = 1+\ln\max(n_\mathrm{fwd}-1,1), \\
+\text{Fwd IAT Min} &\mathrel{+}= c_\mathrm{min}\,\delta, \quad c_\mathrm{min} = \frac{1}{\max(n_\mathrm{fwd}-1,1)}, \\
+\text{Fwd IAT Std} &= \sqrt{\text{old}^2+\delta^2}, \\
+\text{Flow Duration} &\mathrel{+}= (n_\mathrm{fwd}-1)\,\delta.
+\end{align*}
+Request--response coupling is modelled as well. When the flow has more than one forward and more than one backward packet, the server answers later, so the backward IAT total, mean and maximum grow by the share of the delay that falls between server packets, $\delta \min(n_\mathrm{fwd}-1,n_\mathrm{bwd}-1)/(n_\mathrm{bwd}-1)$ per gap. Active Mean and Max grow by the same share of the added duration, and Idle is unchanged.
+
+The length group pads each client data packet to a size drawn uniformly from the interval between the packet's current payload and $\min(\mathrm{MTU}, m\bar{x})$, where $\bar{x}$ is the flow's current mean payload. The count group adds $k = \lceil (m-1)\,n_\mathrm{fwd}\rceil$ zero-payload forward packets. The byte totals are unchanged, so the forward mean length falls and the minimum forward length becomes zero. Fwd IAT Mean becomes Fwd IAT Total divided by $(n_\mathrm{fwd}^\mathrm{new}-1)$, applied in delta form.
+
+\paragraph{P: packet level} P rewrites the packet list of a flow and then calls the same extractor that is used for all other conditions, so the flow features are recomputed from the packets. Timing draws an exponential delay before each client data packet after the initial packet. The mean of that delay is chosen so that the expected added delay equals the total of G2 at the same multiplier. With $n_d$ delayed client data packets and original forward IAT total $I$,
+\begin{equation}
+\delta_P = \frac{(m-1)\,I}{n_d}, \qquad \text{so that} \quad n_d\,\delta_P = (m-1)\,I = (n_\mathrm{fwd}-1)\,\delta_{G2} .
+\label{eq:pdelta}
+\end{equation}
+Every later packet, client or server, moves by the total delay added so far. Length pads each client packet that carries payload to a size drawn uniformly between its current size and $\min(\mathrm{MSS}, m$ times its current size$)$, independently for each packet. Count is gated on a TCP handshake: the flow must begin with a client SYN and contain a server SYN-ACK, and it needs at least three packets and a span of at least 2 s between the third packet and the last. It then inserts $k = \lceil (m-1)\,n_\mathrm{fwd}\rceil$ pure ACKs at uniform random times strictly between the third packet and the last packet. Flows without a complete handshake, including all UDP flows, receive no count insertions, which we report explicitly. Composition order is count, then length, then timing, so that inserted packets also take part in the timing shift.
+
+\subsection{Realism diagnostics}
+\label{sec:realism}
+
+Three diagnostics are reported for every generator. One diagnostic is the fingerprint AUROC: an XGBoost classifier separates G(x) from x on benign rows. The classifier is trained on one random half of the rows and tested on the other half. An AUROC near 0.5 means that the generator leaves no detectable artefact, and an AUROC near 1 means that a detector can learn the generator. Single-group rows draw a multiplier per row from $\{1.5, 2, 5\}$, and the all-group rows draw one of the 21 budgets per row. The classifier uses 200 trees and maximum depth 6, with the learning rate and other settings of the base model. For the packet study, the diagnostics are computed for each of the 10 seeds. For the feature-space study they are computed on 20,000 benign training rows of seed 0 only. The second diagnostic is the cross-generator AUROC between G1(x) and G2(x), or between G(x) and P(x), at matched budgets on the same flows, with the same classifier and split. The third is the per-feature relative error $|G(x)-P(x)|/|P(x)|$, taken as the median over the 21 budgets for each feature and averaged over the features of a group.
+
+\subsection{Packet pipeline}
+\label{sec:methodpipeline}
+
+We use the Tuesday and Friday captures of CIC-IDS2017. The Tuesday capture (11.0 GB) contains FTP-Patator and SSH-Patator, which together form the brute-force family. The Friday capture (8.8 GB) contains Bot, PortScan and DDoS. We record the SHA-256 digest of each capture. The raw packets are processed by a streaming reader and a flow table that implements CICFlowMeter-style rules with trailing-packet absorption: a bidirectional five-tuple, a 120 s flow timeout, an active/idle threshold of 5 s, and closure on a reset or on the second FIN. After a close, packets of the same five-tuple without a SYN that arrive within 2 s stay in the closed flow. A SYN always opens a new flow.
+
+Each extracted flow is joined to the CIC flow table by its direction-free five-tuple and by its start time. CIC start times have minute precision, so a CIC time $t_c$ matches a flow start $t$ when $t_c \le t < t_c + 60$ s after the timezone shift. The CIC hour is written without AM or PM, so hours 1 to 7 are read as 13 to 19. We measured the shift rather than assuming it: the shift that maximises matches on the busiest hour is +3.0 h on both days. The attack match rate is 99.7 per cent on Friday and 91.5 per cent on Tuesday, above the 90 per cent check. Unmatched flows are dropped and counted.
+
+Labels use a primary rule. A flow takes an attack label when its matched CIC rows include that label and the flow matches the family's published attacker and victim pattern; otherwise it takes the majority label of its matched rows, with ties going to benign. The drop-ambiguous rule, which removes flows whose matched labels conflict, is reported as a sensitivity analysis. The analysis population keeps connection flows only: TCP flows with a client SYN, a server SYN-ACK and at least three packets, and UDP flows with at least two packets. Scan probes that never complete a handshake are outside the scope of client-side evasion, so PortScan is reduced to 1,170 connection flows, which is 0.74 per cent of the PortScan flows. All-flow results are reported as a sensitivity analysis.
+
+Duplicate feature rows are removed on the population before the split, so that no test flow has an exact copy in training. Table~\ref{tab:pop} gives the population after deduplication.
+
+To check the extractor, we compared its features with the CIC CSV on matched flows. Thirty of the 76 features agree within 1 per cent relative error on at least 90 per cent of one-to-one pairs. Features that depend on TCP flag accounting, header lengths and the packet-length mean disagree systematically, which is expected from known CICFlowMeter behaviour. The extractor is used consistently for training, calibration and testing, both clean and mutated, and the CIC values are not used as features in the packet study.
+
+\begin{table}[t]
+\centering
+\caption{Analysis population for the packet study after deduplication and connection filtering. Benign rows are sampled from both captures; the attack rows are connection flows matched to the CIC table. Bot contributes 222 test flows, and each other family contributes 300.}
+\label{tab:pop}
+\begin{tabular}{lrr}
+\toprule
+Family & Rows after dedup & Share of duplicates before dedup \\
+\midrule
+Benign & 529,098 & 0.070 \\
+SSH-Patator & 2,979 & 0.000 \\
+FTP-Patator & 3,973 & 0.000 \\
+Bot & 738 & 0.000 \\
+DDoS & 85,295 & 0.000 \\
+PortScan & 1,170 & 0.005 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Defenders}
+\label{sec:defenders}
+
+Every defender is trained per seed on the same split. The base model is \dfn{xgb}, an XGBoost classifier~\cite{chen2016xgboost} with 300 trees, maximum depth 8, learning rate 0.1, the histogram tree method and the log-loss objective, with library defaults otherwise. The score is the raw margin, because probabilities saturate at 1.0. Every other defender uses the same XGBoost configuration.
+
+\dfn{xgb_robust} is trained on clean data with only the columns that no generator can change. In the packet study, a column is excluded if G1 can change or recompute it, if it appears on the G1 dependent list, if G2 touches or couples it, or if P changes it on more than 1 per cent of the training flows. The packet set is derived empirically on 2,000 attack and 2,000 benign training rows per seed.
+
+\dfn{adv_naive_G1} adds G1-mutated attack copies, generated greedily against the base \dfn{xgb}, to the clean training data. \dfn{adv_sym_G1} adds the same G1 attack copies and an equal number of G1-mutated benign copies with random budgets. \dfn{adv_sym_G1G2} adds G1 and G2 attack and benign copies, half from each generator, with the same total count as \dfn{adv_sym_G1}. \dfn{adv_sym_P} is an oracle: it adds P-mutated attack and benign copies. It needs packet lists for 4,000 benign training flows and for every attack training flow. Augmentation uses training rows only. Benign copies receive random budgets, because benign clients do not optimise against the detector. Attack copies are greedy against the base model, giving one round of augmentation.
+
+The attackers are the generator-agnostic attackers used in the feature-space study. A greedy attacker searches over group subsets and two levels per group. A strong attacker performs a coordinate sweep over the levels in $[1, m]$. The packet run uses five levels and one restart, not the ten levels and two restarts originally planned, for runtime. A transfer attacker replays the strong attacker's states against \dfn{xgb} on every other defender. Because transfer does not apply to \dfn{xgb} itself, \dfn{xgb} is attacked by two attackers and every other defender by three.
+
+\subsection{Evaluation protocol}
+\label{sec:protocol}
+
+We propose the following protocol. Every robustness claim should report items 3 and 4 together with items 1 and 2.
+\begin{enumerate}
+\item \textbf{Strict-FPR thresholds.} Thresholds are fitted on calibration data with split-conformal quantiles~\cite{angelopoulos2021}, using $k = \lceil (n+1)(1-\mathrm{fpr}) \rceil$. If more than half of the expected number of calibration scores tie at a threshold, the threshold moves to the next distinct score above it. The realised FPR on the test rows is reported.
+\item \textbf{Worst-case recall per generator.} For each seed, take the minimum recall over attackers and budgets for each family. Average over families with equal weight, then over seeds.
+\item \textbf{Mutated-benign FPR.} Pass benign test flows through each generator under random budgets, and score them at the clean threshold. This is the control for a fingerprint.
+\item \textbf{Cross-generator gap.} For each adversarially trained defender, report its worst-case recall under the training generator minus its worst-case recall under the other generator.
+\item \textbf{Matched-FPR comparison.} For plateau models, compare the detectors at equal realised calibration FPR rather than at equal nominal FPR.
+\item \textbf{Statistics.} Ten seeds; percentile bootstrap confidence intervals over seeds; paired Wilcoxon signed-rank tests~\cite{wilcoxon1945} over seeds, with Holm adjustment~\cite{holm1979} within each table. With ten seeds the smallest two-sided Wilcoxon $p$-value is 0.002. The seeds resample one data pool, so the tests describe stability across seeds and not population inference.
+\end{enumerate}
+
+The protocol is deliberately conservative. Thresholds are set on calibration data and never on test data, so the realised FPR on test rows is an independent check on the operating point. The worst case is taken over attackers and budgets before any averaging, because a defence that resists most attacks but fails on one is not robust for an operator who faces that one. Averaging over families uses equal weights, so a family with few flows cannot be hidden in a population mean. The mutated-benign control uses the same budget distribution as benign augmentation. Finally, the matched-FPR comparison is needed because the plateau rule can move one detector's threshold by a large amount, so a comparison at nominal FPR would confound the detector with its operating point.
+
+\subsection{Datasets and feature-space setup}
+\label{sec:datasets}
+
+For the feature-space extension we use the CIC-IDS2017 and CSE-CIC-IDS2018 flow tables. The benign population is capped at 600,000 rows and each attack family at 10,000 rows. Benign rows are split 60/20/20 into training, calibration and test; attack families are split 70/30. Each family contributes up to 1,000 E4 test flows. Smaller families contribute fewer on CIC-IDS2017 (Bot 420, PortScan 555, WebAttack 643). The benign test set has 120,000 rows on CIC-IDS2017 and 85,822 rows on CSE-CIC-IDS2018. The CSE-CIC-IDS2018 Infiltration family is label-noisy, so we report macro averages with and without it. The feature-space study uses the FPR grid $\{10^{-4}, 5\times10^{-4}, 10^{-3}, 10^{-2}\}$ and the same 21 budgets. Feature-space defenders are \dfn{xgb}, a fusion of \dfn{xgb} and a one-class IsolationForest~\cite{liu2008iforest} with conformal p-values~\cite{angelopoulos2021}, an IsolationForest alone (200 trees), \dfn{xgb_robust} and the three adversarial variants above.
+
+The packet study uses 300 E4 test flows per family (222 for Bot), 2,000 augmentation copies per family, a benign packet pool with at least 30,000 connection flows of which 30,000 are scored per seed, and the same 10 seeds. For storage we keep up to 300,000 benign flows per day after extraction. The mutated-benign comparison uses about 106,000 benign test rows with packets as its pool. Clean FPR on the same pool is reported next to the mutated FPR.
+
+\subsection{Compute}
+
+The packet study took about 96 minutes of analysis time on four CPU cores, and the feature-space study took about 199 minutes. XGBoost used the histogram method with four threads. Datasets and seeds were run sequentially.
+
+%==============================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Packet level (primary evidence)}
+\label{sec:pcap}
+
+Table~\ref{tab:headline} gives the headline comparison at a strict FPR of $10^{-3}$. Clean recall is macro over the five families. The worst-case columns use the protocol above. The mutated-benign FPR is measured per seed on 30,000 benign test rows. The last column counts seeds on which the defender's mutated-benign FPR exceeds that of \dfn{xgb}.
+
+\begin{table}[t]
+\centering
+\caption{Packet-level headline at FPR $10^{-3}$ (mean over 10 seeds; five families, macro-averaged). The mutated-benign FPR is the per-seed mean with a bootstrap interval over seeds, under P-mutated benign flows.}
+\label{tab:headline}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Defender & Clean & Worst G1 & Worst G2 & Worst P & Mutated-benign FPR (P) & Seeds above \dfn{xgb} \\
+\midrule
+\dfn{xgb} & 0.968 & 0.109 & 0.088 & 0.177 & 0.00141 [0.00116, 0.00172] & reference \\
+\dfn{xgb_robust} & 0.185 & 0.185 & 0.185 & 0.185 & 0.00000 [0.00000, 0.00000] & 0 of 10 \\
+\dfn{adv_naive_G1} & 0.968 & 0.911 & 0.328 & 0.270 & 0.00407 [0.00331, 0.00495] & 10 of 10 \\
+\dfn{adv_sym_G1} & 0.968 & 0.920 & 0.293 & 0.242 & 0.00055 [0.00043, 0.00069] & 1 of 10 \\
+\dfn{adv_sym_G1G2} & 0.969 & 0.937 & 0.929 & 0.489 & 0.00058 [0.00046, 0.00071] & 0 of 10 \\
+\dfn{adv_sym_P} & 0.969 & 0.463 & 0.566 & 0.834 & 0.00300 [0.00275, 0.00325] & 10 of 10 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:mutben} reports the mutated-benign control for each generator. It shows which defenders leave a fingerprint and which do not.
+
+\begin{table}[t]
+\centering
+\caption{Mutated-benign FPR at FPR $10^{-3}$ on packets, per generator (mean over 10 seeds with a bootstrap interval over seeds; 30,000 benign test rows per seed). The column ``seeds above \dfn{xgb}'' counts the seeds on which the defender's mutated-benign FPR exceeds that of \dfn{xgb} on the same seed; $p$ is the paired two-sided Wilcoxon signed-rank $p$-value against \dfn{xgb} over the 10 seeds, before Holm adjustment. \dfn{xgb_robust} has zero mutated-benign FPR under all generators and is omitted.}
+\label{tab:mutben}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Generator & Defender & Mutated-benign FPR [CI] & Seeds above \dfn{xgb} & $p$ \\
+\midrule
+G1 & \dfn{xgb} & 0.00120 [0.00103, 0.00139] & reference & \\
+ & \dfn{adv_naive_G1} & 0.01266 [0.01205, 0.01321] & 10 of 10 & 0.0020 \\
+ & \dfn{adv_sym_G1} & 0.00122 [0.00106, 0.00139] & 5 of 10 & 0.980 \\
+ & \dfn{adv_sym_G1G2} & 0.00132 [0.00112, 0.00150] & 7 of 10 & 0.557 \\
+ & \dfn{adv_sym_P} & 0.00208 [0.00164, 0.00256] & 9 of 10 & 0.0039 \\
+\midrule
+G2 & \dfn{xgb} & 0.00025 [0.00016, 0.00034] & reference & \\
+ & \dfn{adv_naive_G1} & 0.00263 [0.00209, 0.00313] & 10 of 10 & 0.0020 \\
+ & \dfn{adv_sym_G1} & 0.00020 [0.00008, 0.00037] & 3 of 10 & 0.223 \\
+ & \dfn{adv_sym_G1G2} & 0.00161 [0.00133, 0.00196] & 10 of 10 & 0.0020 \\
+ & \dfn{adv_sym_P} & 0.00082 [0.00071, 0.00093] & 10 of 10 & 0.0020 \\
+\midrule
+P & \dfn{xgb} & 0.00141 [0.00116, 0.00172] & reference & \\
+ & \dfn{adv_naive_G1} & 0.00407 [0.00331, 0.00495] & 10 of 10 & 0.0020 \\
+ & \dfn{adv_sym_G1} & 0.00055 [0.00043, 0.00069] & 1 of 10 & 0.0039 (below) \\
+ & \dfn{adv_sym_G1G2} & 0.00058 [0.00046, 0.00071] & 0 of 10 & 0.0020 (below) \\
+ & \dfn{adv_sym_P} & 0.00300 [0.00275, 0.00325] & 10 of 10 & 0.0020 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The baseline collapses on packets} Clean recall of \dfn{xgb} is 0.968, but its worst-case recall is 0.177 under P, 0.109 under G1 and 0.088 under G2. Under P the collapse is per family: the worst-case recall of \dfn{xgb} is 0.000 for FTP-Patator, 0.000 for SSH-Patator, 0.004 for Bot, 0.022 for DDoS and 0.860 for PortScan. Bootstrap intervals over seeds for the worst-case P recall of \dfn{xgb} are 0.175 to 0.179. The collapse therefore holds with our extractor's features. The outcome that would have contradicted it, worst-case P recall staying near clean recall, did not occur.
+
+Figure~\ref{fig:pcapcurves} shows the macro over families of the worst-case recall at each budget multiplier. For \dfn{xgb} the macro is 0.406, 0.347 and 0.109 under G1 at $m = 1.5$, 2 and 5, and 0.686, 0.464 and 0.177 under P. The collapse is therefore already present at the smallest budget. Under G1 at $m = 1.5$, Bot, DDoS and FTP-Patator are at 0.056, 0.018 and 0.078 for \dfn{xgb}. Small budgets are not safe on packets. The feature-space comparison in Section~\ref{sec:feature} shows that the budget at which the baseline breaks also depends on the generator.
+
+\paragraph{The fingerprint appears on packets} Attack-only adversarial training raises the alarm rate on mutated benign flows. On the P-mutated benign pool, \dfn{adv_naive_G1} has a mean FPR of 0.00407, against 0.00141 for \dfn{xgb}. Averaged over seeds the ratio is 2.9, and per seed it ranges from 1.6 to 5.4. The naive defender is above the baseline on all ten seeds (Wilcoxon $p = 0.002$). Under G1- and G2-mutated benign flows its FPR is about 10.5 times that of \dfn{xgb} (Table~\ref{tab:mutben}). Symmetric augmentation reduces the P-mutated excess: \dfn{adv_sym_G1} is above \dfn{xgb} on one seed, and \dfn{adv_sym_G1G2} on none. The naive defender's P-mutated excess does not come with strong P recall: its worst-case P recall is 0.270.
+
+The symmetric variants are not uniformly controlled. \dfn{adv_sym_G1G2} is above \dfn{xgb} on all ten seeds under G2-mutated benign flows (0.00161 against 0.00025), and \dfn{adv_sym_P} is above \dfn{xgb} on 9 seeds under G1 and on all 10 under G2. The oracle, trained on P-mutated copies, also carries a fingerprint for the feature-space generators. Under P, \dfn{adv_sym_P} is also above \dfn{xgb} on every seed (0.00300 against 0.00141).
+
+\paragraph{Robustness depends on the generator} \dfn{adv_sym_G1G2} achieves worst-case recall of 0.937 under G1 and 0.929 under G2, the two generators it was trained on, and its P-mutated FPR is low. Its worst-case recall under P is only 0.489. The reverse holds for the oracle: \dfn{adv_sym_P} reaches 0.834 under P, but 0.463 under G1 and 0.566 under G2. A defender that generalises across the generators it was trained on does not thereby generalise to P. Figure~\ref{fig:heatmap} shows the full cross-generator table.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig1_heatmap.pdf}
+\caption{Cross-generator heatmap, packet level. Each cell is the worst-case recall at FPR $10^{-3}$ (mean over 10 seeds, macro over five families). Rows are defenders and columns are the generator used by the worst-case attacker. Blue is high recall. The row \dfn{xgb_robust} is degenerate: its threshold is infinite on five seeds, so its recall is zero on those seeds.}
+\label{fig:heatmap}
+\end{figure}
+
+\paragraph{The oracle's excess} \dfn{adv_sym_P} has a mutated-benign FPR of 0.00300 on the P pool, about 2.9 times its clean FPR of 0.00103. The excess is concentrated at large budgets. Fixed-budget FPR multiplied by 1,000 is 0.61 at $m = 1.5$, 1.46 at $m = 2$ and 6.82 at $m = 5$, and 10.9 to 12.1 for the combined budgets at $m = 5$. We did not ablate the cause. One candidate is the asymmetry of the augmentation: attack copies use the full budget (all groups at $m = 5$, greedy against the base model), while benign copies draw random budgets from the 21. However, \dfn{adv_sym_G1} uses the same augmentation design and shows no excess, so the asymmetry alone does not explain the effect.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_pcap_curves.pdf}
+\caption{Recall versus budget multiplier, packet level, per generator, for \dfn{xgb} and \dfn{adv_sym_G1G2}. Bold lines are the macro over the five families of the worst case over attackers and group subsets at each multiplier (mean over 10 seeds). Thin lines are the individual families.}
+\label{fig:pcapcurves}
+\end{figure}
+
+\paragraph{The robust feature set on packets} The packet-level \dfn{xgb_robust} keeps 15 or 16 of the 76 columns, of which 8 are constant over the analysis population. The remaining non-constant columns are a few flag counts and host-stack or server-side values (Bwd Packet Length Min, SYN and RST flag counts, Init\_Win\_bytes\_backward and min\_seg\_size\_forward). These columns are not empty of signal: per-family AUROC on the clean flows ranges from 0.895 to 1.000. The zero recall comes from the operating point. On five seeds the strict-FPR threshold is infinite, so no test flow is alarmed; on two further seeds it is finite and recall is zero on every family. On three seeds recall is about 1.0 on FTP-Patator, SSH-Patator and Bot, about 0.1 on PortScan and zero on DDoS. The score distribution of these few columns is too coarse to support a threshold at FPR $10^{-3}$. Whether the surviving columns are shortcuts was not tested. The headline value of 0.185 is a mean over seeds and families, not a typical recall. On seven of ten seeds the worst-case recall equals the clean recall, and on the other three it is within 0.001 of it.
+
+\paragraph{Label and population sensitivity} Table~\ref{tab:sens} shows the three analyses. The ranking at the extremes is stable: the oracle has the highest worst-case P recall in all three, and \dfn{xgb} has a low one. The middle changes. \dfn{adv_sym_G1G2} is above \dfn{adv_naive_G1} under the primary and drop-ambiguous rules (0.489 against 0.270, and 0.738 against 0.504), but below it under the all-flow analysis (0.418 against 0.451). The drop-ambiguous rule, which removes flows whose matched labels conflict, changes the baseline's clean recall from 0.968 to 0.998. This is not an improvement. Of the 85,295 DDoS connection flows, 20,716 (24.3 per cent) are ambiguous under the primary rule. They have the same payload signature as the unambiguous DDoS flows, but 79.7 per cent of them close with a full FIN-FIN exchange, against 0.5 per cent of the unambiguous flows. They are the hardest DDoS flows: \dfn{xgb}'s clean DDoS recall is 0.861 under the primary rule and 0.998 once they are dropped.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity of the packet headline to the label rule and the flow population (macro over five families, mean over 10 seeds, FPR $10^{-3}$).}
+\label{tab:sens}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Analysis & \multicolumn{2}{c}{\dfn{xgb}} & \multicolumn{2}{c}{\dfn{adv_naive_G1}} & \multicolumn{2}{c}{\dfn{adv_sym_G1G2}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & Clean & Worst P & Clean & Worst P & Clean & Worst P \\
+\midrule
+Primary (connection flows, primary rule) & 0.968 & 0.177 & 0.968 & 0.270 & 0.969 & 0.489 \\
+All flows (scan probes included) & 0.941 & 0.146 & 0.941 & 0.451 & 0.943 & 0.418 \\
+Drop ambiguous labels & 0.998 & 0.306 & 0.998 & 0.504 & 0.998 & 0.738 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Per-family packet results} Table~\ref{tab:fampkt} shows the worst case for each family, because the macro averages in the headline can hide collapses. Under G1 and G2, \dfn{xgb} fails on the brute-force, bot and DDoS families. The \dfn{adv_sym_G1G2} defender keeps every family at or above 0.79 under G1 and G2. Under P it collapses on FTP-Patator (0.013) and SSH-Patator (0.009), and it is lowest on DDoS (0.613) among the remaining families.
+
+\begin{table}[t]
+\centering
+\caption{Worst-case recall per family on packets at FPR $10^{-3}$ (mean over 10 seeds; minimum over attackers and budgets within each seed).}
+\label{tab:fampkt}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Family & \multicolumn{3}{c}{\dfn{xgb}} & \multicolumn{3}{c}{\dfn{adv_sym_G1G2}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & G1 & G2 & P & G1 & G2 & P \\
+\midrule
+FTP-Patator & 0.000 & 0.000 & 0.000 & 0.981 & 0.994 & 0.013 \\
+SSH-Patator & 0.040 & 0.003 & 0.000 & 0.986 & 0.985 & 0.009 \\
+Bot & 0.049 & 0.003 & 0.004 & 0.959 & 0.910 & 0.876 \\
+DDoS & 0.000 & 0.000 & 0.022 & 0.793 & 0.792 & 0.613 \\
+PortScan & 0.457 & 0.435 & 0.860 & 0.969 & 0.965 & 0.933 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Packet-level timing and extractor checks} Two checks support the packet generator's budget. The timing check: the timing group of P adds the expected delay. On benign flows the mean of added over expected delay is 0.783, 0.782 and 0.751 at $m = 1.5$, 2 and 5, against an expected value of 1. The shortfall has two causes. Some flows have no client data packet that can be delayed, and some are cut by the 120 s timeout. The timeout cut accounts for 14.4 per cent of benign flows with positive expected delay at $m = 2$. Among benign timing-active states the timeout re-split share is 9.4, 11.6 and 15.2 per cent at $m = 1.5$, 2 and 5, against 0.03, 0.08 and 3.3 per cent for attack states. These shares come from a one-off check on the extraction cache, not from the reported tables. Because the cut removes packets, the benign mutated flows that it touches are shorter than the generator intends. This may bias the P-mutated FPR downward for timing-driven changes. We did not measure that bias. The extractor check: about 30 of 76 features are reproduced by the extractor on the paired flows, so the packet features are an approximation of the CIC features and not a copy.
+
+\subsection{Realism of the generators}
+\label{sec:realismres}
+
+Table~\ref{tab:realism} reports the realism diagnostics on packets. Against the clean flows, the fingerprint AUROC of P is 0.904. This is below 1 because many random-budget P mutations change no feature: on 30,000 benign flows, about 18 per cent of rows are unchanged, because count on a flow without a handshake is a no-op. Restricted to the rows that changed, the AUROC is 0.970 (a one-off check on the extraction cache). The generators are distinguishable from P itself: a classifier separates G1 from P at matched budgets with AUROC 0.983, and G2 from P with AUROC 0.984. The two feature-space generators are therefore far from the packet generator, although each leaves a cue that a detector can learn.
+
+The relative errors show where each generator departs from P. G1 is farthest from P on count (median relative error 0.61), and G2 is farthest on length (0.45). G1 is closer on length (0.22), and G2 is closer on count (0.29) and on timing (0.27, against 0.39 for G1). Neither generator is an adequate stand-in for P on every group.
+
+\begin{table}[t]
+\centering
+\caption{Realism of the generators against the packet generator P (mean over 10 seeds). Fingerprint AUROC: 0.5 means indistinguishable. Relative error is $|G(x)-P(x)|/|P(x)|$ at matched budgets, median over the 21 budgets per feature, averaged over the features in each group.}
+\label{tab:realism}
+\begin{tabular}{lcc}
+\toprule
+Measure & G1 & G2 \\
+\midrule
+Fingerprint AUROC, generator against P & 0.983 & 0.984 \\
+Fingerprint AUROC, generator against clean & 0.994 & 0.987 \\
+Relative error, count group & 0.61 & 0.29 \\
+Relative error, length group & 0.22 & 0.45 \\
+Relative error, timing group & 0.39 & 0.27 \\
+\midrule
+Fingerprint AUROC, P against clean & \multicolumn{2}{c}{0.904} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In feature space the fingerprint AUROC of G1 and G2 against clean data is 0.984 and 0.978 on CIC-IDS2017, and 0.990 and 0.989 on CSE-CIC-IDS2018, over all groups, computed on seed 0. Both generators leave artefacts that a detector can learn. The cross-generator AUROC between G1 and G2 is 0.990 on CIC-IDS2017 and 0.993 on CSE-CIC-IDS2018, so the two feature-space generators are also distinguishable from each other.
+
+\subsection{Feature space on CIC-IDS2017 and CSE-CIC-IDS2018}
+\label{sec:feature}
+
+Table~\ref{tab:feature} gives the feature-space headline at FPR $10^{-3}$, mean over 10 seeds. Worst-case recall is the minimum over attackers and budgets per family, macro over families. The mutated-benign FPR is measured on benign test rows under random budgets at the clean threshold. The realised test FPR confirms that the thresholds are attainable.
+
+\begin{table}[t]
+\centering
+\caption{Feature-space headline at FPR $10^{-3}$ (mean over 10 seeds). Clean recall is macro over families. Worst-case recall is the minimum over attackers and budgets per family, macro over families. Mutated-benign FPR is on benign test rows under random budgets at the clean threshold. Realised test FPR is the mean over seeds. The all-families variant is shown (Infiltration included on CSE-CIC-IDS2018). \dfn{iforest} is unsupervised, so its clean recall at FPR $10^{-3}$ is zero (Section~\ref{sec:feature}).}
+\label{tab:feature}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Dataset & Defender & Clean & Worst G1 & Worst G2 & Mut.-benign FPR G1 & Mut.-benign FPR G2 & Realised FPR \\
+\midrule
+CIC-IDS2017 & \dfn{xgb} & 0.993 & 0.695 & 0.447 & 0.0023 & 0.0030 & 9.3e-4 \\
+ & \dfn{fusion} & 0.970 & 0.567 & 0.376 & 0.0025 & 0.0026 & 9.3e-4 \\
+ & \dfn{iforest} & 0.000 & n/a & n/a & 0.0031 & 0.0026 & 9.6e-4 \\
+ & \dfn{xgb_robust} & 0.556 & 0.556 & 0.556 & 0.0001 & 0.0001 & 1.5e-4 \\
+ & \dfn{adv_naive_G1} & 0.992 & 0.980 & 0.723 & 0.0182 & 0.0141 & 9.3e-4 \\
+ & \dfn{adv_sym_G1} & 0.992 & 0.968 & 0.720 & 0.0023 & 0.0021 & 9.4e-4 \\
+ & \dfn{adv_sym_G1G2} & 0.993 & 0.965 & 0.804 & 0.0026 & 0.0032 & 9.5e-4 \\
+\midrule
+CSE-CIC-IDS2018 & \dfn{xgb} & 0.824 & 0.285 & 0.282 & 0.0031 & 0.0017 & 1.0e-3 \\
+ & \dfn{fusion} & 0.821 & 0.275 & 0.275 & 0.0018 & 0.0012 & 9.7e-4 \\
+ & \dfn{iforest} & 0.000 & n/a & n/a & 0.0021 & 0.0014 & 9.3e-4 \\
+ & \dfn{xgb_robust} & 0.776 & 0.777 & 0.777 & 0.0010 & 0.0010 & 1.0e-3 \\
+ & \dfn{adv_naive_G1} & 0.824 & 0.808 & 0.784 & 0.330 & 0.120 & 9.7e-4 \\
+ & \dfn{adv_sym_G1} & 0.824 & 0.804 & 0.793 & 0.0164 & 0.0074 & 9.9e-4 \\
+ & \dfn{adv_sym_G1G2} & 0.824 & 0.803 & 0.807 & 0.0169 & 0.0162 & 9.6e-4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The \dfn{iforest} row needs explanation. It is trained on benign data only and scored by its anomaly score. Its macro recall at FPR $10^{-3}$ is 0.000 on CIC-IDS2017 and 0.0003 on CSE-CIC-IDS2018. At FPR $10^{-2}$ it reaches 0.041 and 0.004. Its AUROC is 0.71 on CIC-IDS2017 and 0.63 on CSE-CIC-IDS2018. No attack scores above the benign tail at a strict FPR, which is why it is reported as a lower bound.
+
+\paragraph{Per-family feature-space results} Table~\ref{tab:famfeat} gives the worst case per family, computed per seed as the minimum over attackers and budgets, and then averaged over seeds. The macro in Table~\ref{tab:feature} is the mean of these six or five family values.
+
+\begin{table}[t]
+\centering
+\caption{Worst-case recall per family in feature space at FPR $10^{-3}$ (mean over 10 seeds; minimum over attackers and budgets within each seed). WebAttack is the family with the largest gap under G2.}
+\label{tab:famfeat}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Dataset & Family & \multicolumn{2}{c}{\dfn{xgb}} & \multicolumn{2}{c}{\dfn{adv_sym_G1G2}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & G1 & G2 & G1 & G2 \\
+\midrule
+CIC-IDS2017 & Bot & 0.566 & 0.338 & 0.844 & 0.750 \\
+ & BruteForce & 0.411 & 0.044 & 0.996 & 0.997 \\
+ & DDoS & 0.708 & 0.654 & 0.998 & 0.978 \\
+ & DoS & 0.932 & 0.944 & 0.978 & 0.978 \\
+ & PortScan & 0.636 & 0.632 & 0.993 & 0.987 \\
+ & WebAttack & 0.920 & 0.068 & 0.983 & 0.134 \\
+\midrule
+CSE-CIC-IDS2018 & Bot & 0.012 & 0.032 & 0.990 & 0.990 \\
+ & BruteForce & 0.002 & 0.002 & 1.000 & 1.000 \\
+ & DDoS & 0.554 & 0.517 & 0.950 & 0.958 \\
+ & DoS & 0.828 & 0.828 & 0.993 & 0.996 \\
+ & Infiltration (label-noisy) & 0.027 & 0.030 & 0.081 & 0.092 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:famfeat} shows that the macro hides the family structure. The \dfn{xgb} worst case on CIC-IDS2017 is 0.068 for WebAttack under G2 and 0.044 for BruteForce under G2. The \dfn{adv_sym_G1G2} defender raises these to 0.134 and 0.997. WebAttack under G2 remains the weakest cell for \dfn{adv_sym_G1G2}, and at $m = 1.5$ alone its worst case is 0.136. On the Infiltration family of CSE-CIC-IDS2018 both defenders stay low under G1 and G2 (0.03 to 0.10). That family is label-noisy, and we do not interpret it.
+
+\paragraph{The collapse holds in feature space under both generators} On CIC-IDS2017, \dfn{xgb} has clean macro recall 0.993 and worst-case recall 0.695 under G1 and 0.447 under G2. On CSE-CIC-IDS2018, clean macro recall is 0.824, and the worst case is 0.285 under G1 and 0.282 under G2. Excluding the label-noisy Infiltration family, CSE-CIC-IDS2018 \dfn{xgb} has worst-case recall 0.349 under G1 and 0.345 under G2. The generator that does more damage differs by dataset: on CIC-IDS2017 it is G2, and on CSE-CIC-IDS2018 the two are about equal. Figure~\ref{fig:robustcurves} gives the family-macro curves.
+
+\paragraph{Recall against budget and the Zaro comparison} Figure~\ref{fig:robustcurves} plots the macro over families of the worst-case recall against the multiplier. For \dfn{xgb} on CIC-IDS2017 under G1 the macro is 0.962, 0.887 and 0.695 at $m = 1.5$, 2 and 5; under G2 it is 0.691, 0.595 and 0.447. On CSE-CIC-IDS2018 the macro is 0.795, 0.577 and 0.285 under G1, and 0.806, 0.578 and 0.282 under G2. Under G1 on CIC-IDS2017, every family of \dfn{xgb} stays at or above 0.895 at $m = 1.5$, and BruteForce is the earliest to fall below 0.5, at $m = 5$ (0.411). Under G2 on CIC-IDS2017, WebAttack is already at 0.108 at $m = 1.5$, and Bot (0.500) and BruteForce (0.441) reach 0.5 at $m = 2$. On CSE-CIC-IDS2018, BruteForce collapses under G1 at $m = 2$ (0.002), and Bot under G2 at $m = 2$ (0.309).
+
+Zaro's small-radius result (above 0.9 detection at 1 per cent FPR) is therefore reproduced at $m = 1.5$ only for G1 in feature space. It is not reproduced under G2, where WebAttack is already below 0.11 at that budget, nor on packets, where the \dfn{xgb} macro under G1 is 0.406 at $m = 1.5$. The reconciliation also has a mismatch in operating point and perturbation model. Zaro reports detection at 1 per cent FPR, while our table is at $10^{-3}$, and his perturbation is two-sided, bounded in $L_\infty$, not increase-only, and has no MTU cap. Our budgets are increase-only, and bounded by the MTU for G1 and G2 and by the MSS for P. The two results therefore differ in the operating point and the perturbation model, and they agree only at the smallest budget and under one generator.
+
+To relate our budgets to Zaro's radius, we computed the $L_\infty$ distance of mutated attack flows from their originals in signed-log standardised space. For G1 with timing alone, the median distance is 0.083 at $m = 1.5$ and 0.161 at $m = 2$ on CIC-IDS2017, and 0.097 and 0.184 on CSE-CIC-IDS2018. These medians lie within $\varepsilon = 0.2$. The 90th percentile for G1 timing at $m = 2$ is 0.187 on CIC-IDS2017 and 0.231 on CSE-CIC-IDS2018, so the bound holds for medians but not for every flow on the second dataset. Budgets that include count or length exceed the radius at $m = 1.5$ (the median for count is 0.452 on CIC-IDS2017). The G2 timing distances are much larger (median 1.98 at $m = 1.5$) because the additive update also moves Fwd IAT Min and Fwd IAT Std, which have small spread in standardised units. G2 distances are therefore not comparable with Zaro's radius. The mapping uses our feature set and standardisation, which are not identical to Zaro's 42-feature setting.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_robust_curves.pdf}
+\caption{Recall versus budget multiplier in feature space, per dataset and generator. Lines are the macro over families of the worst case over attackers and group subsets (mean over 10 seeds). The dotted vertical line marks $m = 1.5$. Infiltration is included on CSE-CIC-IDS2018.}
+\label{fig:robustcurves}
+\end{figure}
+
+\paragraph{Price of robust features} \dfn{xgb_robust} costs clean recall. Its clean macro recall is 0.556 on CIC-IDS2017 against 0.993 for \dfn{xgb}, and 0.776 on CSE-CIC-IDS2018 against 0.824. Without Infiltration, the CSE-CIC-IDS2018 figure is 0.949 against 0.999. A fair comparison requires equal realised FPR, because the plateau rule moves \dfn{xgb_robust}'s threshold. We therefore set \dfn{xgb}'s threshold on the calibration scores to alert on as close to the same number of calibration flows as \dfn{xgb_robust}. Table~\ref{tab:matched} reports the result. At matched realised FPR, \dfn{xgb} keeps high recall on both datasets. The matched gap at nominal $10^{-3}$ is 0.381 on CIC-IDS2017 (0.937 against 0.556). We report this gap rather than the 0.44 difference between the unmatched clean macros, which mixes two operating points. The matched comparison is exact in 10 of 10 seeds at nominal $10^{-3}$. The conclusion holds at nominal $10^{-2}$ as well (CIC-IDS2017 0.998 against 0.895; CSE-CIC-IDS2018 0.854 against 0.807).
+
+\begin{table}[t]
+\centering
+\caption{Matched-FPR comparison at nominal FPR $10^{-3}$ (mean over 10 seeds; bootstrap interval over seeds). \dfn{xgb}'s threshold is chosen to match \dfn{xgb_robust}'s realised calibration FPR.}
+\label{tab:matched}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Dataset & Realised calibration FPR & \dfn{xgb_robust} clean recall & \dfn{xgb} clean recall, matched \\
+\midrule
+CIC-IDS2017 & 1.64e-4 for both & 0.556 [0.542, 0.571] & 0.937 [0.926, 0.948] \\
+CSE-CIC-IDS2018 & 9.53e-4 for both & 0.776 [0.775, 0.777] & 0.824 [0.823, 0.825] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Fingerprint and cross-generator gap in feature space} At nominal FPR $10^{-3}$, \dfn{adv_naive_G1} has a mutated-benign FPR of 0.0182 under G1 and 0.0141 under G2 on CIC-IDS2017, which is 18 and 14 times the nominal value. On CSE-CIC-IDS2018 it is 0.330 under G1 and 0.120 under G2, which is 330 and 120 times nominal. For comparison, \dfn{xgb} is itself above nominal on CIC-IDS2017 under mutation (0.0023 and 0.0030), so the mutated-benign FPR should be read against the nominal FPR and against \dfn{xgb}. Symmetric augmentation reduces the excess. \dfn{adv_sym_G1} has a mutated-benign FPR of 0.0023 under G1 on CIC-IDS2017, the same as \dfn{xgb}, against 0.0182 for \dfn{adv_naive_G1}. On CSE-CIC-IDS2018 it falls to 0.0164 under G1 and 0.0074 under G2. Those values are still about 16 times the nominal FPR on CSE-CIC-IDS2018, so symmetric augmentation alone does not reach the nominal operating point there.
+
+The cross-generator gap narrows partly. On CIC-IDS2017, the worst-case G1-minus-G2 gap is 0.248 for \dfn{adv_sym_G1} and 0.161 for \dfn{adv_sym_G1G2}. The worst-case G2 recall of \dfn{adv_sym_G1G2} is 0.804, against 0.720 for \dfn{adv_sym_G1}, a paired difference of $-0.084$ over seeds with Holm-adjusted $p = 0.008$. On CSE-CIC-IDS2018, \dfn{adv_sym_G1G2} has the highest worst-case G2 recall (0.807, against 0.793) and a near-zero gap. Its mutated-benign FPR is 0.0169 under G1, no lower than \dfn{adv_sym_G1}, and 0.0162 under G2, higher than the 0.0074 of \dfn{adv_sym_G1}. Two generators reduce the dependence on one generator, but they do not remove the false-alarm cost that augmentation creates on the harder dataset.
+
+A clean-recall-only comparison makes the adversarial models look like \dfn{xgb} on CIC-IDS2017, with worst-case G1 recall of 0.965 to 0.980 against 0.695. The mutated-benign FPR exposes \dfn{adv_naive_G1}, and the cross-generator gap exposes \dfn{adv_sym_G1}.
+
+\subsection{Cost lens (secondary)}
+\label{sec:cost}
+
+The cost lens asks which operating point a security operations centre should choose when a capable attacker picks the cheapest action that evades the detector. We follow the Bayesian Stackelberg structure of the earlier game model. The defender commits to a detector, an FPR level and an analyst capacity $B$ (alerts per day that can be investigated). A fraction $\pi$ of attackers are commodity, with actions reuse and abstain. The remaining attackers are capable and may mutate, launch a family the defender has not seen, reuse, or abstain. The detection probability of an action is $p = r(a)\min(1, B/A)$, where $r(a)$ is the measured recall at the threshold and $A = \mathrm{FPR}_\mathrm{real}N_\mathrm{benign}+N_\mathrm{attack}$ is the alert volume. The attacker's payoff is $(1-p)eV - pP - c(a)$, and the defender's loss includes breach loss, analyst cost per alert and capacity cost. The reference values are $V = 1000$, $P = 2000$, $L = 1000$, $w = 0.5$, $c_B = 2$, $k_M = 100$, $k_N = 3000$, $\pi = 0.5$, $N_\mathrm{benign} = 10^6$ and $N_\mathrm{attack} = 50$. They are illustrative, so the conclusions rest on sensitivity rows, not on these values. Detection inputs are the worst case over the two feature-space generators.
+
+Table~\ref{tab:game} reports the per-seed equilibrium at $\lambda = 1$ (no reduction in attacker cost) and $\rho = 0$ (no mutated-looking benign traffic). On CIC-IDS2017 the equilibrium detector is \dfn{xgb_robust} in all ten seeds, at a mean loss of 10,450.5 with a bootstrap interval of 10,157.9 to 10,831.2. Its FPR sits at the upper edge of the grid ($10^{-2}$) in every seed, and the analyst capacity is at the closed-form optimum in every seed. The capable attacker abstains. On CSE-CIC-IDS2018 the equilibrium is \dfn{adv_sym_G1} in five seeds and \dfn{adv_sym_G1G2} in five, at a mean loss of 45,773.5. Its FPR is $5\times10^{-4}$ in every seed, the capacity is at the upper edge ($B = A$), and the capable attacker reuses a known family.
+
+Why \dfn{xgb_robust} wins on CIC-IDS2017 is not fully decomposed here. Its worst-case recall at nominal $10^{-2}$ is 0.895 under both generators, because its recall does not change under mutation. The macro worst case of \dfn{xgb} at that FPR is 0.814 under G2, but the macro worst case of \dfn{adv_sym_G1G2} (0.939 under G2) is higher, so the macro worst case alone does not explain the choice. A second term does vary: the alert volume. At the equilibrium the alert volume is $A \approx 6{,}746$ for \dfn{xgb_robust}, which is $0.0067 \times 10^{6} + 50$, because its realised test FPR at $10^{-2}$ is 0.0067. \dfn{xgb}'s realised FPR at the same nominal level is 0.01012, which implies $A \approx 10{,}170$. With the capacity near $B \approx 3{,}539$, the investigated share $\min(1, B/A)$ is about 0.52 for \dfn{xgb_robust} and 0.35 for \dfn{xgb}. The lower realised FPR of \dfn{xgb_robust} on CIC-IDS2017 is therefore one part of the explanation, and it is not present on CSE-CIC-IDS2018, where both realised FPRs are 0.0099 and 0.0101. This explanation is a calculation from the realised FPR, not a solve of the game with \dfn{xgb} forced in.
+
+Raising the mutated-benign share $\rho$ from 0 to 0.1 changes the CSE-CIC-IDS2018 equilibrium to \dfn{xgb}, which is the modal model in eight of ten seeds, with a mean loss of 47,222.0. At $\rho = 0.2$ it is \dfn{xgb} in nine seeds, with a loss of 47,299.7. The CIC-IDS2017 equilibrium is unchanged at every value of $\rho$. Once benign mutated traffic has a cost, the equilibrium moves to \dfn{xgb}, the detector without generator-specific augmentation.
+
+\begin{table}[t]
+\centering
+\caption{Stackelberg equilibrium of the robust-game models per seed ($\lambda = 1$, $\rho = 0$; 10 seeds). Illustrative reference parameters; see text.}
+\label{tab:game}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Dataset & Equilibrium model (seeds) & Mean loss [bootstrap CI] & FPR at grid edge & Capacity at $B = A$ & Capable class \\
+\midrule
+CIC-IDS2017 & \dfn{xgb_robust} (10) & 10,450.5 [10,157.9, 10,831.2] & upper, 10 of 10 & 0 of 10 & abstain \\
+CSE-CIC-IDS2018 & \dfn{adv_sym_G1} (5), \dfn{adv_sym_G1G2} (5) & 45,773.5 [45,557.4, 45,980.5] & none & 10 of 10 & reuse \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+A caveat applies. The optimum sits on a grid edge in these runs: the FPR optimum is the upper edge on CIC-IDS2017, and the capacity optimum is the upper edge on CSE-CIC-IDS2018. An optimum on the edge means that the loss is an upper bound and that the ranking of FPR values beyond the grid is not identified. The same issue appears in the preliminary game study in this project, whose review also found that its adversarial models carried the fingerprint described above.
+
+Sensitivity indices use Saltelli's design~\cite{saltelli2002} and Sobol' variance decomposition~\cite{sobol2001} in the preliminary game study. That study also provides the agreement check between AUROC and equilibrium loss, with five detectors including \dfn{xgb_adv}, a naive adversarial variant. The Kendall correlation between the AUROC rank and the equilibrium-loss rank is 0.928 (bootstrap interval 0.885 to 0.949) on CIC-IDS2017 and 0.874 (0.834 to 0.907) on CSE-CIC-IDS2018. Under that model set the AUROC ranking is close to cost-optimal on both datasets. This result is secondary and carries two qualifications. The adversarial model in that study has the fingerprint problem described above: on CSE-CIC-IDS2018, its mutated-benign FPR under length at five times the budget is 0.66 on seed 0, against 0.0014 for \dfn{xgb} on the same seed and mutation. Its low loss there is therefore not evidence of robustness, and the correlation describes that model set only.
+
+%==============================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\subsection{Implications}
+
+A robustness claim for a NIDS should report the false-alarm rate on mutated benign traffic and the recall under at least one generator that was not used in training. A single number at a clean operating point cannot separate a detector that has learned the attack from one that has learned the generator. The naive defender looks robust on worst-case recall under its own generator, but its false-alarm rate on packets is about 2.9 times the baseline on average and above it on every seed. A clean-recall-only protocol would have reported it as an improvement.
+
+A feature-space generator is not a substitute for packet-level validation. The two feature-space generators are learnable, and both are far from P. A result on G1 or G2 supports a claim about feature space, not about packets. The packet oracle is strong under P and weak under the feature-space generators, so a defender that trains on one generator must be tested under the others.
+
+Generator diversity helps but does not finish the job. Two generators reduced the cross-generator gap on CIC-IDS2017 and did not remove the false-alarm excess on CSE-CIC-IDS2018. Symmetric augmentation is needed to control the fingerprint, and diversity is needed to control dependence on a generator. Neither suffices alone.
+
+On feature space, removing client-controllable features costs 0.38 matched-FPR clean recall on CIC-IDS2017. On packets, the remaining columns are a few flag and host-stack values whose score distribution cannot support a strict-FPR threshold. Whether they carry shortcuts was not tested. Papers that propose feature selection as a defence should report the clean-recall cost at matched realised FPR and a generator-level test. The cost we measure differs from reports that such masking costs little~\cite{elshehaby2024,vitorino2024feature}. The difference may lie in the budget or in the feature set, which the present data cannot separate.
+
+For practitioners the message is concrete. Before deployment, a defender that uses attack-only augmentation should measure the false-alarm rate on benign traffic mutated in the same way, and should report recall under at least one generator not used for training. Without the second measurement, a robustness claim is unverified. A defender that uses symmetric augmentation should not assume that the result generalises, since robustness to one generator can leave recall under another close to the baseline.
+
+\subsection{Why the fingerprint arises}
+
+Attack-only augmentation teaches the classifier that any flow carrying the mark of the generator is an attack. Benign traffic that has passed through the same mutation carries that mark too, so the classifier raises its score for it. This is a form of shortcut learning~\cite{geirhos2020}: the model uses a cue that is easy to learn and correlated with the label in the training data but not in the deployment data. Label leaking~\cite{kurakin2016} and generator overfitting~\cite{wong2020} are close precedents. Symmetric augmentation, which adds mutated benign copies as negatives, removes most of the cue for the generator that produced them. It does not remove the cue for a generator that was not used, which is the cross-generator result.
+
+Timing deserves a separate note. The 120 s timeout removes packets from some benign mutated flows, as described in Section~\ref{sec:pcap}. Those flows are less timing-shifted than the generator intends, so the timing part of the P-mutated FPR may be underestimated. We did not measure the size of this effect.
+
+\subsection{Limitations}
+
+We list the limitations that bear on the claims.
+\begin{itemize}
+\item \textbf{Scope of the data.} The packet study uses two days of CIC-IDS2017 captures and one XGBoost configuration. Results may not transfer to other networks, attack tools, years, or model families such as neural networks or linear models.
+\item \textbf{Extractor fidelity.} About 30 of the 76 features agree with the CIC CSV on at least 90 per cent of one-to-one pairs. The packet results are on our extractor's features, not on the CIC values.
+\item \textbf{Label join.} The join uses a one-minute window and a measured time shift. Ambiguous labels change the recall substantially (Table~\ref{tab:sens}), and the primary rule is one of several plausible choices.
+\item \textbf{Timeout cut.} The 120 s timeout cuts states, so P breaks the no-reduction invariant on a small share of states. It is also the largest reason the benign mean timing ratio is below one.
+\item \textbf{Feasibility is argued, not tested.} P is a model. Pads and inserted ACKs are not checked against a live server, and no protocol-specific caps beyond the MSS are applied. Feasibility is argued per protocol: SSH can pad with ignored messages, HTTP can pad headers, FTP commands accept trailing spaces, a pure ACK can always be added, and delay is always possible. These are arguments, not tests.
+\item \textbf{Seeds resample one pool.} The ten seeds draw from one data pool with overlapping test rows. Wilcoxon $p$-values describe stability across seeds, not population inference, and the bootstrap intervals over ten seeds are approximate.
+\item \textbf{The worst case is biased downward.} The worst case is a minimum over up to 21 budgets and three attackers on 300 flows per family and seed, so it is sensitive to the sample.
+\item \textbf{Family weighting.} The headline averages families equally, so Bot, with 738 flows, counts as much as DDoS, with 85,295. The family macro is not a population mean.
+\item \textbf{The oracle's FPR excess is not ablated.} The 2.9-fold excess of \dfn{adv_sym_P} on P-mutated benign flows has a candidate cause in augmentation asymmetry, which we did not test.
+\item \textbf{CIC-IDS2017 is uncorrected in the feature-space study.} The feature-space extension uses the published CIC-IDS2017 flow table. Corrections by Engelen et al. and Lanvin et al.~\cite{engelen2021,lanvin2023} may change those numbers.
+\item \textbf{The game.} The game uses feature-space recall only, its reference parameters are illustrative, and its optima sit on grid edges.
+\item \textbf{Budget unit mapping.} The mapping to Zaro's radius uses the $L_\infty$ distance over our feature set, not over Zaro's 42 features. G2 distances are not comparable with that radius.
+\item \textbf{Non-monotone family curves.} Some family curves are not monotone in $m$ (for example \dfn{adv_sym_G1G2} under G2 on CIC-IDS2017 rises from 0.808 at $m=2$ to 0.867 at $m=5$). Each point is a minimum over attackers and subsets, so this may reflect variation in the attackers' search. We did not investigate it.
+\end{itemize}
+
+\subsection{Ethics and dual use}
+
+The study uses public, anonymised datasets and involves no human subjects. The generators are defined at the level of flow features and client-side packet manipulations, and the packet generator operates on captured traffic in the lab. We release no attack tooling beyond the description of the generators. The aim is defensive: to show when a robustness claim is not supported and what evaluation would support it.
+
+%==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Robustness claims for flow-based NIDS depend on the generator used to produce and to test them, and on the budget. Under a client-side-only threat, a standard gradient-boosted detector falls from 0.968 clean recall to a packet-level worst case of 0.177 at a strict FPR, and in feature space its worst case is 0.45 to 0.70 on CIC-IDS2017. Attack-only adversarial training raises the mutated-benign false-alarm rate, by about 2.9 times on packets on average and on every seed. Symmetric augmentation reduces that excess under P, but a detector trained on G1 and G2 reaches 0.93 worst-case recall under those generators and 0.49 under P, while the packet oracle reaches 0.83 under P and 0.46 under G1.
+
+We propose an evaluation protocol with two required components: a mutated-benign FPR control and cross-generator held-out recall. Small budgets reproduce the high robustness reported by Zaro only for G1 in feature space. Under G2 and on packets, the baseline already loses recall at $m = 1.5$. Future work should test more datasets, protocol-level feasibility, and model families other than gradient-boosted trees, and should measure the effect of extractor corrections on the packet results.
+
+%==============================================================================
+% Back matter
+\section*{CRediT authorship contribution statement}
+Quang-Vinh Dang: Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The datasets are public: the CIC-IDS2017 raw captures and flow tables, and the CSE-CIC-IDS2018 flow tables. The code that builds the flows, the generators, the defenders and the tables, together with the result files, is available at \url{https://github.com/vinhqdang/intrusion_detection}. The raw captures are distributed by the Canadian Institute for Cybersecurity and by a public mirror; their SHA-256 digests are reported in the code and data repository.
+
+\section*{Ethics statement}
+The study uses public, anonymised datasets and involves no human subjects.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}
