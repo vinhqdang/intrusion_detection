@@ -112,6 +112,56 @@ Otherwise drop the family or the dataset, and record it.
 
   Record whichever fallback is used.
 
+### 2.1 Revised model set (v1.1, 2026-11-30; replaces the random forest)
+
+A random forest is another tree ensemble, so it adds little diversity over XGBoost. The model families are now:
+
+| family | type | settings |
+|---|---|---|
+| `xgb` | gradient-boosted trees (reference) | unchanged |
+| `lgbm` | LightGBM, leaf-wise boosted trees | 500 trees, num_leaves 63, learning rate 0.05 |
+| `cat` | CatBoost, oblivious boosted trees | 500 iterations, depth 6 |
+| `mlp` | deep MLP | 3 hidden layers (256-128-64), ReLU, batch norm, dropout 0.1, Adam |
+| `ftt` | FT-Transformer for tabular data (Gorishniy et al., 2021) | d = 64, 3 blocks, 4 heads |
+
+All of these are trained on CPU unless that does not fit the budget.
+
+**Inputs for the neural models.**
+- Apply a signed-log transform (`sign(x)·log1p(|x|)`), then standardise with the training mean and std.
+- The score is the attack logit.
+
+**Training for the neural models.**
+- The training set is benign plus attack, with class-balanced weighting.
+- Hold out 10% of the training rows for early stopping (patience 3, at most 30 epochs).
+- Use batch size 1024, and a fixed seed per run.
+
+The conformal and plateau threshold is unchanged for every family.
+
+**Defenders.** For each new family, build:
+- the clean base;
+- `adv_naive_G1`;
+- `adv_sym_G1G2`;
+- `adv_sym_P`.
+
+These four are enough to test F1–F3. xgb keeps its full set of defenders. Attack copies for augmentation are greedy
+against the same family's base model.
+
+**Attackers.**
+- greedy and strong (5 levels, 1 restart) query the family's own score;
+- transfer uses copies built on xgb.
+
+**Compute.**
+- Sequence: CSE-CIC-IDS2018 first with every family, then CIC-IDS2017 with the new families, then CIC-IoT2023 if it
+  passes the gate.
+- Fallback order for the new families:
+  1. 5 seeds instead of 10;
+  2. 150 E4 flows per family;
+  3. drop `ftt` on the dataset that would exceed the budget.
+
+  Record whichever fallback is used.
+- Neural training may use Google Colab GPU through `google-colab-cli` only if CPU training of `ftt` exceeds 20 min per
+  fit. Otherwise use CPU.
+
 ## 3. Evaluation
 
 **Per dataset** (CIC-IDS2017 packets reused from caches, CSE-CIC-IDS2018 packets, CIC-IoT2023 packets if it passes
