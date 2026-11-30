@@ -1,0 +1,68 @@
+{
+  "dataset": "cicids2017_wed",
+  "families": [
+    "BENIGN",
+    "DoS slowloris",
+    "DoS Slowhttptest",
+    "DoS Hulk",
+    "DoS GoldenEye"
+  ],
+  "captures": [
+    {
+      "capture": "Wednesday-workingHours.pcap",
+      "flows": 497277,
+      "connection_flows": 473580,
+      "benign_connection_flows": 306142,
+      "udp_connection_flows": 202851,
+      "packets": 13704955,
+      "skips": {
+        "frames_total": 13788878,
+        "skipped_non_ipv4": 83323,
+        "skipped_ip_other_proto_or_fragment": 600,
+        "skipped_truncated": 0,
+        "packets_kept": 13704955
+      },
+      "codes": {
+        "excluded": 7789,
+        "BENIGN": 319611,
+        "DoS slowloris": 5571,
+        "DoS Slowhttptest": 4743,
+        "DoS Hulk": 152122,
+        "DoS GoldenEye": 7441
+      },
+      "labeller": {
+        "shift_hours": 3.0,
+        "shift_us": 10800000000,
+        "flows_with_candidate": 495167,
+        "cic_rows_day": 691060,
+        "flows_ambiguous": 5669,
+        "flows_excluded_or_unmatched": 2120
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 469877
+    }
+  ],
+  "join": {
+    "DoS slowloris": {
+      "csv_rows": 5796,
+      "matched_rows": 5741
+    },
+    "DoS Slowhttptest": {
+      "csv_rows": 5499,
+      "matched_rows": 5437
+    },
+    "DoS Hulk": {
+      "csv_rows": 230123,
+      "matched_rows": 228082
+    },
+    "DoS GoldenEye": {
+      "csv_rows": 10293,
+      "matched_rows": 9660
+    }
+  },
+  "benign_connection_flows": 306142,
+  "benign_sampled": 300000,
+  "rows_cached": 469877,
+  "cache_file": "data/cicids2017_wed/cache/cicids2017_wed.npz",
+  "runtime_s": 295.3
+}

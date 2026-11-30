@@ -53,16 +53,86 @@ PKT_COLS = ("ts", "dir", "pay", "ipl", "hdr", "tph", "flg", "win", "proto")
 
 
 # ----------------------------------------------------------------------------- reading
+LINKTYPE_ETHERNET = 1
+LINKTYPE_LINUX_SLL = 113      # Linux cooked capture: a 16-byte header whose last two bytes are the EtherType
+LINKTYPE_RAW = 101            # raw IP: the frame starts with the IP header (no link header)
+
+
+SUPPORTED_LINKTYPES = (LINKTYPE_ETHERNET, LINKTYPE_RAW, LINKTYPE_LINUX_SLL)
+
+
+def file_linktype(path: str) -> int:
+    """Link-layer type of a pcap or pcapng file (from its global header or its first interface block).
+
+    Only the first pcapng interface is read. A link type other than 1, 101 or 113 raises ValueError: such a frame
+    would otherwise be parsed as Ethernet without any warning.
+    """
+    link = _file_linktype(path)
+    if link not in SUPPORTED_LINKTYPES:
+        raise ValueError(f"{path}: link type {link} is not supported (only 1, 101 and 113)")
+    return link
+
+
+def _file_linktype(path: str) -> int:
+    import struct
+
+    with open(path, "rb") as fh:
+        head = fh.read(32)
+        if head[:4] in (b"\xd4\xc3\xb2\xa1", b"\xa1\xb2\xc3\xd4", b"\x4d\x3c\xb2\xa1", b"\xa1\xb2\x3c\x4d"):
+            e = "<" if head[:4] in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1") else ">"
+            return struct.unpack(e + "I", head[20:24])[0] & 0xFFFF
+        if head[:4] != b"\x0a\x0d\x0d\x0a":
+            raise ValueError(f"{path}: not a pcap or pcapng file")
+        e = "<" if head[8:12] == b"\x4d\x3c\x2b\x1a" else ">"
+        fh.seek(0)
+        while True:
+            hdr = fh.read(8)
+            if len(hdr) < 8:
+                raise ValueError(f"{path}: no interface block")
+            btype, blen = struct.unpack(e + "II", hdr)
+            body = fh.read(blen - 8)
+            if btype == 1:
+                return struct.unpack(e + "H", body[:2])[0]
+            if blen < 12:
+                raise ValueError(f"{path}: malformed block")
+
+
+def sll_to_ethernet(buf: bytes) -> bytes:
+    """Rewrite a Linux cooked frame as an Ethernet II frame (addresses zeroed, EtherType kept)."""
+    return b"\x00" * 12 + buf[14:16] + buf[16:] if len(buf) >= 16 else b""
+
+
+def raw_to_ethernet(buf: bytes) -> bytes:
+    """Wrap a raw IP packet (link type 101) as an Ethernet II frame; the EtherType follows the IP version."""
+    if len(buf) < 1:
+        return b""
+    version = buf[0] >> 4
+    if version == 4:
+        return b"\x00" * 12 + b"\x08\x00" + buf
+    if version == 6:
+        return b"\x00" * 12 + b"\x86\xdd" + buf
+    return b""
+
+
 def iter_chunks(path: str, size: int = 1_000_000):
-    """Yield (frames, ts_seconds) lists of at most ``size`` packets from a pcap or pcapng file."""
+    """Yield (frames, ts_seconds) lists of at most ``size`` packets from a pcap or pcapng file.
+
+    Ethernet frames are passed on as they are; Linux cooked frames (link type 113) and raw IP frames (link type 101)
+    are rewritten as Ethernet.
+    """
     import dpkt
 
+    link = file_linktype(path)      # 1, 101 or 113; any other link type raises in file_linktype
     with open(path, "rb") as fh:
         magic = fh.read(4)
         fh.seek(0)
         reader = dpkt.pcapng.Reader(fh) if magic == b"\x0a\x0d\x0d\x0a" else dpkt.pcap.Reader(fh)
         bufs, tss = [], []
         for ts, buf in reader:
+            if link == LINKTYPE_LINUX_SLL:
+                buf = sll_to_ethernet(buf)
+            elif link == LINKTYPE_RAW:
+                buf = raw_to_ethernet(buf)
             bufs.append(buf)
             tss.append(ts)
             if len(bufs) >= size:

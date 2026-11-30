@@ -1,0 +1,141 @@
+{
+  "dataset": "ctu13",
+  "label": "CTU-13 (packets, truncated captures of scenarios 5, 7, 11, 12)",
+  "S1": {
+    "Virut": {
+      "family": "Virut",
+      "kind": "c2",
+      "flows_cached": 1399,
+      "csv_rows": 901,
+      "matched_rows": 863,
+      "match_rate": 0.9578246392896781,
+      "match_ok": true,
+      "behaviour_share": 1.0,
+      "behaviour_ok": true,
+      "infected_hosts": 1,
+      "s1_ok": true
+    },
+    "Sogou": {
+      "family": "Sogou",
+      "kind": "c2",
+      "flows_cached": 45,
+      "csv_rows": 63,
+      "matched_rows": 45,
+      "match_rate": 0.7142857142857143,
+      "match_ok": false,
+      "behaviour_share": 1.0,
+      "behaviour_ok": true,
+      "infected_hosts": 1,
+      "s1_ok": false
+    },
+    "RBot": {
+      "family": "RBot",
+      "kind": "c2",
+      "flows_cached": 12,
+      "csv_rows": 21,
+      "matched_rows": 12,
+      "match_rate": 0.5714285714285714,
+      "match_ok": false,
+      "behaviour_share": 1.0,
+      "behaviour_ok": true,
+      "infected_hosts": 3,
+      "s1_ok": false
+    },
+    "NSIS.ay": {
+      "family": "NSIS.ay",
+      "kind": "c2",
+      "flows_cached": 1965,
+      "csv_rows": 2149,
+      "matched_rows": 1965,
+      "match_rate": 0.9143787808282923,
+      "match_ok": true,
+      "behaviour_share": 0.9,
+      "behaviour_ok": true,
+      "infected_hosts": 10,
+      "s1_ok": true
+    }
+  },
+  "S2": {
+    "Virut": {
+      "rows_after_dedup": 419,
+      "s2_ok": false,
+      "s2_threshold": 500
+    },
+    "Sogou": {
+      "rows_after_dedup": 42,
+      "s2_ok": false,
+      "s2_threshold": 500
+    },
+    "RBot": {
+      "rows_after_dedup": 12,
+      "s2_ok": false,
+      "s2_threshold": 500
+    },
+    "NSIS.ay": {
+      "rows_after_dedup": 1771,
+      "s2_ok": true,
+      "s2_threshold": 500
+    }
+  },
+  "S3": {
+    "Virut": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.026252983293556086,
+      "auroc_init_win_fwd": 0.9931531501866633
+    },
+    "Sogou": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.09523809523809523,
+      "auroc_init_win_fwd": 0.9391825848326474
+    },
+    "RBot": {
+      "share_in_rich_captures": 0.0,
+      "s3_ok": false,
+      "udp_share_connection": 0.5,
+      "auroc_init_win_fwd": 0.6579020396836409
+    },
+    "NSIS.ay": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.8,
+      "auroc_init_win_fwd": 0.4415011416311044
+    },
+    "_benign": {
+      "udp_share_connection": 0.6316081587345637
+    }
+  },
+  "families": {
+    "Virut": {
+      "s1_ok": true,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    },
+    "Sogou": {
+      "s1_ok": false,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    },
+    "RBot": {
+      "s1_ok": false,
+      "s2_ok": false,
+      "s3_ok": false,
+      "kept": false
+    },
+    "NSIS.ay": {
+      "s1_ok": true,
+      "s2_ok": true,
+      "s3_ok": true,
+      "kept": true
+    }
+  },
+  "kept_families": [
+    "NSIS.ay"
+  ],
+  "passes_S1_S3": true,
+  "vantage_udp_benign": 0.6316081587345637,
+  "build_json": "results/screen/ctu13/build_ctu13.json"
+}

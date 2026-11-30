@@ -1,0 +1,43 @@
+{
+  "macro_clean_recall_xgb": 0.9951824838031251,
+  "macro_clean_recall_xgb_robust": 0.25887121235576904,
+  "ratio": 0.2601243657007341,
+  "per_family": {
+    "DoS GoldenEye": {
+      "xgb": 0.9894083825087003,
+      "xgb_robust": 0.2638825843546679
+    },
+    "DoS Hulk": {
+      "xgb": 0.9996295061316735,
+      "xgb_robust": 0.4568782186654811
+    },
+    "DoS Slowhttptest": {
+      "xgb": 0.9974937343358397,
+      "xgb_robust": 0.06683375104427733
+    },
+    "DoS slowloris": {
+      "xgb": 0.9941983122362869,
+      "xgb_robust": 0.2478902953586498
+    }
+  },
+  "interpretable": true,
+  "dataset": "cicids2017_wed",
+  "families": [
+    "DoS slowloris",
+    "DoS Slowhttptest",
+    "DoS Hulk",
+    "DoS GoldenEye"
+  ],
+  "seeds": 3,
+  "seconds": 622.6,
+  "fpr_grid": [
+    0.0001,
+    0.001,
+    0.01
+  ],
+  "benign_rows_after_dedup": 281833,
+  "min_benign_test": 56367,
+  "resolvable": true,
+  "resolvable_min_benign_test": 10000.0,
+  "decision": "interpretable"
+}

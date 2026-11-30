@@ -1,0 +1,9 @@
+{
+  "primary": {
+    "seconds": 401.8,
+    "rows_after_dedup": 14456
+  },
+  "seeds": 10,
+  "n_flows": 300,
+  "n_aug": 2000
+}

@@ -1,0 +1,140 @@
+{
+  "dataset": "cicids2017_wed",
+  "label": "CIC-IDS2017 Wednesday (packets, D1)",
+  "S1": {
+    "DoS slowloris": {
+      "family": "DoS slowloris",
+      "kind": "slow",
+      "flows_cached": 5571,
+      "csv_rows": 5796,
+      "matched_rows": 5741,
+      "match_rate": 0.9905106970324362,
+      "match_ok": true,
+      "behaviour_share": 0.8921199066594866,
+      "behaviour_ok": true,
+      "s1_ok": true
+    },
+    "DoS Slowhttptest": {
+      "family": "DoS Slowhttptest",
+      "kind": "slow",
+      "flows_cached": 4743,
+      "csv_rows": 5499,
+      "matched_rows": 5437,
+      "match_rate": 0.988725222767776,
+      "match_ok": true,
+      "behaviour_share": 0.8992199030149695,
+      "behaviour_ok": true,
+      "s1_ok": true
+    },
+    "DoS Hulk": {
+      "family": "DoS Hulk",
+      "kind": "web",
+      "flows_cached": 152122,
+      "csv_rows": 230123,
+      "matched_rows": 228082,
+      "match_rate": 0.991130830034373,
+      "match_ok": true,
+      "behaviour_share": 0.9990468176858048,
+      "behaviour_ok": true,
+      "s1_ok": true
+    },
+    "DoS GoldenEye": {
+      "family": "DoS GoldenEye",
+      "kind": "web",
+      "flows_cached": 7441,
+      "csv_rows": 10293,
+      "matched_rows": 9660,
+      "match_rate": 0.938501894491402,
+      "match_ok": true,
+      "behaviour_share": 0.9896519285042333,
+      "behaviour_ok": true,
+      "s1_ok": true
+    }
+  },
+  "S2": {
+    "DoS slowloris": {
+      "rows_after_dedup": 2104,
+      "s2_ok": true,
+      "s2_threshold": 500
+    },
+    "DoS Slowhttptest": {
+      "rows_after_dedup": 1328,
+      "s2_ok": true,
+      "s2_threshold": 500
+    },
+    "DoS Hulk": {
+      "rows_after_dedup": 149948,
+      "s2_ok": true,
+      "s2_threshold": 500
+    },
+    "DoS GoldenEye": {
+      "rows_after_dedup": 7343,
+      "s2_ok": true,
+      "s2_threshold": 500
+    }
+  },
+  "S3": {
+    "DoS slowloris": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.8273031915275534
+    },
+    "DoS Slowhttptest": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.8766316410148289
+    },
+    "DoS Hulk": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.906837627627825
+    },
+    "DoS GoldenEye": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.9055636876763876
+    },
+    "_benign": {
+      "udp_share_connection": 0.6628066666666667
+    }
+  },
+  "families": {
+    "DoS slowloris": {
+      "s1_ok": true,
+      "s2_ok": true,
+      "s3_ok": true,
+      "kept": true
+    },
+    "DoS Slowhttptest": {
+      "s1_ok": true,
+      "s2_ok": true,
+      "s3_ok": true,
+      "kept": true
+    },
+    "DoS Hulk": {
+      "s1_ok": true,
+      "s2_ok": true,
+      "s3_ok": true,
+      "kept": true
+    },
+    "DoS GoldenEye": {
+      "s1_ok": true,
+      "s2_ok": true,
+      "s3_ok": true,
+      "kept": true
+    }
+  },
+  "kept_families": [
+    "DoS slowloris",
+    "DoS Slowhttptest",
+    "DoS Hulk",
+    "DoS GoldenEye"
+  ],
+  "passes_S1_S3": true,
+  "vantage_udp_benign": 0.6628066666666667,
+  "build_json": "results/screen/cicids2017_wed/build_cicids2017_wed.json"
+}

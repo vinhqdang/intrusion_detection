@@ -1,0 +1,27 @@
+{
+  "macro_clean_recall_xgb": 0.9999034195172111,
+  "macro_clean_recall_xgb_robust": 0.9978184173299471,
+  "ratio": 0.9979147964227678,
+  "per_family": {
+    "xss": {
+      "xgb": 0.9999034195172111,
+      "xgb_robust": 0.9978184173299471
+    }
+  },
+  "interpretable": false,
+  "dataset": "toniot",
+  "families": [
+    "xss"
+  ],
+  "seeds": 3,
+  "seconds": 165.1,
+  "fpr_grid": [
+    0.001,
+    0.01
+  ],
+  "benign_rows_after_dedup": 42305,
+  "min_benign_test": 8461,
+  "resolvable": false,
+  "resolvable_min_benign_test": 10000.0,
+  "decision": "inconclusive (underpowered)"
+}

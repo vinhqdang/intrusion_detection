@@ -1,0 +1,155 @@
+{
+  "dataset": "toniot",
+  "families": [
+    "BENIGN",
+    "password",
+    "xss",
+    "injection",
+    "backdoor"
+  ],
+  "captures": [
+    {
+      "capture": "password_normal1.pcap",
+      "flows": 239550,
+      "connection_flows": 180832,
+      "benign_connection_flows": 10893,
+      "udp_connection_flows": 9140,
+      "packets": 2328398,
+      "skips": {
+        "frames_total": 2351035,
+        "skipped_non_ipv4": 17544,
+        "skipped_ip_other_proto_or_fragment": 2483,
+        "skipped_truncated": 2610,
+        "packets_kept": 2328398
+      },
+      "codes": {
+        "excluded": 739,
+        "BENIGN": 12677,
+        "password": 226134
+      },
+      "labeller": {
+        "flows": 239550,
+        "matched": 238811,
+        "unmatched": 739,
+        "conflict": 0,
+        "window_rows": 285354,
+        "csv_files": 4
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 237027
+    },
+    {
+      "capture": "injection_normal1.pcap",
+      "flows": 150247,
+      "connection_flows": 130512,
+      "benign_connection_flows": 5666,
+      "udp_connection_flows": 6928,
+      "packets": 1706477,
+      "skips": {
+        "frames_total": 1717419,
+        "skipped_non_ipv4": 8778,
+        "skipped_ip_other_proto_or_fragment": 1049,
+        "skipped_truncated": 1115,
+        "packets_kept": 1706477
+      },
+      "codes": {
+        "excluded": 17786,
+        "BENIGN": 7827,
+        "injection": 124634
+      },
+      "labeller": {
+        "flows": 150247,
+        "matched": 132461,
+        "unmatched": 17786,
+        "conflict": 0,
+        "window_rows": 133223,
+        "csv_files": 4
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 130300
+    },
+    {
+      "capture": "normal_XSS3.pcap",
+      "flows": 205820,
+      "connection_flows": 198216,
+      "benign_connection_flows": 1863,
+      "udp_connection_flows": 54594,
+      "packets": 1994684,
+      "skips": {
+        "frames_total": 2000000,
+        "skipped_non_ipv4": 4291,
+        "skipped_ip_other_proto_or_fragment": 489,
+        "skipped_truncated": 536,
+        "packets_kept": 1994684
+      },
+      "codes": {
+        "excluded": 98,
+        "BENIGN": 2948,
+        "xss": 202774
+      },
+      "labeller": {
+        "flows": 205820,
+        "matched": 205722,
+        "unmatched": 98,
+        "conflict": 0,
+        "window_rows": 211812,
+        "csv_files": 4
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 204637
+    },
+    {
+      "capture": "normal_backdoor.pcap",
+      "flows": 572541,
+      "connection_flows": 45389,
+      "benign_connection_flows": 26519,
+      "udp_connection_flows": 26309,
+      "packets": 1968694,
+      "skips": {
+        "frames_total": 2095430,
+        "skipped_non_ipv4": 100462,
+        "skipped_ip_other_proto_or_fragment": 26274,
+        "skipped_truncated": 0,
+        "packets_kept": 1968694
+      },
+      "codes": {
+        "excluded": 342332,
+        "BENIGN": 26581,
+        "backdoor": 203628
+      },
+      "labeller": {
+        "flows": 572541,
+        "matched": 230209,
+        "unmatched": 342332,
+        "conflict": 0,
+        "window_rows": 230820,
+        "csv_files": 4
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 230147
+    }
+  ],
+  "join": {
+    "password": {
+      "csv_rows": 272464,
+      "matched_rows": 226134
+    },
+    "xss": {
+      "csv_rows": 208827,
+      "matched_rows": 202774
+    },
+    "injection": {
+      "csv_rows": 125194,
+      "matched_rows": 124634
+    },
+    "backdoor": {
+      "csv_rows": 203618,
+      "matched_rows": 75722
+    }
+  },
+  "benign_connection_flows": 44941,
+  "benign_sampled": 44941,
+  "rows_cached": 802111,
+  "cache_file": "data/toniot/cache/toniot.npz",
+  "runtime_s": 69.0
+}

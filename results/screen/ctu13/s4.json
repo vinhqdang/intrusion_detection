@@ -1,0 +1,27 @@
+{
+  "macro_clean_recall_xgb": 0.6597744360902257,
+  "macro_clean_recall_xgb_robust": 0.2286967418546366,
+  "ratio": 0.34662867996201324,
+  "per_family": {
+    "NSIS.ay": {
+      "xgb": 0.6597744360902257,
+      "xgb_robust": 0.2286967418546366
+    }
+  },
+  "interpretable": false,
+  "dataset": "ctu13",
+  "families": [
+    "NSIS.ay"
+  ],
+  "seeds": 3,
+  "seconds": 132.0,
+  "fpr_grid": [
+    0.001,
+    0.01
+  ],
+  "benign_rows_after_dedup": 12685,
+  "min_benign_test": 2537,
+  "resolvable": false,
+  "resolvable_min_benign_test": 10000.0,
+  "decision": "inconclusive (underpowered)"
+}

@@ -16,10 +16,16 @@ Failed checks are reported as failed.
 Interpretability: F1 to F3 are read as robustness only where benign and attack come from one capture vantage point
 and protocol mix. On CSE-CIC-IDS2018 they do not (results/pcap2018/confound.csv), so the 2018 checks are a negative
 control and the column ``interpretable`` is False there.
+
+Status (column ``status``): ``interpretable``, ``negative_control`` or ``inconclusive``. A dataset whose FPR 1e-3 is not
+resolvable (fewer than 10,000 benign test flows, screen.resolvable; deviation 17, post-hoc) is ``inconclusive`` whatever
+its other evidence, and its checks are excluded from the replication claims. ``interpretable`` is True only for
+status ``interpretable``.
 """
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
@@ -30,19 +36,64 @@ from idsbench.robust.run_all import boot_ci  # noqa: F401  (kept with the study'
 
 OUT = Path("results/replication")
 NEW = ("lgbm", "cat", "mlp", "ftt")
-DATASETS = ("pcap2017", "pcap2018")       # CIC-IoT2023 (pcapiot) is a no-go dataset and is not tabulated
-BASE_OF = {"pcap2017": Path("results/pcap"), "pcap2018": Path("results/pcap2018")}
+SCREENED_RUNS = ("cicids2017_wed", "ctu13")     # screened datasets that passed S1 to S4 (results/screen/SUMMARY.md)
+DATASETS = ("pcap2017", *SCREENED_RUNS, "pcap2018")   # CIC-IoT2023 (pcapiot) is a no-go; TON_IoT fails S4 (no run)
+BASE_OF = {"pcap2017": Path("results/pcap"), "pcap2018": Path("results/pcap2018"),
+           **{d: Path(f"results/pcap_{d}") for d in SCREENED_RUNS}}
 DATASET_LABEL = {"pcap2017": "CIC-IDS2017 (packets, Tuesday and Friday)",
-                 "pcap2018": "CSE-CIC-IDS2018 (packets)"}
-INTERPRETABLE = {
-    "pcap2017": (True, ""),
-    "pcap2018": (False, "negative control: on this packet set benign and attack come from different capture vantage "
+                 "pcap2018": "CSE-CIC-IDS2018 (packets)",
+                 "cicids2017_wed": "CIC-IDS2017 Wednesday (packets, D1; a separate analysis of the same capture environment)",
+                 "ctu13": "CTU-13 scenario 53, NSIS.ay (packets, D5)"}
+_INTERP_BASE = {
+    "pcap2017": ("interpretable", ""),
+    "pcap2018": ("negative_control", "negative control: on this packet set benign and attack come from different capture vantage "
                         "points and protocols (all flows of SSH-Bruteforce, GoldenEye and Slowloris are on the victim-server "
                         "capture, 99.6% of benign flows are on client-host captures, and no attack family has UDP flows; "
                         "see results/pcap2018/confound.csv); the separating information lies in features the client-side "
                         "generators cannot change (the P-invariant model reaches recall 1.0), so F1 to F3 False does not "
                         "measure robustness"),
 }
+
+
+_DECISION_STATUS = {"interpretable": "interpretable", "negative control": "negative_control",
+                    "inconclusive (underpowered)": "inconclusive"}
+
+
+def _thresholds_path(ds: str) -> Path:
+    """The threshold table of a dataset's analysis: the S4 run of a screened dataset, else its base run."""
+    if ds in SCREENED_RUNS:
+        return Path("results/screen") / ds / "s4" / "pcap_thresholds.csv"
+    return BASE_OF[ds] / "pcap_thresholds.csv"
+
+
+def status(ds: str) -> tuple[str, str]:
+    """(status, reason) of a dataset: interpretable, negative_control or inconclusive.
+
+    Screened datasets: the S4 decision in results/screen/<ds>/s4.json. The other datasets: their base status, made
+    inconclusive when FPR 1e-3 is not resolvable on their benign test split (deviation 17).
+    """
+    from .screen import RESOLVE_BENIGN_EVENTS, RESOLVE_FPR, min_benign_test, resolvable
+
+    if ds in SCREENED_RUNS:
+        s4 = json.loads((Path("results/screen") / ds / "s4.json").read_text())
+        st = _DECISION_STATUS[s4["decision"]]
+        why = (f"S4 decision {s4['decision']}: ratio {s4['ratio']:.3f} (xgb_robust over xgb, macro clean recall at FPR "
+               f"1e-3; interpretable if at most 0.8); FPR 1e-3 resolvable: {s4['resolvable']} (smallest benign test split "
+               f"{s4['min_benign_test']}, needs {int(RESOLVE_BENIGN_EVENTS / RESOLVE_FPR):,}; results/screen/{ds}/s4.json)")
+        return st, why
+    st, why = _INTERP_BASE[ds]
+    thr = pd.read_csv(_thresholds_path(ds))
+    if not resolvable(thr):
+        n = min_benign_test(thr)
+        return "inconclusive", (f"underpowered: FPR 1e-3 needs {int(RESOLVE_BENIGN_EVENTS / RESOLVE_FPR):,} benign test "
+                                f"flows, the split has {n:,} (deviation 17)")
+    return st, why
+
+
+def interpretable(ds: str) -> tuple[bool, str]:
+    """Whether F1 to F3 are read as robustness on a dataset: status 'interpretable'."""
+    st, why = status(ds)
+    return st == "interpretable", why
 
 
 def _headline(path: Path) -> pd.DataFrame | None:
@@ -122,7 +173,8 @@ def checks(srcs: dict) -> pd.DataFrame:
         sp_g1 = float(_seed_frame(h, roles["sym_p"], "worst_G1").mean())
         sp_p = float(_seed_frame(h, roles["sym_p"], "worst_P").mean())
         f3b = bool(sp_g1 < 0.8 * sp_p)
-        interp, why = INTERPRETABLE[ds]
+        st, why = status(ds)
+        interp = st == "interpretable"
         rows.append({
             "dataset": ds, "family": model, "base": b, "n_seeds": n,
             "base_clean": float(clean_b.mean()), "base_worst_P": float(worst_p_b.mean()),
@@ -132,7 +184,7 @@ def checks(srcs: dict) -> pd.DataFrame:
             "F3a_sym_G1G2": f3a,
             "symP_worst_G1": sp_g1, "symP_worst_P": sp_p, "F3b_symP": f3b,
             "F3_specificity": bool(f3a and f3b),
-            "interpretable": interp, "interpretable_reason": why,
+            "status": st, "interpretable": interp, "interpretable_reason": why,
         })
     return pd.DataFrame(rows)
 

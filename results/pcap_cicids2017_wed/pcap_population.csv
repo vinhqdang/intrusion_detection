@@ -1,0 +1,6 @@
+family,rows_after_dedup
+Benign,281833
+DoS Hulk,149948
+DoS GoldenEye,7343
+DoS slowloris,2104
+DoS Slowhttptest,1328

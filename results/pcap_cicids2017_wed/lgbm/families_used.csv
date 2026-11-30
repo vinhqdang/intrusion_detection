@@ -1,0 +1,5 @@
+family,rows_after_dedup,evaluated,reason
+DoS slowloris,2104,True,
+DoS Slowhttptest,1328,True,
+DoS Hulk,149948,True,
+DoS GoldenEye,7343,True,

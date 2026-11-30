@@ -1,0 +1,20 @@
+{
+  "attack_rows": 11029,
+  "benign_rows": 340807,
+  "attack_rows_conflicting_benign": 10749,
+  "attack_4tuples": 10393,
+  "attack_4tuples_in_captures": 5146,
+  "share": 0.4951409602617146,
+  "attack_rows_in_captures": 5652,
+  "share_rows_in_captures": 0.5124671321062653,
+  "per_family_rows_in_captures": {
+    "Bruteforce": [
+      507,
+      5884
+    ],
+    "Bruteforce-XML": [
+      5145,
+      5145
+    ]
+  }
+}

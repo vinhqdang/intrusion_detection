@@ -1,0 +1,16 @@
+{
+  "family": "mlp",
+  "seeds": 10,
+  "n_flows": 300,
+  "n_aug": 2000,
+  "families": [
+    "DoS slowloris",
+    "DoS Slowhttptest",
+    "DoS Hulk",
+    "DoS GoldenEye"
+  ],
+  "seconds": 2184.9,
+  "rows_analysis": 442556,
+  "strong_levels": 5,
+  "strong_restarts": 1
+}

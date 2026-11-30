@@ -47,8 +47,25 @@ POOL_NAMES = {"thr": "pcap_thresholds.csv", "clean": "pcap_clean.csv", "e4": "pc
               "mutben": "pcap_mutben.csv", "stats": "pcap_resplit.csv", "fits": "pcap_fits.csv"}
 
 
+# Screened datasets (design/design_pcap3.md): families, kinds and cache come from results/screen/<name>/screen.json.
+SCREENED = ("ctu13", "toniot", "cicids2017_wed", "cicids2017_thu", "z24560977", "hikari")
+
+
+def screened_lists(name: str):
+    """Kept families of a screened dataset, its brute-force variant and its no-bot variant (kind 'c2' is a botnet)."""
+    sc = json.loads((Path("results/screen") / name / "screen.json").read_text())
+    kept = tuple(sc["kept_families"])
+    kind = {f: sc["S1"][f]["kind"] for f in kept}
+    brute = tuple(f for f in kept if kind[f] == "brute")
+    nobot = tuple(f for f in kept if kind[f] != "c2")
+    return kept, brute, nobot
+
+
 def dataset_lists(name: str):
     """(output directory, candidate families, brute-force variant, no-bot variant) of a dataset, without its cache."""
+    if name in SCREENED:
+        fams, brute, nobot = screened_lists(name)
+        return Path(f"results/pcap_{name}"), fams, brute, nobot
     if name == "pcap2017":
         fams = tuple(x for x in LABELS if x != "BENIGN")
         return OUT_OF[name], fams, ("FTP-Patator", "SSH-Patator"), tuple(f for f in fams if f != "Bot")
@@ -68,6 +85,15 @@ def dataset_lists(name: str):
 def load_dataset(name: str):
     """(cache, output directory, families of the analysis, brute-force variant, no-bot variant)."""
     out, fams, brute, nobot = dataset_lists(name)
+    if name in SCREENED:
+        from . import build2018 as B
+        from .screen import pick_fpr_grid, set_fpr_grid
+
+        cache = B.load_dataset((name,), fams, root=Path(f"data/{name}/cache"))
+        grid, n_benign = pick_fpr_grid(cache, fams)     # deviation 12: see screen.BENIGN_FOR_1E4
+        set_fpr_grid(grid)
+        print(f"[{name}] FPR grid {grid} (benign connection rows after dedup: {n_benign})", flush=True)
+        return cache, out, fams, brute, nobot
     if name == "pcap2017":
         return load_cache(("tuesday", "friday")), out, fams, brute, nobot
     from . import build2018 as B
@@ -206,7 +232,7 @@ def rehead(dataset: str, family: str) -> None:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m idsbench.pcap.replicate")
-    ap.add_argument("--dataset", required=True, choices=("pcap2017", "pcap2018", "pcapiot"))
+    ap.add_argument("--dataset", required=True, choices=("pcap2017", "pcap2018", "pcapiot") + SCREENED)
     ap.add_argument("--model", required=True, choices=("xgb", "lgbm", "cat", "mlp", "ftt"))
     ap.add_argument("--seeds", type=int, default=10)
     ap.add_argument("--flows", type=int, default=REDUCED_E4_FLOWS)

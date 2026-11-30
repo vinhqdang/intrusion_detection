@@ -1,0 +1,79 @@
+{
+  "dataset": "z24560977",
+  "families": [
+    "BENIGN",
+    "Hydra-BruteForce"
+  ],
+  "captures": [
+    {
+      "capture": "capture-bruteforce.pcap",
+      "flows": 30471,
+      "connection_flows": 30012,
+      "benign_connection_flows": 30012,
+      "udp_connection_flows": 11093,
+      "packets": 691735,
+      "skips": {
+        "frames_total": 691735,
+        "skipped_non_ipv4": 0,
+        "skipped_ip_other_proto_or_fragment": 0,
+        "skipped_truncated": 0,
+        "packets_kept": 691735
+      },
+      "codes": {
+        "BENIGN": 30311,
+        "Hydra-BruteForce": 160
+      },
+      "labeller": {
+        "flows": 30471,
+        "attack_flows": 160,
+        "attack_flows_without_handshake": 160,
+        "log_window_utc": [
+          "2026-09-25T13:43:04+00:00",
+          "2026-09-25T13:48:05+00:00"
+        ]
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 30172
+    },
+    {
+      "capture": "capture-benign.pcap",
+      "flows": 8611,
+      "connection_flows": 8541,
+      "benign_connection_flows": 8541,
+      "udp_connection_flows": 5862,
+      "packets": 103034,
+      "skips": {
+        "frames_total": 103034,
+        "skipped_non_ipv4": 0,
+        "skipped_ip_other_proto_or_fragment": 0,
+        "skipped_truncated": 0,
+        "packets_kept": 103034
+      },
+      "codes": {
+        "BENIGN": 8611
+      },
+      "labeller": {
+        "flows": 8611,
+        "attack_flows": 0,
+        "attack_flows_without_handshake": 0,
+        "log_window_utc": [
+          "2026-09-25T13:43:04+00:00",
+          "2026-09-25T13:48:05+00:00"
+        ]
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 8541
+    }
+  ],
+  "join": {
+    "Hydra-BruteForce": {
+      "csv_rows": 12013,
+      "matched_rows": 11968
+    }
+  },
+  "benign_connection_flows": 38553,
+  "benign_sampled": 38553,
+  "rows_cached": 38713,
+  "cache_file": "data/z24560977/cache/z24560977.npz",
+  "runtime_s": 7.0
+}

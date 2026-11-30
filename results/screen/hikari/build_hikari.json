@@ -1,0 +1,113 @@
+{
+  "dataset": "hikari",
+  "families": [
+    "BENIGN",
+    "Bruteforce",
+    "Bruteforce-XML"
+  ],
+  "captures": [
+    {
+      "capture": "Monday_2021-04-12_0611.pcap",
+      "flows": 16052,
+      "connection_flows": 8092,
+      "benign_connection_flows": 6297,
+      "udp_connection_flows": 5374,
+      "packets": 290205,
+      "skips": {
+        "frames_total": 290207,
+        "skipped_non_ipv4": 2,
+        "skipped_ip_other_proto_or_fragment": 0,
+        "skipped_truncated": 0,
+        "packets_kept": 290205
+      },
+      "codes": {
+        "excluded": 2494,
+        "BENIGN": 13558
+      },
+      "labeller": {
+        "ipv6_csv_rows_dropped": 7946,
+        "flows": 16052,
+        "matched": 14110,
+        "unmatched": 0,
+        "conflict": 1942,
+        "with_candidates_gt1": 10464
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 6297
+    },
+    {
+      "capture": "Saturday_2021-04-17_0357.pcap",
+      "flows": 34275,
+      "connection_flows": 22339,
+      "benign_connection_flows": 17542,
+      "udp_connection_flows": 14811,
+      "packets": 708172,
+      "skips": {
+        "frames_total": 708181,
+        "skipped_non_ipv4": 9,
+        "skipped_ip_other_proto_or_fragment": 0,
+        "skipped_truncated": 0,
+        "packets_kept": 708172
+      },
+      "codes": {
+        "excluded": 5786,
+        "BENIGN": 28489
+      },
+      "labeller": {
+        "ipv6_csv_rows_dropped": 7946,
+        "flows": 34275,
+        "matched": 29323,
+        "unmatched": 0,
+        "conflict": 4952,
+        "with_candidates_gt1": 22918
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 17542
+    },
+    {
+      "capture": "Sunday_2021-04-11_2154.pcap",
+      "flows": 20560,
+      "connection_flows": 12734,
+      "benign_connection_flows": 7257,
+      "udp_connection_flows": 7758,
+      "packets": 621796,
+      "skips": {
+        "frames_total": 622670,
+        "skipped_non_ipv4": 872,
+        "skipped_ip_other_proto_or_fragment": 2,
+        "skipped_truncated": 0,
+        "packets_kept": 621796
+      },
+      "codes": {
+        "excluded": 10136,
+        "BENIGN": 10144,
+        "Bruteforce": 280
+      },
+      "labeller": {
+        "ipv6_csv_rows_dropped": 7946,
+        "flows": 20560,
+        "matched": 14318,
+        "unmatched": 5750,
+        "conflict": 492,
+        "with_candidates_gt1": 8629
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 7537
+    }
+  ],
+  "join": {
+    "Bruteforce": {
+      "csv_rows": 5884,
+      "matched_rows": 280
+    },
+    "Bruteforce-XML": {
+      "csv_rows": 5145,
+      "matched_rows": 0
+    }
+  },
+  "benign_connection_flows": 31096,
+  "benign_sampled": 31096,
+  "rows_cached": 31376,
+  "cache_file": "data/hikari/cache/hikari.npz",
+  "runtime_s": 20.2
+}

@@ -147,8 +147,18 @@ def main(argv=None):
     h.add_argument("--paths", nargs="+", required=True)
     h.add_argument("--dest", required=True)
     h.add_argument("--log", required=True)
+    u = sub.add_parser("url", help="fetch one URL (screening datasets), with optional published md5")
+    u.add_argument("--url", required=True)
+    u.add_argument("--dest", required=True)
+    u.add_argument("--name", default=None)
+    u.add_argument("--md5", default=None)
+    u.add_argument("--log", required=True)
     args = ap.parse_args(argv)
-    if args.cmd == "zip":
+    if args.cmd == "url":
+        rec = fetch_url(args.url, args.dest, args.name, args.md5)
+        _append_log(args.log, rec)
+        print(json.dumps(rec), flush=True)
+    elif args.cmd == "zip":
         for m in args.members:
             rec = fetch_zip_member(args.day, m, args.dest)
             _append_log(args.log, rec)
@@ -163,6 +173,39 @@ def main(argv=None):
             rec = fetch_hf_file(p, args.dest)
             _append_log(args.log, rec)
             print(json.dumps(rec), flush=True)
+
+
+
+def fetch_url(url: str, dest_dir: str | Path, name: str | None = None, expected_md5: str | None = None) -> dict:
+    """Download one URL (Zenodo, CTU, Hugging Face resolve) into ``dest_dir``; return its provenance record.
+
+    The file is written under a temporary name and renamed only after the transfer completes. If ``expected_md5`` is
+    given (Zenodo publishes one per file), the digest of the download must match it.
+    """
+    import hashlib
+
+    dest_dir = Path(dest_dir)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    name = name or safe_name(urllib.parse.urlsplit(url).path.rstrip("/").split("/")[-1] or "download")
+    dest = dest_dir / name
+    tmp = dest_dir / (name + ".part")
+    t0 = time.time()
+    md5 = hashlib.md5()
+    req = urllib.request.Request(url, headers={"User-Agent": "idsbench-replication/1.0"})
+    with urllib.request.urlopen(req, timeout=900) as r, open(tmp, "wb") as out:
+        while True:
+            b = r.read(CHUNK)
+            if not b:
+                break
+            out.write(b)
+            md5.update(b)
+    tmp.replace(dest)
+    digest, size = sha256_file(dest)
+    if expected_md5 and md5.hexdigest() != expected_md5:
+        raise IOError(f"{name}: md5 {md5.hexdigest()} does not match the published {expected_md5}")
+    return {"source": url, "member": name, "file": str(dest), "bytes": size, "sha256": digest,
+            "md5_verified": bool(expected_md5), "seconds": round(time.time() - t0, 1),
+            "fetched_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
 if __name__ == "__main__":

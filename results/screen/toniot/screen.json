@@ -1,0 +1,138 @@
+{
+  "dataset": "toniot",
+  "label": "TON_IoT network traffic (packets, mtasfi/ton-iot-with-pcap-payload, D4)",
+  "S1": {
+    "password": {
+      "family": "password",
+      "kind": "brute",
+      "flows_cached": 226134,
+      "csv_rows": 272464,
+      "matched_rows": 226134,
+      "match_rate": 0.8299591872687768,
+      "match_ok": false,
+      "behaviour_share": 0.7312743771392184,
+      "behaviour_ok": true,
+      "s1_ok": false
+    },
+    "xss": {
+      "family": "xss",
+      "kind": "web",
+      "flows_cached": 202774,
+      "csv_rows": 208827,
+      "matched_rows": 202774,
+      "match_rate": 0.9710142845513272,
+      "match_ok": true,
+      "behaviour_share": 0.9814621203901881,
+      "behaviour_ok": true,
+      "s1_ok": true
+    },
+    "injection": {
+      "family": "injection",
+      "kind": "web",
+      "flows_cached": 124634,
+      "csv_rows": 125194,
+      "matched_rows": 124634,
+      "match_rate": 0.9955269421857278,
+      "match_ok": true,
+      "behaviour_share": 0.8735978946354928,
+      "behaviour_ok": false,
+      "s1_ok": false
+    },
+    "backdoor": {
+      "family": "backdoor",
+      "kind": "c2",
+      "flows_cached": 203628,
+      "csv_rows": 203618,
+      "matched_rows": 75722,
+      "match_rate": 0.3718826429883409,
+      "match_ok": false,
+      "behaviour_share": 1.0,
+      "behaviour_ok": true,
+      "infected_hosts": 3,
+      "s1_ok": false
+    }
+  },
+  "S2": {
+    "password": {
+      "rows_after_dedup": 169734,
+      "s2_ok": true,
+      "s2_threshold": 500
+    },
+    "xss": {
+      "rows_after_dedup": 195412,
+      "s2_ok": true,
+      "s2_threshold": 500
+    },
+    "injection": {
+      "rows_after_dedup": 108142,
+      "s2_ok": true,
+      "s2_threshold": 500
+    },
+    "backdoor": {
+      "rows_after_dedup": 241,
+      "s2_ok": false,
+      "s2_threshold": 500
+    }
+  },
+  "S3": {
+    "password": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.011080691218463893,
+      "auroc_init_win_fwd": 0.6070232044848586
+    },
+    "xss": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.27481320382811186,
+      "auroc_init_win_fwd": 0.5236215220448113
+    },
+    "injection": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.026451023627858915,
+      "auroc_init_win_fwd": 0.6006744267988348
+    },
+    "backdoor": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.25102880658436216,
+      "auroc_init_win_fwd": 0.5896183639539527
+    },
+    "_benign": {
+      "udp_share_connection": 0.5711933423822345
+    }
+  },
+  "families": {
+    "password": {
+      "s1_ok": false,
+      "s2_ok": true,
+      "s3_ok": true,
+      "kept": false
+    },
+    "xss": {
+      "s1_ok": true,
+      "s2_ok": true,
+      "s3_ok": true,
+      "kept": true
+    },
+    "injection": {
+      "s1_ok": false,
+      "s2_ok": true,
+      "s3_ok": true,
+      "kept": false
+    },
+    "backdoor": {
+      "s1_ok": false,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    }
+  },
+  "kept_families": [
+    "xss"
+  ],
+  "passes_S1_S3": true,
+  "vantage_udp_benign": 0.5711933423822345,
+  "build_json": "results/screen/toniot/build_toniot.json"
+}

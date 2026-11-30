@@ -1,0 +1,136 @@
+{
+  "dataset": "cicids2017_thu",
+  "label": "CIC-IDS2017 Thursday (packets, D2)",
+  "S1": {
+    "Web Attack \u2013 Brute Force": {
+      "family": "Web Attack \u2013 Brute Force",
+      "kind": "web",
+      "flows_cached": 261,
+      "csv_rows": 1507,
+      "matched_rows": 1453,
+      "match_rate": 0.9641672196416722,
+      "match_ok": true,
+      "behaviour_share": 0.5555555555555556,
+      "behaviour_ok": false,
+      "s1_ok": false
+    },
+    "Web Attack \u2013 XSS": {
+      "family": "Web Attack \u2013 XSS",
+      "kind": "web",
+      "flows_cached": 76,
+      "csv_rows": 652,
+      "matched_rows": 635,
+      "match_rate": 0.9739263803680982,
+      "match_ok": true,
+      "behaviour_share": 0.3026315789473684,
+      "behaviour_ok": false,
+      "s1_ok": false
+    },
+    "Web Attack \u2013 Sql Injection": {
+      "family": "Web Attack \u2013 Sql Injection",
+      "kind": "web",
+      "flows_cached": 9,
+      "csv_rows": 21,
+      "matched_rows": 21,
+      "match_rate": 1.0,
+      "match_ok": true,
+      "behaviour_share": 1.0,
+      "behaviour_ok": true,
+      "s1_ok": true
+    },
+    "Infiltration": {
+      "family": "Infiltration",
+      "kind": "c2",
+      "flows_cached": 48,
+      "csv_rows": 36,
+      "matched_rows": 35,
+      "match_rate": 0.9722222222222222,
+      "match_ok": true,
+      "behaviour_share": 1.0,
+      "behaviour_ok": true,
+      "infected_hosts": 2,
+      "s1_ok": true
+    }
+  },
+  "S2": {
+    "Web Attack \u2013 Brute Force": {
+      "rows_after_dedup": 261,
+      "s2_ok": false,
+      "s2_threshold": 500
+    },
+    "Web Attack \u2013 XSS": {
+      "rows_after_dedup": 76,
+      "s2_ok": false,
+      "s2_threshold": 500
+    },
+    "Web Attack \u2013 Sql Injection": {
+      "rows_after_dedup": 9,
+      "s2_ok": false,
+      "s2_threshold": 500
+    },
+    "Infiltration": {
+      "rows_after_dedup": 5,
+      "s2_ok": false,
+      "s2_threshold": 500
+    }
+  },
+  "S3": {
+    "Web Attack \u2013 Brute Force": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.9116123039185448
+    },
+    "Web Attack \u2013 XSS": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.9116123039185448
+    },
+    "Web Attack \u2013 Sql Injection": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.9116123039185448
+    },
+    "Infiltration": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.7041530895869543
+    },
+    "_benign": {
+      "udp_share_connection": 0.6667839919880111
+    }
+  },
+  "families": {
+    "Web Attack \u2013 Brute Force": {
+      "s1_ok": false,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    },
+    "Web Attack \u2013 XSS": {
+      "s1_ok": false,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    },
+    "Web Attack \u2013 Sql Injection": {
+      "s1_ok": true,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    },
+    "Infiltration": {
+      "s1_ok": true,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    }
+  },
+  "kept_families": [],
+  "passes_S1_S3": false,
+  "vantage_udp_benign": 0.6667839919880111,
+  "build_json": "results/screen/cicids2017_thu/build_cicids2017_thu.json"
+}

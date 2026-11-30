@@ -1,0 +1,68 @@
+{
+  "dataset": "cicids2017_thu",
+  "families": [
+    "BENIGN",
+    "Web Attack \u2013 Brute Force",
+    "Web Attack \u2013 XSS",
+    "Web Attack \u2013 Sql Injection",
+    "Infiltration"
+  ],
+  "captures": [
+    {
+      "capture": "Thursday-WorkingHours.pcap",
+      "flows": 365106,
+      "connection_flows": 277603,
+      "benign_connection_flows": 275587,
+      "udp_connection_flows": 183758,
+      "packets": 9239070,
+      "skips": {
+        "frames_total": 9322025,
+        "skipped_non_ipv4": 81302,
+        "skipped_ip_other_proto_or_fragment": 1653,
+        "skipped_truncated": 0,
+        "packets_kept": 9239070
+      },
+      "codes": {
+        "excluded": 2521,
+        "BENIGN": 362191,
+        "Web Attack \u2013 Brute Force": 261,
+        "Web Attack \u2013 XSS": 76,
+        "Web Attack \u2013 Sql Injection": 9,
+        "Infiltration": 48
+      },
+      "labeller": {
+        "shift_hours": 3.0,
+        "shift_us": 10800000000,
+        "flows_with_candidate": 364244,
+        "cic_rows_day": 458057,
+        "flows_ambiguous": 1659,
+        "flows_excluded_or_unmatched": 862
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 275981
+    }
+  ],
+  "join": {
+    "Web Attack \u2013 Brute Force": {
+      "csv_rows": 1507,
+      "matched_rows": 1453
+    },
+    "Web Attack \u2013 XSS": {
+      "csv_rows": 652,
+      "matched_rows": 635
+    },
+    "Web Attack \u2013 Sql Injection": {
+      "csv_rows": 21,
+      "matched_rows": 21
+    },
+    "Infiltration": {
+      "csv_rows": 36,
+      "matched_rows": 35
+    }
+  },
+  "benign_connection_flows": 275587,
+  "benign_sampled": 275587,
+  "rows_cached": 275981,
+  "cache_file": "data/cicids2017_thu/cache/cicids2017_thu.npz",
+  "runtime_s": 187.7
+}

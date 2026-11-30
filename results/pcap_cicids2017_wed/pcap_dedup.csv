@@ -1,0 +1,6 @@
+family,rows,exact_duplicates,label_conflicts,feature_duplicates,rows_after,duplicate_share
+Benign,300000,18167,0,0,281833,0.06055666666666667
+DoS Hulk,149948,0,0,0,149948,0.0
+DoS GoldenEye,7343,0,0,0,7343,0.0
+DoS slowloris,2104,0,0,0,2104,0.0
+DoS Slowhttptest,1328,0,0,0,1328,0.0

@@ -1,0 +1,13 @@
+{
+  "family": "mlp",
+  "seeds": 10,
+  "n_flows": 300,
+  "n_aug": 2000,
+  "families": [
+    "NSIS.ay"
+  ],
+  "seconds": 338.4,
+  "rows_analysis": 14456,
+  "strong_levels": 5,
+  "strong_restarts": 1
+}

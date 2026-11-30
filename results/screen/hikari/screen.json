@@ -1,0 +1,73 @@
+{
+  "dataset": "hikari",
+  "label": "HIKARI-2021 (packets, Zenodo 5199540)",
+  "S1": {
+    "Bruteforce": {
+      "family": "Bruteforce",
+      "kind": "brute",
+      "flows_cached": 280,
+      "csv_rows": 5884,
+      "matched_rows": 280,
+      "match_rate": 0.04758667573079538,
+      "match_ok": false,
+      "behaviour_share": 1.0,
+      "behaviour_ok": true,
+      "s1_ok": false
+    },
+    "Bruteforce-XML": {
+      "family": "Bruteforce-XML",
+      "kind": "brute",
+      "flows_cached": 0,
+      "csv_rows": 5145,
+      "matched_rows": 0,
+      "match_rate": 0.0,
+      "match_ok": false,
+      "behaviour_share": NaN,
+      "behaviour_ok": false,
+      "s1_ok": false
+    }
+  },
+  "S2": {
+    "Bruteforce": {
+      "rows_after_dedup": 280,
+      "s2_ok": false
+    },
+    "Bruteforce-XML": {
+      "rows_after_dedup": 0,
+      "s2_ok": false
+    }
+  },
+  "S3": {
+    "Bruteforce": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": 0.0,
+      "auroc_init_win_fwd": 0.883120015436069
+    },
+    "Bruteforce-XML": {
+      "share_in_rich_captures": NaN,
+      "s3_ok": false
+    },
+    "_benign": {
+      "udp_share_connection": 0.7663365063030615
+    }
+  },
+  "families": {
+    "Bruteforce": {
+      "s1_ok": false,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    },
+    "Bruteforce-XML": {
+      "s1_ok": false,
+      "s2_ok": false,
+      "s3_ok": false,
+      "kept": false
+    }
+  },
+  "kept_families": [],
+  "passes_S1_S3": false,
+  "vantage_udp_benign": 0.7663365063030615,
+  "build_json": "results/screen/hikari/build_hikari.json"
+}

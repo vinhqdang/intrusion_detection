@@ -1,0 +1,191 @@
+{
+  "dataset": "ctu13",
+  "families": [
+    "BENIGN",
+    "Virut",
+    "Sogou",
+    "RBot",
+    "NSIS.ay"
+  ],
+  "captures": [
+    {
+      "capture": "capture20110815-2.truncated.pcap",
+      "flows": 155788,
+      "connection_flows": 133910,
+      "benign_connection_flows": 4635,
+      "udp_connection_flows": 107235,
+      "packets": 4471893,
+      "skips": {
+        "frames_total": 4479658,
+        "skipped_non_ipv4": 2,
+        "skipped_ip_other_proto_or_fragment": 7763,
+        "skipped_truncated": 0,
+        "packets_kept": 4471893
+      },
+      "codes": {
+        "excluded": 149719,
+        "BENIGN": 4670,
+        "Virut": 1399
+      },
+      "labeller": {
+        "flows": 155788,
+        "matched": 125766,
+        "unmatched": 30022,
+        "conflict": 0,
+        "offset": {
+          "shift_hours": 2,
+          "matched_at_best": 125766,
+          "matched_at_zero": 0
+        },
+        "binetflow_rows": 127438,
+        "binetflow_classes": {
+          "-1": 121861,
+          "0": 4676,
+          "1": 901
+        }
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 6034
+    },
+    {
+      "capture": "capture20110816-2.truncated.pcap",
+      "flows": 144123,
+      "connection_flows": 127314,
+      "benign_connection_flows": 1646,
+      "udp_connection_flows": 107743,
+      "packets": 7457653,
+      "skips": {
+        "frames_total": 7466160,
+        "skipped_non_ipv4": 0,
+        "skipped_ip_other_proto_or_fragment": 8507,
+        "skipped_truncated": 0,
+        "packets_kept": 7457653
+      },
+      "codes": {
+        "excluded": 142406,
+        "BENIGN": 1672,
+        "Sogou": 45
+      },
+      "labeller": {
+        "flows": 144123,
+        "matched": 109666,
+        "unmatched": 34457,
+        "conflict": 0,
+        "offset": {
+          "shift_hours": 2,
+          "matched_at_best": 109666,
+          "matched_at_zero": 0
+        },
+        "binetflow_rows": 112136,
+        "binetflow_classes": {
+          "-1": 110397,
+          "0": 1676,
+          "1": 63
+        }
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 1691
+    },
+    {
+      "capture": "capture20110818-2.truncated.pcap",
+      "flows": 113593,
+      "connection_flows": 94854,
+      "benign_connection_flows": 598,
+      "udp_connection_flows": 79994,
+      "packets": 4296276,
+      "skips": {
+        "frames_total": 6336398,
+        "skipped_non_ipv4": 4,
+        "skipped_ip_other_proto_or_fragment": 2040118,
+        "skipped_truncated": 0,
+        "packets_kept": 4296276
+      },
+      "codes": {
+        "excluded": 112967,
+        "BENIGN": 614,
+        "RBot": 12
+      },
+      "labeller": {
+        "flows": 113593,
+        "matched": 93015,
+        "unmatched": 20578,
+        "conflict": 0,
+        "offset": {
+          "shift_hours": 2,
+          "matched_at_best": 93015,
+          "matched_at_zero": 0
+        },
+        "binetflow_rows": 94189,
+        "binetflow_classes": {
+          "-1": 93539,
+          "0": 629,
+          "1": 21
+        }
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 610
+    },
+    {
+      "capture": "capture20110819.truncated.pcap",
+      "flows": 423588,
+      "connection_flows": 359339,
+      "benign_connection_flows": 7535,
+      "udp_connection_flows": 296506,
+      "packets": 13182778,
+      "skips": {
+        "frames_total": 13208566,
+        "skipped_non_ipv4": 4,
+        "skipped_ip_other_proto_or_fragment": 25784,
+        "skipped_truncated": 0,
+        "packets_kept": 13182778
+      },
+      "codes": {
+        "excluded": 414033,
+        "BENIGN": 7590,
+        "NSIS.ay": 1965
+      },
+      "labeller": {
+        "flows": 423588,
+        "matched": 307820,
+        "unmatched": 115768,
+        "conflict": 0,
+        "offset": {
+          "shift_hours": 2,
+          "matched_at_best": 145334,
+          "matched_at_zero": 0
+        },
+        "binetflow_rows": 315595,
+        "binetflow_classes": {
+          "-1": 305827,
+          "0": 7619,
+          "1": 2149
+        }
+      },
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 9500
+    }
+  ],
+  "join": {
+    "Virut": {
+      "csv_rows": 901,
+      "matched_rows": 863
+    },
+    "Sogou": {
+      "csv_rows": 63,
+      "matched_rows": 45
+    },
+    "RBot": {
+      "csv_rows": 21,
+      "matched_rows": 12
+    },
+    "NSIS.ay": {
+      "csv_rows": 2149,
+      "matched_rows": 1965
+    }
+  },
+  "benign_connection_flows": 14414,
+  "benign_sampled": 14414,
+  "rows_cached": 17835,
+  "cache_file": "data/ctu13/cache/ctu13.npz",
+  "runtime_s": 242.1
+}

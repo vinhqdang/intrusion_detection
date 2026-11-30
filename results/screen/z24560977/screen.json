@@ -1,0 +1,48 @@
+{
+  "dataset": "z24560977",
+  "label": "Zenodo 24560977 lab captures (packets, brute force; slow DoS not labelable from the logs, D6)",
+  "S1": {
+    "Hydra-BruteForce": {
+      "family": "Hydra-BruteForce",
+      "kind": "brute",
+      "flows_cached": 160,
+      "csv_rows": 12013,
+      "matched_rows": 11968,
+      "match_rate": 0.9962540581037209,
+      "match_ok": true,
+      "behaviour_share": 1.0,
+      "behaviour_ok": true,
+      "s1_ok": true
+    }
+  },
+  "S2": {
+    "Hydra-BruteForce": {
+      "rows_after_dedup": 0,
+      "s2_ok": false,
+      "s2_threshold": 500
+    }
+  },
+  "S3": {
+    "Hydra-BruteForce": {
+      "share_in_rich_captures": 1.0,
+      "s3_ok": true,
+      "udp_share_connection": NaN,
+      "auroc_init_win_fwd": 0.4397841931885975
+    },
+    "_benign": {
+      "udp_share_connection": 0.4397841931885975
+    }
+  },
+  "families": {
+    "Hydra-BruteForce": {
+      "s1_ok": true,
+      "s2_ok": false,
+      "s3_ok": true,
+      "kept": false
+    }
+  },
+  "kept_families": [],
+  "passes_S1_S3": false,
+  "vantage_udp_benign": 0.4397841931885975,
+  "build_json": "results/screen/z24560977/build_z24560977.json"
+}

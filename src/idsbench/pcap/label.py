@@ -17,7 +17,7 @@ import pandas as pd
 from .extract import TCP, UDP, canonical_keys
 
 CIC_PATH = "data/cicids2017/raw/Network-Flows/CICIDS_Flow.parquet"
-DAY_PREFIX = {"tuesday": "4/7/2017", "friday": "7/7/2017"}
+DAY_PREFIX = {"tuesday": "4/7/2017", "wednesday": "5/7/2017", "thursday": "6/7/2017", "friday": "7/7/2017"}
 LABELS = ("BENIGN", "FTP-Patator", "SSH-Patator", "Bot", "PortScan", "DDoS")
 MINUTE_US = 60_000_000
 SECOND_US = 1_000_000
@@ -139,24 +139,33 @@ def candidate_pairs(first_ts, k1, k2, cic: pd.DataFrame, shift_us: int):
     return flow[keep], crow[idx][keep]
 
 
-def assign_labels(n_flows: int, pair_flow: np.ndarray, pair_row: np.ndarray, cic: pd.DataFrame) -> dict:
-    """Per flow: label code (index into LABELS, -1 unmatched, -2 ambiguous) and the number of candidates."""
-    codes = pd.Categorical(cic["label"].to_numpy(), categories=list(LABELS)).codes.astype(np.int64)
+def assign_labels(n_flows: int, pair_flow: np.ndarray, pair_row: np.ndarray, cic: pd.DataFrame,
+                  labels: tuple = LABELS, strict: bool = True) -> dict:
+    """Per flow: label code (index into ``labels``, -1 unmatched or excluded, -2 ambiguous) and the candidate count.
+
+    With ``strict`` (the 2017 Tuesday and Friday study) every CIC label must be in ``labels``. With ``strict=False``
+    the other CIC labels count as excluded (code -1), so a flow whose candidates mix an excluded label with a kept one
+    is ambiguous (-2) and a flow with only excluded candidates is excluded.
+    """
+    codes = pd.Categorical(cic["label"].to_numpy(), categories=list(labels)).codes.astype(np.int64)
     other = codes < 0
-    if other.any():
+    if other.any() and strict:
         raise ValueError(f"unexpected CIC labels: {sorted(set(cic['label'][other]))}")
     row_code = np.full(cic["row"].max() + 1, -1, dtype=np.int64)
     row_code[cic["row"].to_numpy()] = codes
     label = np.full(n_flows, -1, dtype=np.int64)
     ncand = np.bincount(pair_flow, minlength=n_flows).astype(np.int64)
     if len(pair_flow):
+        m = len(labels) + 1                                   # the code len(labels) stands for an excluded label
         pc = row_code[pair_row]
+        pc = np.where(pc < 0, len(labels), pc)
         # distinct label codes per flow
-        key = pair_flow * len(LABELS) + pc
+        key = pair_flow * m + pc
         uk = np.unique(key)
-        distinct = np.bincount(uk // len(LABELS), minlength=n_flows)
+        distinct = np.bincount(uk // m, minlength=n_flows)
         one_code = np.full(n_flows, -1, dtype=np.int64)
-        one_code[uk // len(LABELS)] = uk % len(LABELS)
+        one_code[uk // m] = uk % m
+        one_code = np.where(one_code == len(labels), -1, one_code)
         label = np.where(distinct == 1, one_code, np.where(distinct > 1, -2, -1))
     return {"label": label, "n_candidates": ncand}
 
