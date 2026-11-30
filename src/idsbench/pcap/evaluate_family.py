@@ -1,4 +1,4 @@
-"""Per-seed evaluation of one new model family (design/design_pcap2.md section 2.1).
+"""Per-seed evaluation of one new model family (docs/design_pcap2.md section 2.1).
 
 For a family F (lgbm, cat, mlp or ftt) the defenders are built on F's own clean base, with the attack copies greedy
 against that base:

@@ -1,4 +1,4 @@
-"""Screening stage S0-S4 for the datasets of design/design_pcap3.md (section 2).
+"""Screening stage S0-S4 for the datasets of docs/design_pcap3.md (section 2).
 
     python -I -m idsbench.pcap.screen build  --dataset hikari     # S0 provenance check and cache build
     python -I -m idsbench.pcap.screen check  --dataset hikari     # S1 (join, behaviour), S2 (population), S3 (vantage)

@@ -1,7 +1,7 @@
 Highlights
 
-- Client-side-only mutations collapse flow-based NIDS at FPR 1e-3 across four models
+- Client-side packet mutations collapse flow NIDS on CIC-IDS2017 Tue/Fri
 - Naive adversarial training raises false alarms on mutated benign traffic
-- Robustness gained with one mutation generator does not transfer to another
-- Datasets separable on unmutable features make any detector look robust
-- We propose mutated-benign FPR, cross-generator and separability checks
+- On Tue/Fri, robustness to one mutation generator does not carry over
+- Of eight further packet sources, only one gives an interpretable test
+- Separability and resolution checks should precede any robustness claim

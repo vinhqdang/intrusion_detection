@@ -1,4 +1,4 @@
-"""Packet-level client-side generator P (design/design_pcap.md section 4).
+"""Packet-level client-side generator P (docs/design_pcap.md section 4).
 
 P rewrites the packets of a flow it can control (the client side) and re-extracts the flow with the same extractor
 as the clean data. It cannot change server packets, except that they move later in time when the client packets

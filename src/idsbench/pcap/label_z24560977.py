@@ -1,4 +1,4 @@
-"""Rule labels for Zenodo 24560977 (design/design_pcap3.md section 2, D6): the brute-force family only.
+"""Rule labels for Zenodo 24560977 (docs/design_pcap3.md section 2, D6): the brute-force family only.
 
 The archive has one capture per attack and one benign capture, from a lab cluster (10.244.x.x). Its logs are Frigate
 NVR logs, a web access log and Suricata fast logs. The Suricata alerts are invalid-checksum noise and do not name an

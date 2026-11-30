@@ -1,4 +1,4 @@
-"""Model families of design/design_pcap2.md section 2.1: they fit, score finitely and plug into the attackers."""
+"""Model families of docs/design_pcap2.md section 2.1: they fit, score finitely and plug into the attackers."""
 import numpy as np
 import pytest
 

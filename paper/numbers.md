@@ -118,3 +118,28 @@ All values below were recomputed from the CSVs named, on 2026-11-29, unless mark
 | Matched gap | 0.937 − 0.556 = 0.381 | `robust_rq2_matched.csv` (fpr 0.001), recomputed |
 | Holm 1979 | JSTOR URL returns a bot-challenge page (not resolvable with curl); Crossref has no record; metadata from coordinator | see refs_verification.md |
 | SaTML DOI | 10.1109/SaTML54575.2023.00031, pages 339–364 | Crossref (confirmed authors and title) |
+
+## Revision 3 additions (review findings)
+
+Recomputed on 2026-11-30 with `python -I` from the CSVs named. "Mean over seeds" is the mean of per-seed values. Where a family's defender is prefixed (for example `cat_adv_sym_P`), the unprefixed name is the XGBoost one.
+
+| Paper location | Value | Source and method |
+|---|---|---|
+| Abstract, C3, Conclusion, Section 4.2 (Wednesday, second half of the cross-generator check): worst G1 of the packet oracle `adv_sym_P` | mean over seeds: xgb 0.966, cat 0.948, lgbm 0.976, mlp 0.785; range 0.785 to 0.976 | `results/pcap_cicids2017_wed/pcap_headline.csv` (xgb) and `cat/`, `lgbm/`, `mlp/pcap_headline.csv`; column `worst_G1`, variant `all` |
+| Abstract, Section 4.2 (Wednesday): mutated-benign FPR on P of `adv_sym_G1G2` over the base model | ratio of seed means: xgb 1.54, cat 1.24, lgbm 1.36, mlp 1.21; range 1.21 to 1.54 | same files; column `mutben_fpr_P`, ratio of the two means (not the mean of per-seed ratios, which gives 1.42 to 1.75) |
+| Section 4.2 (Wednesday), realised test FPR at the threshold | range of seed means over the 16 non-robust defenders present in all four families: 0.000848 (mlp) to 0.000917 (xgb `adv_naive_G1`), i.e. 0.00085 to 0.00092. `adv_sym_G1` (XGBoost only) and `xgb_robust` are excluded | same files; column `fpr_test_realised` |
+| Abstract, Intro, Conclusion, cover letter (Tuesday and Friday): base models | xgb clean 0.968, worst P 0.177; lgbm worst P 0.206, cat 0.194, mlp 0.241 (0.19 to 0.24 for the three other families); `adv_sym_G1G2` worst G1/G2 mean 0.937/0.929 (0.93), worst P 0.489 (0.49); `adv_sym_P` worst P 0.834 (0.83), worst G1 0.463 (0.46) | `results/pcap/pcap_headline.csv` and `lgbm/`, `cat/`, `mlp/pcap_headline.csv`; columns `clean_recall`, `worst_P`, `worst_G1`, `worst_G2`, variant `all` |
+| Section 4.2 Wednesday S4 (3 seeds), table and text | macro clean recall at FPR 1e-3: xgb 0.9952 (0.995), xgb_robust 0.2589 (0.259); ratio 0.260 | `results/screen/cicids2017_wed/s4/pcap_clean.csv` (rows with fpr 0.001, mean over the four families per seed, then mean over seeds); `results/screen/cicids2017_wed/s4.json` (ratio 0.2601) |
+| Footnote, Section 4.2 Wednesday: 10-seed run | xgb_robust 0.2631 (0.263); xgb 0.9962 | `results/pcap_cicids2017_wed/pcap_clean.csv`, same method, fpr 0.001 |
+| Section 4.2 Wednesday, ratio at FPR 1e-2 (10 seeds) | xgb 0.9998, xgb_robust 0.7406; ratio 0.74 | `results/pcap_cicids2017_wed/pcap_clean.csv`, fpr 0.01 |
+| Screening table, CTU-13 ratio at FPR 1e-2 (3 seeds, labelled) | xgb 0.9981, xgb_robust 0.9348; ratio 0.937 | `results/screen/ctu13/s4/pcap_clean.csv`, fpr 0.01, mean over seeds |
+| Section 4.2 CTU-13, ratio at FPR 1e-3 (3 seeds, S4 verdict) | xgb 0.6598, xgb_robust 0.2287; ratio 0.347 | `results/screen/ctu13/s4/pcap_clean.csv` (fpr 0.001); `results/screen/ctu13/s4.json` (ratio 0.34663) |
+| Section 4.2 CTU-13, 10-seed diagnostic run (after the S4 verdict) | at FPR 1e-3, xgb mean 0.818 (per seed 0.000 to 0.996), xgb_robust mean 0.297 (0.000 to 0.581); at FPR 1e-2, xgb 0.9981, xgb_robust 0.9122, ratio 0.91 | `results/pcap_ctu13/pcap_clean.csv`, same method |
+| Section 4.2 CTU-13, calibration FPR | 0.000394 = 1 / 2537 benign test flows; seed 0, xgb `fpr_cal_realised` | `results/pcap_ctu13/pcap_thresholds.csv` (seed 0, model xgb, column `fpr_cal_realised`; `n_benign_test` = 2537) |
+| Discussion, TON_IoT XSS S4 ratio | xgb 0.9999, xgb_robust 0.9978; ratio 0.998 (3 seeds) | `results/screen/toniot/s4.json` (ratio 0.99791) |
+| Section 3 (datasets), CIC-IDS2017 unambiguous-label rule, Heartbleed | Heartbleed is an excluded label on Wednesday; flows with mixed candidate labels are dropped | code: `src/idsbench/pcap/label_cic2017.py` (module docstring) and `label.py` (`assign_labels`, ambiguous = -2); deviation 3 in `results/screen/SUMMARY.md` |
+| Section 3 (datasets), behaviour classes | Hulk and GoldenEye as web attacks; Infiltration as C2 | `results/screen/SUMMARY.md`, family table (kinds); deviation 10 |
+| Section 3 (datasets), S4 size | 300 E4 flows and 300 augmentation copies per seed | code: `src/idsbench/pcap/replicate.py` (`REDUCED_E4_FLOWS = 300`) and `screen.py` (augmentation argument 300); deviation 11 |
+| Section 3 (datasets), S2 design value | design note states 300 | `docs/design_pcap3.md`, line 71 (S2) |
+| Section 3, CTU-13 scenario numbers | captures 46, 48, 52, 53 = scenarios 5 (Virut), 7 (Sogou), 11 (RBot), 12 (NSIS.ay) | capture naming in `results/screen/ctu13/` (CTU-Malware-Capture-Botnet-N); scenario N = capture N + 41 |
+| Cover letter: screening count | 6 new sources: 1 passes, 2 inconclusive, 3 fail; with CSE-CIC-IDS2018 and CIC-IoT2023, 7 of 8 give no interpretable test | `results/screen/SUMMARY.md` (decisions table); `results/pcap2018/SUMMARY.md`; `results/pcapiot/SUMMARY.md` |

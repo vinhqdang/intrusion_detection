@@ -1,4 +1,4 @@
-"""Sources of the packet-level replication data, with provenance (design/design_pcap2.md section 1).
+"""Sources of the packet-level replication data, with provenance (docs/design_pcap2.md section 1).
 
 CSE-CIC-IDS2018: members of the public ``pcap.zip`` of each day, read by HTTP range requests (``remotezip``), so only
 the members that are needed are downloaded and the 40 to 60 GB archives are never fetched whole.

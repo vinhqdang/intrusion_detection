@@ -1,4 +1,4 @@
-"""Cache build for CSE-CIC-IDS2018 (design/design_pcap2.md sections 1.1 and 4).
+"""Cache build for CSE-CIC-IDS2018 (docs/design_pcap2.md sections 1.1 and 4).
 
     python -I -m idsbench.pcap.build2018 --day Wednesday-14-02-2018
 

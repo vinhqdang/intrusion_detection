@@ -1,4 +1,4 @@
-"""CIC-IoT2023 packet subset: go/no-go gate and rule labels (design/design_pcap2.md section 1.2).
+"""CIC-IoT2023 packet subset: go/no-go gate and rule labels (docs/design_pcap2.md section 1.2).
 
 The attack files of the Hugging Face mirror (one file per attack) hold the attack flows and background traffic. Labels
 are rule-based and use the attacker and target of each file:

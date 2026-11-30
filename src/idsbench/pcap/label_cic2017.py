@@ -1,4 +1,4 @@
-"""Labels of CIC-IDS2017 Wednesday and Thursday (design/design_pcap3.md section 1, D1 and D2).
+"""Labels of CIC-IDS2017 Wednesday and Thursday (docs/design_pcap3.md section 1, D1 and D2).
 
 The same CIC flow table and the same join as the Tuesday and Friday study (``label.py``): the start-time shift is
 estimated per capture, candidates share the 5-tuple and a start window, and every flow is labelled by its candidate

@@ -1,4 +1,4 @@
-"""Summaries of the replication study, generated from the result files (design/design_pcap2.md section 4).
+"""Summaries of the replication study, generated from the result files (docs/design_pcap2.md section 4).
 
     python -I -m idsbench.pcap.report [--with-earlier]
 

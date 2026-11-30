@@ -1,4 +1,4 @@
-"""Rule-based labels for CSE-CIC-IDS2018 packets, and their validation against the CIC CSVs (design/design_pcap2.md 1.1).
+"""Rule-based labels for CSE-CIC-IDS2018 packets, and their validation against the CIC CSVs (docs/design_pcap2.md 1.1).
 
 The 2018 CSVs carry no source address or flow id, so the CIC-IDS2017 table join does not apply. A flow is an attack
 when its initiator is the attacker of a family, its responder is the victim, its destination port is the family's

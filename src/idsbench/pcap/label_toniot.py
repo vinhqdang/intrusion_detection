@@ -1,4 +1,4 @@
-"""Labels for TON_IoT network data (Hugging Face mirror mtasfi/ton-iot-with-pcap-payload; design/design_pcap3.md, D4).
+"""Labels for TON_IoT network data (Hugging Face mirror mtasfi/ton-iot-with-pcap-payload; docs/design_pcap3.md, D4).
 
 Each ``Network_dataset_<i>.csv`` is a Zeek connection log of a time window of the dataset: ``ts`` (epoch seconds),
 ``src_ip``, ``src_port``, ``dst_ip``, ``dst_port``, ``proto``, ``label`` (0 or 1) and ``type`` (normal, password, xss,

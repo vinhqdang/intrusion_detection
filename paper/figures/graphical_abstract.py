@@ -105,7 +105,7 @@ for i, (_, rl) in enumerate(rows):
                 fontweight="bold" if v > 0.55 else "normal")
 
 # ---- 4. take-home ---------------------------------------------------------
-ax.text(63.5, 10.6, "Robustness holds only for the\ngenerator used in training",
+ax.text(63.5, 10.6, "Robustness holds only for the\ngenerator used in training\n(CIC-IDS2017 Tue/Fri)",
         ha="left", va="center", fontsize=8.2, color=TEXT, fontweight="bold", linespacing=1.3)
 ax.text(63.5, 4.2, "Attack-only AT raises false alarms\non packet-mutated benign traffic (~2.9x)",
         ha="left", va="center", fontsize=7.4, color=GREY, linespacing=1.3)

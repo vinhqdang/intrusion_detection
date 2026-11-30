@@ -1,4 +1,4 @@
-"""Per-seed evaluation of the packet-level study (design/design_pcap.md sections 4 to 6).
+"""Per-seed evaluation of the packet-level study (docs/design_pcap.md sections 4 to 6).
 
 Reuses the robustness machinery: ``robust.defenders`` (training variants, augmentation, random and fixed budgets),
 ``robust.evaluate`` (plateau-aware thresholds, Wilson intervals), ``robust.fingerprint`` (AUROC helper and matched

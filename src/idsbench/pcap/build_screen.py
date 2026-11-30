@@ -1,4 +1,4 @@
-"""Cache builder for the screening datasets of design/design_pcap3.md (section 2 and section 4).
+"""Cache builder for the screening datasets of docs/design_pcap3.md (section 2 and section 4).
 
 A screened dataset is a list of captures (pcap or pcapng files) and a labeller. The labeller gives every flow of a
 capture a code: 0 benign, k in 1..F for the k-th family of the dataset, -1 excluded (background, unmatched, conflicting

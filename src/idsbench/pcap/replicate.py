@@ -1,4 +1,4 @@
-"""Replication driver (design/design_pcap2.md sections 2 and 4). One dataset and one model family per call.
+"""Replication driver (docs/design_pcap2.md sections 2 and 4). One dataset and one model family per call.
 
     python -I -m idsbench.pcap.replicate --dataset pcap2018 --model xgb
     python -I -m idsbench.pcap.replicate --dataset pcap2018 --model lgbm --seeds 10 --flows 300
@@ -47,7 +47,7 @@ POOL_NAMES = {"thr": "pcap_thresholds.csv", "clean": "pcap_clean.csv", "e4": "pc
               "mutben": "pcap_mutben.csv", "stats": "pcap_resplit.csv", "fits": "pcap_fits.csv"}
 
 
-# Screened datasets (design/design_pcap3.md): families, kinds and cache come from results/screen/<name>/screen.json.
+# Screened datasets (docs/design_pcap3.md): families, kinds and cache come from results/screen/<name>/screen.json.
 SCREENED = ("ctu13", "toniot", "cicids2017_wed", "cicids2017_thu", "z24560977", "hikari")
 
 

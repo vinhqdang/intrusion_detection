@@ -1,4 +1,4 @@
-"""Labels for HIKARI-2021 (Zenodo 5199540; design/design_pcap3.md section 2, D3).
+"""Labels for HIKARI-2021 (Zenodo 5199540; docs/design_pcap3.md section 2, D3).
 
 The ALLFLOWMETER CSV has one row per flow of the whole dataset with ``originh``, ``originp``, ``responh``, ``responp``,
 ``flow_duration`` (seconds) and ``traffic_category``. It has no timestamp and no protocol column, so the join is on the

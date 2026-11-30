@@ -1,4 +1,4 @@
-"""Labels for CTU-13 (design/design_pcap3.md section 2, D5). One capture per scenario, one family per malware.
+"""Labels for CTU-13 (docs/design_pcap3.md section 2, D5). One capture per scenario, one family per malware.
 
 The ``.binetflow.2format`` file of a scenario has one row per bidirectional flow: StartTime, Proto, SrcAddr, Sport,
 DstAddr, Dport, and a Label. ``flow=From-Botnet...`` and ``flow=To-Botnet...`` are the scenario's attack, ``Normal``

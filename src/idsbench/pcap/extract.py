@@ -1,4 +1,4 @@
-"""Packet-level flow extractor shared by every condition (design/design_pcap.md section 3).
+"""Packet-level flow extractor shared by every condition (docs/design_pcap.md section 3).
 
 Pipeline for one capture:
   1. ``iter_chunks`` streams the pcap(ng) file (dpkt) and ``parse_frames`` turns each chunk of raw Ethernet frames

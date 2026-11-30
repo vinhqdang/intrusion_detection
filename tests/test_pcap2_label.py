@@ -1,4 +1,4 @@
-"""Rule labels of CSE-CIC-IDS2018, the 12-hour CSV clock and the measured UTC offset (design/design_pcap2.md 1.1)."""
+"""Rule labels of CSE-CIC-IDS2018, the 12-hour CSV clock and the measured UTC offset (docs/design_pcap2.md 1.1)."""
 import numpy as np
 import pandas as pd
 

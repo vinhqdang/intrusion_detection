@@ -1,4 +1,4 @@
-"""Packet-level generator P: invariants and the adapter round trip (design/design_pcap.md sections 4 and 8)."""
+"""Packet-level generator P: invariants and the adapter round trip (docs/design_pcap.md sections 4 and 8)."""
 
 import numpy as np
 

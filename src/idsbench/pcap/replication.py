@@ -1,4 +1,4 @@
-"""Cross-dataset replication summary (design/design_pcap2.md section 3).
+"""Cross-dataset replication summary (docs/design_pcap2.md section 3).
 
 Reads the headline tables written by ``run_all`` (xgb) and ``replicate`` (new families) and writes
 results/replication/: the cross-dataset table, the F1 to F3 checks per dataset and model family, and SUMMARY.md.

@@ -1,4 +1,4 @@
-"""Labels from the CIC-IDS2017 flow table (design/design_pcap.md section 2).
+"""Labels from the CIC-IDS2017 flow table (docs/design_pcap.md section 2).
 
 A flow matches a CIC row when both have the same direction-free 5-tuple and the CIC start time, shifted to UTC,
 falls in the flow's start window. CIC start times are local to the capture site and have minute precision on the

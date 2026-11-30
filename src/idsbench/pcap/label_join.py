@@ -1,4 +1,4 @@
-"""Joins of the screening datasets' flow labels to flows of the captures (design/design_pcap3.md section 2, S1).
+"""Joins of the screening datasets' flow labels to flows of the captures (docs/design_pcap3.md section 2, S1).
 
 Two joins are used:
   * ``match_endpoints``: direction-free endpoint pairs (IP and port of both ends). Several candidate rows for one

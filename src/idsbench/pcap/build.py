@@ -1,4 +1,4 @@
-"""Build step: one pass per capture, writing the flow cache (design/design_pcap.md sections 2 and 3).
+"""Build step: one pass per capture, writing the flow cache (docs/design_pcap.md sections 2 and 3).
 
     python -m idsbench.pcap.build --day tuesday --pcap data/pcap/Tuesday-WorkingHours.pcap
 

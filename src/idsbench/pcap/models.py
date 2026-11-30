@@ -1,4 +1,4 @@
-"""Model families of the replication study (design/design_pcap2.md section 2.1).
+"""Model families of the replication study (docs/design_pcap2.md section 2.1).
 
 Every family is a function ``fit(X, y, seed) -> score`` where ``score(Z)`` returns the attack logit (float64). The
 conformal and plateau thresholds of ``robust.evaluate`` apply unchanged to every family.

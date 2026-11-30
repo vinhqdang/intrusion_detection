@@ -1,4 +1,4 @@
-"""Screening stage of design/design_pcap3.md: joins, labels, truncated captures, vantage and separability rules."""
+"""Screening stage of docs/design_pcap3.md: joins, labels, truncated captures, vantage and separability rules."""
 import io
 import zipfile
 

@@ -1,4 +1,4 @@
-"""Flow extractor on small hand-computed packet lists (design/design_pcap.md section 8)."""
+"""Flow extractor on small hand-computed packet lists (docs/design_pcap.md section 8)."""
 
 import struct
 
