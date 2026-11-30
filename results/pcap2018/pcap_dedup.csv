@@ -1,0 +1,9 @@
+family,rows,exact_duplicates,label_conflicts,feature_duplicates,rows_after,duplicate_share
+Benign,590747,79819,0,0,510928,0.1351153708778885
+SSH-Bruteforce,94207,0,0,0,94207,0.0
+Slowloris,5015,0,0,0,5015,0.0
+GoldenEye,26860,0,0,0,26860,0.0
+BruteForce-XSS,117,0,0,0,117,0.0
+BruteForce-Web,268,0,0,0,268,0.0
+SQLInjection,53,0,0,0,53,0.0
+Bot,142925,0,0,0,142925,0.0

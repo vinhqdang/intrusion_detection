@@ -1,0 +1,46 @@
+{
+  "path": "data/pcapiot/cache/iot.npz",
+  "flows_total": 302311,
+  "families": {
+    "DictionaryBruteForce": {
+      "labelled_flows": 894,
+      "connection_flows": 891,
+      "zero_payload_both_directions": 892,
+      "rst_flows": 891,
+      "client_payload_positive": 2,
+      "client_payload_positive_connection_flows": 0,
+      "client_payload_bytes": 26,
+      "server_payload_bytes": 10
+    },
+    "BrowserHijacking": {
+      "labelled_flows": 30,
+      "connection_flows": 0,
+      "zero_payload_both_directions": 30,
+      "rst_flows": 0,
+      "client_payload_positive": 0,
+      "client_payload_positive_connection_flows": 0,
+      "client_payload_bytes": 0,
+      "server_payload_bytes": 0
+    },
+    "Backdoor_Malware": {
+      "labelled_flows": 10,
+      "connection_flows": 0,
+      "zero_payload_both_directions": 10,
+      "rst_flows": 0,
+      "client_payload_positive": 0,
+      "client_payload_positive_connection_flows": 0,
+      "client_payload_bytes": 0,
+      "server_payload_bytes": 0
+    },
+    "Recon-PortScan": {
+      "labelled_flows": 2738,
+      "connection_flows": 2738,
+      "zero_payload_both_directions": 1,
+      "rst_flows": 51,
+      "client_payload_positive": 2737,
+      "client_payload_positive_connection_flows": 2737,
+      "client_payload_bytes": 548284,
+      "server_payload_bytes": 8968128
+    }
+  }
+}

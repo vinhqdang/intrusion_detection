@@ -1,0 +1,6 @@
+family,rows_after_dedup,evaluated,reason
+FTP-Patator,3973,True,
+SSH-Patator,2979,True,
+Bot,738,True,
+PortScan,1170,True,
+DDoS,85295,True,

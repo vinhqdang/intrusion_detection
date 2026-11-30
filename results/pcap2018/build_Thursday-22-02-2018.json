@@ -1,0 +1,270 @@
+{
+  "day": "Thursday-22-02-2018",
+  "captures": [
+    {
+      "capture": "pcap/UCAP172.31.69.28",
+      "flows": 2194,
+      "connection_flows": 1018,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 145,
+        "BruteForce-XSS": 43,
+        "SQLInjection": 20
+      },
+      "packets": 40504,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 1018
+    },
+    {
+      "capture": "pcap/capDESKTOP-AN3U28N-172.31.67.119",
+      "flows": 12700,
+      "connection_flows": 11008,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 0,
+        "BruteForce-XSS": 0,
+        "SQLInjection": 0
+      },
+      "packets": 199310,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 11008
+    },
+    {
+      "capture": "pcap/capEC2AMAZ-O4EL3NG-172.31.64.69",
+      "flows": 17005,
+      "connection_flows": 14523,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 0,
+        "BruteForce-XSS": 0,
+        "SQLInjection": 0
+      },
+      "packets": 211171,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 14523
+    },
+    {
+      "capture": "pcap/capEC2AMAZ-O4EL3NG-172.31.64.73",
+      "flows": 16913,
+      "connection_flows": 14622,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 0,
+        "BruteForce-XSS": 0,
+        "SQLInjection": 0
+      },
+      "packets": 205367,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 14622
+    },
+    {
+      "capture": "pcap/capEC2AMAZ-O4EL3NG-172.31.66.40",
+      "flows": 19967,
+      "connection_flows": 17614,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 0,
+        "BruteForce-XSS": 0,
+        "SQLInjection": 0
+      },
+      "packets": 305931,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 17614
+    },
+    {
+      "capture": "pcap/capEC2AMAZ-O4EL3NG-172.31.66.98",
+      "flows": 16827,
+      "connection_flows": 13930,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 0,
+        "BruteForce-XSS": 0,
+        "SQLInjection": 0
+      },
+      "packets": 210979,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 13930
+    },
+    {
+      "capture": "pcap/capEC2AMAZ-O4EL3NG-172.31.67.37",
+      "flows": 16858,
+      "connection_flows": 14189,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 0,
+        "BruteForce-XSS": 0,
+        "SQLInjection": 0
+      },
+      "packets": 230115,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 14189
+    },
+    {
+      "capture": "pcap/capPC1-172.31.66.83",
+      "flows": 13751,
+      "connection_flows": 12213,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 0,
+        "BruteForce-XSS": 0,
+        "SQLInjection": 0
+      },
+      "packets": 356208,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 12213
+    },
+    {
+      "capture": "pcap/capWIN-J6GMIG1DQE5-172.31.65.89",
+      "flows": 7289,
+      "connection_flows": 6353,
+      "attack_flows_by_family": {
+        "FTP-BruteForce": 0,
+        "SSH-Bruteforce": 0,
+        "GoldenEye": 0,
+        "Slowloris": 0,
+        "Hulk": 0,
+        "SlowHTTPTest": 0,
+        "BruteForce-Web": 0,
+        "BruteForce-XSS": 0,
+        "SQLInjection": 0
+      },
+      "packets": 81488,
+      "reextraction_max_rel_diff": 0.0,
+      "kept_flows": 6353
+    }
+  ],
+  "benign_connection_flows": 105262,
+  "benign_sampled": 105262,
+  "validation": {
+    "day": "Thursday-22-02-2018",
+    "csv_file": "Thursday-22-02-2018_TrafficForML_CICFlowMeter.csv",
+    "csv_rows": {
+      "BruteForce-Web": {
+        "csv_rows": 1048575,
+        "csv_rows_truncated": true,
+        "csv_label_rows": 249,
+        "csv_first_row": "2018-02-22 08:26:03",
+        "csv_last_row": "2018-02-22 16:34:32",
+        "csv_unparsed_rows": 0
+      },
+      "BruteForce-XSS": {
+        "csv_rows": 1048575,
+        "csv_rows_truncated": true,
+        "csv_label_rows": 79,
+        "csv_first_row": "2018-02-22 08:26:03",
+        "csv_last_row": "2018-02-22 16:34:32",
+        "csv_unparsed_rows": 0
+      },
+      "SQLInjection": {
+        "csv_rows": 1048575,
+        "csv_rows_truncated": true,
+        "csv_label_rows": 34,
+        "csv_first_row": "2018-02-22 08:26:03",
+        "csv_last_row": "2018-02-22 16:34:32",
+        "csv_unparsed_rows": 0
+      }
+    },
+    "shift": {
+      "shift_hours": 4,
+      "corr_at_shift": 0.9782603261746748,
+      "grid": {
+        "-13": -0.0731,
+        "-12": -0.0765,
+        "-11": -0.0802,
+        "-10": -0.0843,
+        "-9": -0.0888,
+        "-8": -0.0939,
+        "-7": -0.0995,
+        "-6": -0.1059,
+        "-5": -0.1131,
+        "-4": -0.1215,
+        "-3": -0.1311,
+        "-2": -0.0838,
+        "-1": -0.0676,
+        "0": -0.0764,
+        "1": 0.037,
+        "2": -0.1677,
+        "3": -0.1318,
+        "4": 0.9783,
+        "5": -0.1318,
+        "6": -0.1533,
+        "7": 0.0338,
+        "8": -0.0903,
+        "9": -0.057,
+        "10": -0.0747,
+        "11": -0.1311,
+        "12": -0.1215,
+        "13": -0.1131
+      }
+    },
+    "families": {
+      "BruteForce-Web": {
+        "ours_flows": 145,
+        "csv_rows": 249,
+        "corr": 0.9742213947135474,
+        "minutes_ours": 69,
+        "minutes_csv": 70,
+        "csv_truncated": true
+      },
+      "BruteForce-XSS": {
+        "ours_flows": 43,
+        "csv_rows": 79,
+        "corr": 0.9671443381448004,
+        "minutes_ours": 38,
+        "minutes_csv": 38,
+        "csv_truncated": true
+      },
+      "SQLInjection": {
+        "ours_flows": 20,
+        "csv_rows": 34,
+        "corr": 0.95627638448839,
+        "minutes_ours": 9,
+        "minutes_csv": 12,
+        "csv_truncated": true
+      }
+    }
+  },
+  "rows_cached": 105470,
+  "cache_file": "data/pcap2018/cache/Thursday-22-02-2018.npz",
+  "runtime_s": 19.0
+}

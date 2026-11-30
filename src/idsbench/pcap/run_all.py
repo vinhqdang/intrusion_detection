@@ -32,7 +32,7 @@ from idsbench.robust.gen2 import TOUCHED
 from idsbench.robust.run_all import boot_ci, fmt_ci, holm
 
 from .build import load_cache
-from .evaluate import FPR_REF, FPRS, GENERATORS, MIN_FAMILY_ROWS, MODELS, Config, p_changed_columns, run_seed, select_view
+from .evaluate import FPR_REF, FPRS, GENERATORS, MIN_FAMILY_ROWS, MODELS, Config, family_names, p_changed_columns, run_seed, select_view
 from .extract import FEATURES
 from .label import LABELS
 from .pgen import PGen
@@ -60,6 +60,13 @@ REDUCED_E4_FLOWS = 300
 REDUCED_STRONG_LEVELS = 5
 REDUCED_STRONG_RESTARTS = 1
 TEXT_OVERRIDE = None
+
+
+def set_families(families: tuple[str, ...], brute: tuple[str, ...], nobot: tuple[str, ...]) -> None:
+    """Family lists of the analysis tables (headline variants 'all', 'no_bot', 'bruteforce'). Used by the replication
+    driver for datasets other than CIC-IDS2017; the defaults are the CIC-IDS2017 lists."""
+    global FAMILIES, BRUTE, NO_BOT
+    FAMILIES, BRUTE, NO_BOT = tuple(families), tuple(brute), tuple(nobot)
 
 
 # ----------------------------------------------------------------------------- derived tables
@@ -149,7 +156,7 @@ def robust_column_table(cache: dict, n_seeds: int, population: str = "connection
     G1 dependent list, the G2 touched and coupled columns, and the columns P changes on more than 1% of the training
     flows. The first steps of ``evaluate.run_seed`` are repeated here, so the list does not need a full rerun."""
     view, X, label, _ = select_view(cache, population, rule)
-    fam = np.asarray([BENIGN] + list(LABELS[1:]))[label]
+    fam = family_names(cache)[label]
     gi = build_group_index(FEATURES)
     constant = X.max(axis=0) == X.min(axis=0)
     pool_rows = np.flatnonzero(view["pool_row"] >= 0)
@@ -510,7 +517,7 @@ def run_config(name: str, cfg_def: dict, cache: dict, n_seeds: int, n_flows: int
     out = cfg_def["dir"]
     out.mkdir(parents=True, exist_ok=True)
     view, X, label, dedup = select_view(cache, cfg_def["population"], cfg_def["rule"])
-    fam = np.asarray(["Benign"] + list(LABELS[1:]))[label]
+    fam = family_names(cache)[label]
     pop = pd.DataFrame([{"family": f, "rows_after_dedup": int(np.sum(fam == f))} for f in pd.unique(fam)])
     dd = pd.DataFrame([{"family": f, **v} for f, v in dedup.items()])
     dd["duplicate_share"] = (dd.exact_duplicates + dd.label_conflicts + dd.feature_duplicates) / dd.rows.clip(lower=1)

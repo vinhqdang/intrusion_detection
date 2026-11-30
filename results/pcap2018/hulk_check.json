@@ -1,0 +1,10 @@
+{
+ "csv_hulk_rows": 461912,
+ "csv_hulk_first_local": "2018-02-16 13:45:00",
+ "csv_hulk_last_local": "2018-02-16 13:48:00",
+ "ours_hulk_flows_total": 1803379,
+ "ours_hulk_flows_after_csv_last_minute": 1297865,
+ "corr_on_csv_covered_window": 0.413313273850501,
+ "csv_rows_truncated": true,
+ "csv_last_row": "2018-02-16 10:36:33"
+}

@@ -1,0 +1,37 @@
+{
+  "family": "lgbm",
+  "seeds": 10,
+  "n_flows": 300,
+  "n_aug": 2000,
+  "families": [
+    "FTP-Patator",
+    "SSH-Patator",
+    "Bot",
+    "PortScan",
+    "DDoS"
+  ],
+  "seconds": 1032.5,
+  "rows_analysis": 623253,
+  "strong_levels": 5,
+  "strong_restarts": 1,
+  "seed_list": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "merged_parts": [
+    "seeds_5_9"
+  ],
+  "seconds_by_pass": {
+    "seeds_0_4": 1032.5,
+    "seeds_5_9": 1178.6
+  },
+  "seconds_by_pass_note": "seeds_5_9 seconds = wall-clock of the run_s total of the replication profile minus the seeds_0_4 pass; the seeds_5_9 directory was removed after the merge"
+}

@@ -58,6 +58,12 @@ class Config:
     n_aug: int = N_AUG
 
 
+def family_names(cache: dict) -> np.ndarray:
+    """Family name of every label code of a cache. The benign key is the robustness code's ``BENIGN``; attack names
+    come from the cache (CIC-IDS2017 or a 2018/IoT dataset)."""
+    return np.asarray((BENIGN,) + tuple(cache.get("families", LABELS))[1:])
+
+
 def _crc(s: str) -> int:
     return zlib.crc32(s.encode()) & 0xFFFF_FFFF
 
@@ -84,7 +90,7 @@ def p_changed_columns(X, sets, pool_train, pg: PGen, seed: int, log=print) -> li
 def run_seed(cache: dict, X: np.ndarray, label: np.ndarray, cfg: Config, log=print) -> dict:
     t0 = time.time()
     seed = cfg.seed
-    names = np.asarray([BENIGN] + list(LABELS[1:]))   # the benign key is shared with the robustness code
+    names = family_names(cache)
     fam = names[label]
     y = (label > 0).astype(int)
     sets, fams = _split_sets(fam, seed, MIN_FAMILY_ROWS)
@@ -341,7 +347,7 @@ def select_view(cache: dict, population: str, rule: str):
     if population == "connection":
         keep &= cache["connection"]
     idx = np.flatnonzero(keep)
-    fam_all = np.asarray([BENIGN] + list(LABELS[1:]))
+    fam_all = family_names(cache)
     fam = fam_all[lab_all[idx]]
     X0 = cache["X"][idx]
     kept, dedup = dedup_indices(X0, fam)

@@ -1,0 +1,182 @@
+{
+  "G1": {
+    "DictionaryBruteForce": {
+      "decision": "passes G1",
+      "reason": ""
+    },
+    "SqlInjection": {
+      "decision": "dropped",
+      "reason": "the two busiest sources hold 0.720 of the SYNs to port 80 (< 0.95)"
+    },
+    "CommandInjection": {
+      "decision": "dropped",
+      "reason": "the two busiest sources hold 0.332 of the SYNs to port 443 (< 0.95)"
+    },
+    "XSS": {
+      "decision": "dropped",
+      "reason": "no opener triple is frequent in this file, rare in the benign files, and specific to it"
+    },
+    "BrowserHijacking": {
+      "decision": "passes G1",
+      "reason": ""
+    },
+    "Uploading_Attack": {
+      "decision": "dropped",
+      "reason": "the two busiest sources hold 0.948 of the SYNs to port 80 (< 0.95)"
+    },
+    "Backdoor_Malware": {
+      "decision": "passes G1",
+      "reason": ""
+    },
+    "Recon-PortScan": {
+      "decision": "passes G1",
+      "reason": ""
+    }
+  },
+  "G2": {
+    "DictionaryBruteForce": {
+      "attack_rows_all": 894,
+      "connection_rows_before_dedup": 891,
+      "connection_rows_after_dedup": 891,
+      "decision": "passes G2",
+      "reason": ""
+    },
+    "BrowserHijacking": {
+      "attack_rows_all": 30,
+      "connection_rows_before_dedup": 0,
+      "connection_rows_after_dedup": 0,
+      "decision": "dropped",
+      "reason": "0 connection flows after dedup (< 300)"
+    },
+    "Backdoor_Malware": {
+      "attack_rows_all": 10,
+      "connection_rows_before_dedup": 0,
+      "connection_rows_after_dedup": 0,
+      "decision": "dropped",
+      "reason": "0 connection flows after dedup (< 300)"
+    },
+    "Recon-PortScan": {
+      "attack_rows_all": 2738,
+      "connection_rows_before_dedup": 2738,
+      "connection_rows_after_dedup": 2738,
+      "decision": "passes G2",
+      "reason": ""
+    }
+  },
+  "build": {
+    "families_built": [
+      "BENIGN",
+      "DictionaryBruteForce",
+      "BrowserHijacking",
+      "Backdoor_Malware",
+      "Recon-PortScan"
+    ],
+    "captures": [
+      {
+        "capture": "PCAP_DictionaryBruteForce_DictionaryBruteForce.pcap",
+        "kind": "attack",
+        "family": "DictionaryBruteForce",
+        "kept": 894,
+        "reextraction_max_rel_diff": 0.0
+      },
+      {
+        "capture": "PCAP_BrowserHijacking_BrowserHijacking.pcap",
+        "kind": "attack",
+        "family": "BrowserHijacking",
+        "kept": 30,
+        "reextraction_max_rel_diff": 0.0
+      },
+      {
+        "capture": "PCAP_Backdoor_Malware_Backdoor_Malware.pcap",
+        "kind": "attack",
+        "family": "Backdoor_Malware",
+        "kept": 10,
+        "reextraction_max_rel_diff": 0.0
+      },
+      {
+        "capture": "PCAP_Recon-PortScan_Recon-PortScan.pcap",
+        "kind": "attack",
+        "family": "Recon-PortScan",
+        "kept": 2738,
+        "reextraction_max_rel_diff": 0.0
+      },
+      {
+        "capture": "PCAP_Benign_Final_BenignTraffic.pcap",
+        "kind": "benign",
+        "family": "",
+        "kept": 145085,
+        "reextraction_max_rel_diff": 0.0
+      },
+      {
+        "capture": "PCAP_Benign_Final_BenignTraffic1.pcap",
+        "kind": "benign",
+        "family": "",
+        "kept": 60833,
+        "reextraction_max_rel_diff": 0.0
+      },
+      {
+        "capture": "PCAP_Benign_Final_BenignTraffic2.pcap",
+        "kind": "benign",
+        "family": "",
+        "kept": 65061,
+        "reextraction_max_rel_diff": 0.0
+      },
+      {
+        "capture": "PCAP_Benign_Final_BenignTraffic3.pcap",
+        "kind": "benign",
+        "family": "",
+        "kept": 27660,
+        "reextraction_max_rel_diff": 0.0
+      }
+    ],
+    "benign_connection_flows": 298639,
+    "benign_sampled": 298639,
+    "rows": 302311,
+    "seconds": 82.6
+  },
+  "G3": {
+    "DictionaryBruteForce": {
+      "family": "DictionaryBruteForce",
+      "file": "PCAP_DictionaryBruteForce_DictionaryBruteForce.pcap",
+      "kind": "brute",
+      "attacker": "192.168.137.147",
+      "target": "54.202.68.76",
+      "attack_port": 9999,
+      "attacker_flows": 911,
+      "attacker_distinct_ports": 3,
+      "labelled_flows": 894,
+      "labelled_connection_flows": 891,
+      "labelled_distinct_ports": 1,
+      "labelled_with_client_payload_share": 0.0022371364653243847,
+      "labelled_connection_client_payload_share": 0.0,
+      "attacker_syn_openers": 894,
+      "attacker_syn_distinct_ports": 2,
+      "decision": "dropped",
+      "reason": "client payload > 0 in 0.000 of the labelled connection flows (< 0.5)"
+    },
+    "Recon-PortScan": {
+      "family": "Recon-PortScan",
+      "file": "PCAP_Recon-PortScan_Recon-PortScan.pcap",
+      "kind": "recon",
+      "attacker": "192.168.137.66",
+      "target": "192.168.137.81",
+      "attack_port": 5000,
+      "attacker_flows": 3833,
+      "attacker_distinct_ports": 5,
+      "labelled_flows": 2738,
+      "labelled_connection_flows": 2738,
+      "labelled_distinct_ports": 1,
+      "labelled_with_client_payload_share": 0.9996347699050402,
+      "labelled_connection_client_payload_share": 0.9996347699050402,
+      "attacker_syn_openers": 4099,
+      "attacker_syn_distinct_ports": 1,
+      "decision": "dropped",
+      "reason": "the attacker contacts 5 distinct ports (< 20)"
+    }
+  },
+  "dataset": {
+    "decision": "no-go",
+    "reason": "no family passes G1, G2 and G3",
+    "kept": []
+  }
+}

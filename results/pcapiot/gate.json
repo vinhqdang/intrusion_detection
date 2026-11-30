@@ -1,0 +1,74 @@
+{
+  "DictionaryBruteForce": {
+    "decision": "dropped",
+    "reason": "G3: client payload > 0 in 0.000 of the labelled connection flows (< 0.5)",
+    "gates": {
+      "G1": "pass",
+      "G2": "pass",
+      "G3": "fail"
+    }
+  },
+  "SqlInjection": {
+    "decision": "dropped",
+    "reason": "G1: the two busiest sources hold 0.720 of the SYNs to port 80 (< 0.95)",
+    "gates": {
+      "G1": "fail",
+      "G2": "fail",
+      "G3": "fail"
+    }
+  },
+  "CommandInjection": {
+    "decision": "dropped",
+    "reason": "G1: the two busiest sources hold 0.332 of the SYNs to port 443 (< 0.95)",
+    "gates": {
+      "G1": "fail",
+      "G2": "fail",
+      "G3": "fail"
+    }
+  },
+  "XSS": {
+    "decision": "dropped",
+    "reason": "G1: no opener triple is frequent in this file, rare in the benign files, and specific to it",
+    "gates": {
+      "G1": "fail",
+      "G2": "fail",
+      "G3": "fail"
+    }
+  },
+  "BrowserHijacking": {
+    "decision": "dropped",
+    "reason": "G2: 0 connection flows after dedup (< 300)",
+    "gates": {
+      "G1": "pass",
+      "G2": "fail",
+      "G3": "fail"
+    }
+  },
+  "Uploading_Attack": {
+    "decision": "dropped",
+    "reason": "G1: the two busiest sources hold 0.948 of the SYNs to port 80 (< 0.95)",
+    "gates": {
+      "G1": "fail",
+      "G2": "fail",
+      "G3": "fail"
+    }
+  },
+  "Backdoor_Malware": {
+    "decision": "dropped",
+    "reason": "G2: 0 connection flows after dedup (< 300)",
+    "gates": {
+      "G1": "pass",
+      "G2": "fail",
+      "G3": "fail"
+    }
+  },
+  "Recon-PortScan": {
+    "decision": "dropped",
+    "reason": "G3: the attacker contacts 5 distinct ports (< 20)",
+    "gates": {
+      "G1": "pass",
+      "G2": "pass",
+      "G3": "fail"
+    }
+  }
+}

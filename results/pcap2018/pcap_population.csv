@@ -1,0 +1,9 @@
+family,rows_after_dedup
+Benign,510928
+SSH-Bruteforce,94207
+Slowloris,5015
+GoldenEye,26860
+BruteForce-XSS,117
+BruteForce-Web,268
+SQLInjection,53
+Bot,142925

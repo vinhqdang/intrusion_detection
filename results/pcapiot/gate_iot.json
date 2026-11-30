@@ -1,0 +1,561 @@
+{
+  "DictionaryBruteForce": {
+    "family": "DictionaryBruteForce",
+    "file": "PCAP_DictionaryBruteForce_DictionaryBruteForce.pcap",
+    "syn_total": 3424,
+    "top_ports": {
+      "9999": 893,
+      "80": 651,
+      "554": 574,
+      "22": 545,
+      "443": 457,
+      "7": 112,
+      "53": 94,
+      "1340": 42
+    },
+    "attacker": "192.168.137.147",
+    "target": "54.202.68.76",
+    "attack_port": 9999,
+    "attack_port_syn": 893,
+    "top_sources_on_port": [
+      [
+        "192.168.137.147",
+        893
+      ]
+    ],
+    "share_top2": 1.0,
+    "candidates": [
+      {
+        "attacker": "192.168.137.147",
+        "target": "54.202.68.76",
+        "port": 9999,
+        "syn_attack_file": 893,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.65",
+        "target": "192.168.137.67",
+        "port": 22,
+        "syn_attack_file": 525,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.163",
+        "target": "120.76.210.199",
+        "port": 80,
+        "syn_attack_file": 476,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.65",
+        "target": "192.168.137.11",
+        "port": 554,
+        "syn_attack_file": 363,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.65",
+        "target": "192.168.137.140",
+        "port": 554,
+        "syn_attack_file": 211,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      }
+    ],
+    "decision": "passes G1",
+    "reason": ""
+  },
+  "SqlInjection": {
+    "family": "SqlInjection",
+    "file": "PCAP_SqlInjection_SqlInjection.pcap",
+    "syn_total": 2175,
+    "top_ports": {
+      "80": 1301,
+      "443": 741,
+      "7": 47,
+      "53": 45,
+      "1340": 17,
+      "55443": 10,
+      "8443": 8,
+      "8883": 2
+    },
+    "attacker": "192.168.137.178",
+    "target": "192.168.137.86",
+    "attack_port": 80,
+    "attack_port_syn": 1301,
+    "top_sources_on_port": [
+      [
+        "192.168.137.41",
+        570
+      ],
+      [
+        "192.168.137.178",
+        367
+      ]
+    ],
+    "share_top2": 0.7202152190622598,
+    "candidates": [
+      {
+        "attacker": "192.168.137.41",
+        "target": "157.249.81.141",
+        "port": 80,
+        "syn_attack_file": 570,
+        "syn_benign_files": 16159,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.41",
+        "target": "157.249.81.141",
+        "port": 443,
+        "syn_attack_file": 570,
+        "syn_benign_files": 16157,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.163",
+        "target": "120.76.210.199",
+        "port": 80,
+        "syn_attack_file": 203,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.178",
+        "target": "192.168.137.86",
+        "port": 80,
+        "syn_attack_file": 166,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.178",
+        "target": "192.168.137.217",
+        "port": 80,
+        "syn_attack_file": 129,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      }
+    ],
+    "decision": "dropped",
+    "reason": "the two busiest sources hold 0.720 of the SYNs to port 80 (< 0.95)"
+  },
+  "CommandInjection": {
+    "family": "CommandInjection",
+    "file": "PCAP_CommandInjection_CommandInjection.pcap",
+    "syn_total": 661,
+    "top_ports": {
+      "80": 368,
+      "443": 205,
+      "53": 52,
+      "1340": 22,
+      "8443": 11,
+      "853": 2,
+      "8009": 1
+    },
+    "attacker": "192.168.137.129",
+    "target": "34.199.204.2",
+    "attack_port": 443,
+    "attack_port_syn": 205,
+    "top_sources_on_port": [
+      [
+        "192.168.137.179",
+        35
+      ],
+      [
+        "192.168.137.129",
+        33
+      ]
+    ],
+    "share_top2": 0.33170731707317075,
+    "candidates": [
+      {
+        "attacker": "192.168.137.163",
+        "target": "120.76.210.199",
+        "port": 80,
+        "syn_attack_file": 263,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.242",
+        "target": "192.168.137.1",
+        "port": 53,
+        "syn_attack_file": 52,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.58",
+        "target": "51.145.143.28",
+        "port": 443,
+        "syn_attack_file": 30,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.147",
+        "target": "192.168.137.13",
+        "port": 80,
+        "syn_attack_file": 29,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.147",
+        "target": "192.168.137.236",
+        "port": 80,
+        "syn_attack_file": 29,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      }
+    ],
+    "decision": "dropped",
+    "reason": "the two busiest sources hold 0.332 of the SYNs to port 443 (< 0.95)"
+  },
+  "XSS": {
+    "family": "XSS",
+    "file": "PCAP_XSS_XSS.pcap",
+    "syn_total": 577,
+    "top_ports": {
+      "80": 306,
+      "443": 186,
+      "53": 50,
+      "1340": 23,
+      "8443": 9,
+      "853": 2,
+      "8002": 1
+    },
+    "decision": "dropped",
+    "candidates": [
+      {
+        "attacker": "192.168.137.163",
+        "target": "120.76.210.199",
+        "port": 80,
+        "syn_attack_file": 241,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.242",
+        "target": "192.168.137.1",
+        "port": 53,
+        "syn_attack_file": 50,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.58",
+        "target": "51.145.143.28",
+        "port": 443,
+        "syn_attack_file": 23,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.163",
+        "target": "47.254.83.84",
+        "port": 1340,
+        "syn_attack_file": 23,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.129",
+        "target": "52.239.141.196",
+        "port": 443,
+        "syn_attack_file": 17,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      }
+    ],
+    "reason": "no opener triple is frequent in this file, rare in the benign files, and specific to it"
+  },
+  "BrowserHijacking": {
+    "family": "BrowserHijacking",
+    "file": "PCAP_BrowserHijacking_BrowserHijacking.pcap",
+    "syn_total": 809,
+    "top_ports": {
+      "80": 396,
+      "443": 244,
+      "7": 60,
+      "53": 42,
+      "3000": 35,
+      "1340": 18,
+      "8443": 9,
+      "3580": 4
+    },
+    "attacker": "192.168.137.18",
+    "target": "192.168.137.1",
+    "attack_port": 7,
+    "attack_port_syn": 60,
+    "top_sources_on_port": [
+      [
+        "192.168.137.18",
+        60
+      ]
+    ],
+    "share_top2": 1.0,
+    "candidates": [
+      {
+        "attacker": "192.168.137.163",
+        "target": "120.76.210.199",
+        "port": 80,
+        "syn_attack_file": 206,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.18",
+        "target": "192.168.137.1",
+        "port": 7,
+        "syn_attack_file": 60,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.62",
+        "target": "192.168.137.1",
+        "port": 53,
+        "syn_attack_file": 42,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.121",
+        "target": "3.217.147.217",
+        "port": 80,
+        "syn_attack_file": 33,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.126",
+        "target": "192.168.137.6",
+        "port": 80,
+        "syn_attack_file": 31,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      }
+    ],
+    "decision": "passes G1",
+    "reason": ""
+  },
+  "Uploading_Attack": {
+    "family": "Uploading_Attack",
+    "file": "PCAP_Uploading_Attack_Uploading_Attack.pcap",
+    "syn_total": 191,
+    "top_ports": {
+      "80": 115,
+      "443": 51,
+      "53": 15,
+      "1340": 7,
+      "8443": 3
+    },
+    "attacker": "192.168.137.237",
+    "target": "52.87.19.91",
+    "attack_port": 80,
+    "attack_port_syn": 115,
+    "top_sources_on_port": [
+      [
+        "192.168.137.163",
+        82
+      ],
+      [
+        "192.168.137.147",
+        27
+      ]
+    ],
+    "share_top2": 0.9478260869565217,
+    "candidates": [
+      {
+        "attacker": "192.168.137.163",
+        "target": "120.76.210.199",
+        "port": 80,
+        "syn_attack_file": 82,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.242",
+        "target": "192.168.137.1",
+        "port": 53,
+        "syn_attack_file": 15,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.147",
+        "target": "192.168.137.11",
+        "port": 80,
+        "syn_attack_file": 11,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.147",
+        "target": "192.168.137.13",
+        "port": 80,
+        "syn_attack_file": 9,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.58",
+        "target": "51.145.143.28",
+        "port": 443,
+        "syn_attack_file": 7,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      }
+    ],
+    "decision": "dropped",
+    "reason": "the two busiest sources hold 0.948 of the SYNs to port 80 (< 0.95)"
+  },
+  "Backdoor_Malware": {
+    "family": "Backdoor_Malware",
+    "file": "PCAP_Backdoor_Malware_Backdoor_Malware.pcap",
+    "syn_total": 611,
+    "top_ports": {
+      "80": 345,
+      "443": 134,
+      "21": 60,
+      "53": 42,
+      "1340": 18,
+      "8443": 8,
+      "55443": 4
+    },
+    "attacker": "192.168.137.190",
+    "target": "52.11.155.34",
+    "attack_port": 21,
+    "attack_port_syn": 60,
+    "top_sources_on_port": [
+      [
+        "192.168.137.190",
+        60
+      ]
+    ],
+    "share_top2": 1.0,
+    "candidates": [
+      {
+        "attacker": "192.168.137.163",
+        "target": "120.76.210.199",
+        "port": 80,
+        "syn_attack_file": 213,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.190",
+        "target": "52.11.155.34",
+        "port": 21,
+        "syn_attack_file": 60,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.242",
+        "target": "192.168.137.1",
+        "port": 53,
+        "syn_attack_file": 42,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.147",
+        "target": "192.168.137.13",
+        "port": 80,
+        "syn_attack_file": 41,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.147",
+        "target": "192.168.137.236",
+        "port": 80,
+        "syn_attack_file": 40,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      }
+    ],
+    "decision": "passes G1",
+    "reason": ""
+  },
+  "Recon-PortScan": {
+    "family": "Recon-PortScan",
+    "file": "PCAP_Recon-PortScan_Recon-PortScan.pcap",
+    "syn_total": 163162,
+    "top_ports": {
+      "80": 7872,
+      "443": 6997,
+      "5000": 4259,
+      "7": 648,
+      "53": 489,
+      "21": 333,
+      "8443": 216,
+      "1132": 160
+    },
+    "attacker": "192.168.137.66",
+    "target": "192.168.137.81",
+    "attack_port": 5000,
+    "attack_port_syn": 4259,
+    "top_sources_on_port": [
+      [
+        "192.168.137.66",
+        4099
+      ],
+      [
+        "192.168.137.178",
+        143
+      ]
+    ],
+    "share_top2": 0.9960084526884245,
+    "candidates": [
+      {
+        "attacker": "192.168.137.41",
+        "target": "157.249.81.141",
+        "port": 80,
+        "syn_attack_file": 4638,
+        "syn_benign_files": 16159,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.41",
+        "target": "157.249.81.141",
+        "port": 443,
+        "syn_attack_file": 4634,
+        "syn_benign_files": 16157,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.66",
+        "target": "192.168.137.81",
+        "port": 5000,
+        "syn_attack_file": 4099,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": false
+      },
+      {
+        "attacker": "192.168.137.163",
+        "target": "120.76.210.199",
+        "port": 80,
+        "syn_attack_file": 1678,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      },
+      {
+        "attacker": "192.168.137.206",
+        "target": "192.168.137.1",
+        "port": 7,
+        "syn_attack_file": 506,
+        "syn_benign_files": 0,
+        "recurs_in_other_attack_files": true
+      }
+    ],
+    "decision": "passes G1",
+    "reason": ""
+  }
+}

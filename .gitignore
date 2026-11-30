@@ -226,3 +226,6 @@ __marimo__/
 data/*
 !data/.gitkeep
 results/raw/
+
+# CatBoost training logs
+catboost_info/
