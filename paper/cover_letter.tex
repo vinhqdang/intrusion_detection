@@ -13,14 +13,15 @@ I submit the manuscript \emph{``Robustness Is Generator-Specific: Client-Side Ev
 
 Many studies report that adversarial training makes flow-based machine-learning intrusion detectors robust. These claims are usually tested with the same mutation generator that produced the training data, and false alarms are measured only on unmodified benign traffic. The manuscript asks whether such claims survive a stricter evaluation, under a realistic attacker who controls only the client end of a connection and can only delay packets, pad payload, or add packets.
 
-The study combines two feature-space generators with a packet-level generator that mutates raw CIC-IDS2017 captures and re-extracts the flows. It also includes a feature-space study on CIC-IDS2017 and CSE-CIC-IDS2018. The main findings are:
+The study combines two feature-space generators with a packet-level generator that mutates raw CIC-IDS2017 captures and re-extracts the flows. It repeats the packet study with four model families (XGBoost, LightGBM, CatBoost and a multilayer perceptron) and on CSE-CIC-IDS2018 captures, and includes a feature-space study on both datasets. The main findings are:
 \begin{itemize}
-\item At a false-positive rate of $10^{-3}$, a gradient-boosted detector falls from 0.968 clean recall to 0.177 worst-case recall when the mutation is applied to real packets.
+\item At a false-positive rate of $10^{-3}$, a gradient-boosted detector falls from 0.968 clean recall to 0.177 worst-case recall when the mutation is applied to real packets; the other three model families fall to between 0.19 and 0.24.
 \item Attack-only adversarial training learns a \emph{mutation fingerprint}. On packet-mutated benign traffic its alarm rate is about 2.9 times the baseline on average, and it is higher on all ten seeds.
 \item Robustness does not transfer across generators. A detector trained with both feature-space generators reaches 0.93 worst-case recall under them, but 0.49 under packet-level mutation. A packet-level oracle shows the reverse pattern.
+\item On CSE-CIC-IDS2018 packets no detector collapses, but a detector restricted to features that no generator can change already detects every attack, because benign and attack traffic differ in capture point and protocol. The manuscript treats this as a negative control and shows that such a dataset makes any defence look robust.
 \end{itemize}
 
-From these results the manuscript proposes an evaluation protocol for robustness claims: a mutated-benign false-positive control and cross-generator held-out testing. The manuscript also reconciles its results with recent reports of high robustness at small perturbation budgets. The scope and limitations are stated explicitly, in the abstract and in Section~5.
+From these results the manuscript proposes an evaluation protocol for robustness claims: a mutated-benign false-positive control, cross-generator held-out testing, and a separability check on the features the attacker cannot change. The manuscript also reconciles its results with recent reports of high robustness at small perturbation budgets. The scope and limitations are stated explicitly, in the abstract and in Section~5.
 
 I believe the work suits the readership of \emph{Computers \& Security} because it bears directly on how intrusion-detection defences are evaluated and deployed in security operations. The code and result files are publicly available at \texttt{https://github.com/vinhqdang/intrusion\_detection}, and the datasets are public.
 
