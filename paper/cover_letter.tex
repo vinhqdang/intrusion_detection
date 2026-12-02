@@ -6,10 +6,10 @@
 \signature{Quang-Vinh Dang\\British University Vietnam\\Hung Yen, Vietnam\\vinh.dq4@buv.edu.vn\\ORCID: 0000-0002-3877-8024}
 \date{\today}
 \begin{document}
-\begin{letter}{The Editors\\Computers \& Security}
+\begin{letter}{The Editors\\Computer Networks}
 \opening{Dear Editors,}
 
-I submit the manuscript \emph{``Robustness Is Generator-Specific: Client-Side Evasion, Mutation Fingerprints, and Cross-Generator Evaluation of Machine-Learning Network Intrusion Detectors''} for consideration as a research article in \emph{Computers \& Security}.
+I submit the manuscript \emph{``Robustness Is Generator-Specific: Client-Side Evasion, Mutation Fingerprints, and Cross-Generator Evaluation of Machine-Learning Network Intrusion Detectors''} for consideration as a research article in \emph{Computer Networks}. The manuscript was previously submitted to \emph{Computers \& Security} (COSE-D-26-07789), where it was not sent for review because that journal no longer considers submissions in which machine learning is a significant component; it was not assessed on its merits.
 
 Many studies report that adversarial training makes flow-based machine-learning intrusion detectors robust. These claims are usually tested with the same mutation generator that produced the training data, and false alarms are measured only on unmodified benign traffic. The manuscript asks whether such claims survive a stricter evaluation, under a realistic attacker who controls only the client end of a connection and can only delay packets, pad payload, or add packets.
 
@@ -22,7 +22,7 @@ The study combines two feature-space generators with a packet-level generator th
 
 From these results the manuscript proposes an evaluation protocol for robustness claims: a mutated-benign false-positive control, cross-generator held-out testing, a separability precondition and a resolution check. It also reconciles its results with recent reports of high robustness at small perturbation budgets. The scope and its limits are stated explicitly in Section~5.
 
-I believe the work suits the readership of \emph{Computers \& Security} because it bears directly on how intrusion-detection defences are evaluated and deployed in security operations. The code and result files are publicly available at \texttt{https://github.com/vinhqdang/intrusion\_detection}, and the datasets are public.
+I believe the work suits the readership of \emph{Computer Networks} because it concerns how flow-based network intrusion detectors are evaluated and deployed: the attacker acts on real packet traffic, the flow features are re-extracted from mutated captures, and the main methodological finding concerns which public network-traffic benchmarks can support such an evaluation at all. The code and result files are publicly available at \texttt{https://github.com/vinhqdang/intrusion\_detection}, and the datasets are public.
 
 This manuscript is original, has not been published, and is not under consideration by any other journal. I am the sole author and approve the submission. I have no competing interests to declare, and the work received no specific funding. The use of generative AI tools to support writing and coding is declared in the manuscript.
 

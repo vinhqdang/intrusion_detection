@@ -1,4 +1,4 @@
-"""Graphical abstract (single landscape panel, 18 x 7.2 cm, Computers & Security spec).
+"""Graphical abstract (single landscape panel, 18 x 7.2 cm, Elsevier spec).
 
 Heatmap values: packet-level worst-case recall at FPR 1e-3, primary variant 'all',
 mean over 10 seeds, from results/pcap/pcap_headline.csv (same source as fig1_heatmap.py).
