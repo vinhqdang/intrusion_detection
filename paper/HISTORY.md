@@ -6,7 +6,7 @@
 - **Article type:** Research Paper (Full Length Article).
 - **Title:** Robustness Is Generator-Specific: Client-Side Evasion, Mutation Fingerprints, and Cross-Generator Evaluation of Machine-Learning Network Intrusion Detectors.
 - **Author:** Quang-Vinh Dang (sole author), British University Vietnam.
-- **Manuscript number:** to be filled in from the submission confirmation email.
+- **Manuscript number:** COSE-D-26-07789.
 - **Submitted version:** commit `da8980b` on `main`. The files sent are in `paper/submission/`:
   - `manuscript.pdf`, 50 pages;
   - `latex_source.zip`;
@@ -42,4 +42,9 @@
 
 | date | event |
 |---|---|
-| 2026-12-01 | Submitted to Computers & Security |
+| 2026-12-01 | Submitted to Computers & Security (COSE-D-26-07789) |
+| 2026-12-02 | Desk rejected for scope by the Editor-in-Chief (Prof. Steven Furnell). Since early 2024, COSE has a moratorium on submissions where AI/ML is a significant component. Papers that apply AI/ML to security are not considered, and the security of AI/ML systems is out of scope. The manuscript was not reviewed. |
+
+## Lessons
+
+- Before submitting, check the journal's Guide for Authors for scope policies on AI/ML. Computers & Security does not consider ML-based security papers.
