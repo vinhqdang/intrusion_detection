@@ -45,6 +45,7 @@
 | 2026-12-01 | Submitted to Computers & Security (COSE-D-26-07789) |
 | 2026-12-02 | Desk rejected for scope by the Editor-in-Chief (Prof. Steven Furnell). Since early 2024, COSE has a moratorium on submissions where AI/ML is a significant component. Papers that apply AI/ML to security are not considered, and the security of AI/ML systems is out of scope. The manuscript was not reviewed. |
 | 2026-12-02 | Prepared for submission to Computer Networks |
+| 2026-12-02 | Submitted to Computer Networks (Elsevier). Manuscript number pending; add it from the confirmation email. Submitted version: commit `273564f`, files in `paper/submission/`. |
 
 ## 2026-12-02: prepared for Computer Networks (Elsevier)
 
