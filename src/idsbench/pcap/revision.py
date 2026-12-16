@@ -54,6 +54,17 @@ def check_outdir(outdir: Path, overwrite: bool) -> None:
         p.unlink()
 
 
+def load_resume(outdir: Path):
+    """Tables and run.json of a partly finished run (seeds are independent and seeded, so finished seeds are kept
+    and only the missing ones are run). Returns None when there is nothing to resume."""
+    meta_p = outdir / "run.json"
+    if not meta_p.exists():
+        return None
+    meta = json.loads(meta_p.read_text())
+    tables = {k: pd.read_csv(outdir / f"{k}.csv") for k in TABLES if (outdir / f"{k}.csv").exists()}
+    return meta, tables
+
+
 def _write(outdir: Path, acc: dict) -> None:
     for k in TABLES:
         if acc.get(k):
@@ -61,8 +72,11 @@ def _write(outdir: Path, acc: dict) -> None:
 
 
 def run(dataset: str, model: str, model_set: str, seeds: list[int], n_flows: int, n_aug: int, outdir: Path,
-        log=print, overwrite: bool = False) -> dict:
-    check_outdir(outdir, overwrite)
+        log=print, overwrite: bool = False, resume: bool = False) -> dict:
+    prev = load_resume(outdir) if resume else None
+    if prev is None:
+        # with --resume and no finished seed, only stale partial tables can be present: start afresh
+        check_outdir(outdir, overwrite or resume)
     outdir.mkdir(parents=True, exist_ok=True)
     cache, _, fams, brute, nobot = load_dataset(dataset)
     used, table, view, X, label = analysis_families(cache, fams)
@@ -71,7 +85,19 @@ def run(dataset: str, model: str, model_set: str, seeds: list[int], n_flows: int
     acc = {k: [] for k in TABLES}
     t0 = time.time()
     per_seed = []
+    if prev is not None:
+        meta, tables = prev
+        if (meta["dataset"], meta["model"], meta["set"], meta["n_flows"], meta["n_aug"]) != (
+                dataset, model, model_set, n_flows, n_aug):
+            raise SystemExit(f"--resume: {outdir} holds a run with different settings")
+        per_seed = list(meta["seeds_done"])
+        for k, df in tables.items():
+            acc[k] = df.to_dict("records")
+        log(f"[revision] resuming: seeds already done {[d['seed'] for d in per_seed]}")
+    done = {d["seed"] for d in per_seed}
     for seed in seeds:
+        if seed in done:
+            continue
         ts = time.time()
         rows = run_seed_rev(view, X, label, Config(seed=seed, n_flows=n_flows, n_aug=n_aug), model, model_set, log)
         for k, v in rows.items():
@@ -109,6 +135,7 @@ def main(argv=None):
     ap.add_argument("--n-aug", type=int, default=2000)
     ap.add_argument("--pilot", action="store_true", help="seeds 100-101, 100 flows, 300 augmentation copies")
     ap.add_argument("--overwrite", action="store_true", help="replace the tables of an existing run directory")
+    ap.add_argument("--resume", action="store_true", help="keep the finished seeds of an interrupted run")
     ap.add_argument("--out", default=None, help="run directory under results/revision/ (smoke tests)")
     ap.add_argument("--ps-config", action="store_true",
                     help="write configs/ps_cicflowmeter.csv (PS proxy per fold, seed 0) and exit")
@@ -140,7 +167,7 @@ def main(argv=None):
         n_flows, n_aug = args.flows, args.n_aug
     outdir = out_dir(args.dataset, args.model, args.model_set, args.pilot, args.out)
     res = run(args.dataset, args.model, args.model_set, seeds, n_flows, n_aug, outdir,
-              log=lambda m: print(m, flush=True), overwrite=args.overwrite)
+              log=lambda m: print(m, flush=True), overwrite=args.overwrite, resume=args.resume)
     print(f"[revision] written to {outdir}: {res['total_seconds']} s", flush=True)
 
 
