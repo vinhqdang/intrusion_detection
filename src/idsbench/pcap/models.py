@@ -48,25 +48,35 @@ class _Standard:
         return ((signed_log(X) - self.mu) / self.sd).astype(np.float32)
 
 
-def fit_tree(family: str, X, y, seed: int):
+def _mono_list(monotone):
+    return None if monotone is None else [int(v) for v in np.asarray(monotone).ravel()]
+
+
+def fit_tree(family: str, X, y, seed: int, *, monotone=None, sample_weight=None):
+    """Tree families. ``monotone`` is one constraint per column (+1 non-decreasing, 0 free); ``sample_weight`` is
+    per row. Both default to None, which reproduces the unconstrained, unweighted model."""
+    mono = _mono_list(monotone)
     if family == "xgb":
         from idsbench.feasibility.common import xgb_binary, xgb_margin
 
-        m = xgb_binary(seed).fit(X, y)
+        kw = {} if mono is None else {"monotone_constraints": tuple(mono)}
+        m = xgb_binary(seed, **kw).fit(X, y, sample_weight=sample_weight)
         return lambda Z, m=m: xgb_margin(m, Z)
     if family == "lgbm":
         import lightgbm as lgb
 
+        kw = {} if mono is None else {"monotone_constraints": mono}
         m = lgb.LGBMClassifier(n_estimators=500, num_leaves=63, learning_rate=0.05, random_state=seed, n_jobs=4,
-                               verbose=-1)
-        m.fit(X, y)
+                               verbose=-1, **kw)
+        m.fit(X, y, sample_weight=sample_weight)
         return lambda Z, m=m: np.asarray(m.predict(Z, raw_score=True), dtype=np.float64)
     if family == "cat":
         from catboost import CatBoostClassifier
 
+        kw = {} if mono is None else {"monotone_constraints": mono}
         m = CatBoostClassifier(iterations=500, depth=6, random_seed=seed, verbose=0, thread_count=4,
-                                allow_writing_files=False)
-        m.fit(X, y)
+                                allow_writing_files=False, **kw)
+        m.fit(X, y, sample_weight=sample_weight)
         return lambda Z, m=m: np.asarray(m.predict(Z, prediction_type="RawFormulaVal"), dtype=np.float64)
     raise ValueError(family)
 
@@ -137,7 +147,13 @@ def _ftt(d_in: int, d: int = 64, blocks: int = 3, heads: int = 4):
     return Net()
 
 
-def fit_neural(family: str, X, y, seed: int, log=None):
+def fit_neural(family: str, X, y, seed: int, log=None, *, monotone=None, sample_weight=None, mono_penalty=0.0,
+               batch_hook=None):
+    """Neural families. ``batch_hook(rows, net, std)``, if given, may return replacement standardised inputs for the
+    batch (used for on-the-fly adversarial training); None keeps the batch. With ``mono_penalty`` > 0 and a ``monotone`` vector, the loss adds
+    mono_penalty x mean over the +1 columns of ReLU(-ds/dx_j), evaluated on each batch plus 256 uniform
+    interpolations between batch rows (a soft penalty, not a certificate). ``sample_weight`` weights the BCE.
+    With the defaults the training loop is the unchanged one."""
     import torch
     import torch.nn as nn
 
@@ -156,6 +172,12 @@ def fit_neural(family: str, X, y, seed: int, log=None):
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     Xt = torch.from_numpy(Xs)
     Yt = torch.from_numpy(yt)
+    mono_idx = None if monotone is None else np.flatnonzero(np.asarray(monotone).ravel() == 1)
+    use_pen = mono_penalty > 0 and mono_idx is not None and len(mono_idx) > 0
+    Wt = None
+    if sample_weight is not None:
+        Wt = torch.from_numpy(np.asarray(sample_weight, dtype=np.float32))
+        wfn = nn.BCEWithLogitsLoss(pos_weight=pos_weight, reduction="none")
     best, best_state, bad, epochs = np.inf, None, 0, 0
     t0 = time.time()
     for ep in range(MAX_EPOCHS):
@@ -166,7 +188,18 @@ def fit_neural(family: str, X, y, seed: int, log=None):
             if len(b) < 2:
                 continue
             opt.zero_grad()
-            loss = loss_fn(net(Xt[b]), Yt[b])
+            inp = Xt[b]
+            if batch_hook is not None:
+                zb = batch_hook(order[i:i + BATCH], net, std)
+                if zb is not None:
+                    inp = torch.from_numpy(np.asarray(zb, dtype=np.float32))
+                    net.train()
+            if Wt is None:
+                loss = loss_fn(net(inp), Yt[b])
+            else:
+                loss = (wfn(net(inp), Yt[b]) * Wt[b]).sum() / Wt[b].sum()
+            if use_pen:
+                loss = loss + mono_penalty * _mono_penalty(net, inp, mono_idx, rng)
             loss.backward()
             opt.step()
         net.eval()
@@ -197,11 +230,26 @@ def fit_neural(family: str, X, y, seed: int, log=None):
                 out.append(net(Zs[i:i + 8192]))
         return torch.cat(out).numpy().astype(np.float64)
 
+    score.parts = (net, std)          # (torch module, standardiser) for attacks crafted against the network
     return score
 
 
-def fit(family: str, X, y, seed: int, log=None):
-    """Score function of one family trained on (X, y)."""
+def _mono_penalty(net, xb, mono_idx, rng, n_interp: int = 256):
+    """mean over the monotone columns of ReLU(-ds/dx_j) on the batch and on n_interp interpolations of batch rows."""
+    import torch
+
+    i1 = torch.from_numpy(rng.integers(0, len(xb), size=n_interp))
+    i2 = torch.from_numpy(rng.integers(0, len(xb), size=n_interp))
+    t = torch.from_numpy(rng.uniform(0.0, 1.0, size=(n_interp, 1)).astype(np.float32))
+    pts = torch.cat([xb, xb[i1] * (1 - t) + xb[i2] * t], dim=0).clone().requires_grad_(True)
+    s = net(pts)
+    g, = torch.autograd.grad(s.sum(), pts, create_graph=True)
+    return torch.relu(-g[:, mono_idx]).mean()
+
+
+def fit(family: str, X, y, seed: int, log=None, *, monotone=None, sample_weight=None, mono_penalty=0.0):
+    """Score function of one family trained on (X, y). Keyword arguments default to the unconstrained model."""
     if family in NEURAL:
-        return fit_neural(family, X, y, seed, log)
-    return fit_tree(family, X, y, seed)
+        return fit_neural(family, X, y, seed, log, monotone=monotone, sample_weight=sample_weight,
+                          mono_penalty=mono_penalty)
+    return fit_tree(family, X, y, seed, monotone=monotone, sample_weight=sample_weight)

@@ -1,0 +1,28 @@
+{
+  "dataset": "pcap2017",
+  "model": "xgb",
+  "set": "full",
+  "seeds_done": [
+    {
+      "seed": 100,
+      "seconds": 798.6
+    },
+    {
+      "seed": 101,
+      "seconds": 759.3
+    }
+  ],
+  "n_flows": 100,
+  "n_aug": 300,
+  "families": [
+    "FTP-Patator",
+    "SSH-Patator",
+    "Bot",
+    "PortScan",
+    "DDoS"
+  ],
+  "strong_levels": 5,
+  "strong_restarts": 1,
+  "total_seconds": 1557.9,
+  "rows_analysis": 623253
+}

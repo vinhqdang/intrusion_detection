@@ -184,9 +184,13 @@ def split_no_overlap(X: pd.DataFrame, y, seed: int, test_size: float = 0.3
     return tr, te, n_overlap
 
 
-def xgb_binary(seed: int = 0) -> XGBClassifier:
-    return XGBClassifier(n_estimators=300, max_depth=8, learning_rate=0.1, tree_method="hist",
-                         n_jobs=4, eval_metric="logloss", random_state=seed, verbosity=0)
+def xgb_binary(seed: int = 0, **kw) -> XGBClassifier:
+    """The study's XGBoost settings. Extra keyword arguments (e.g. ``monotone_constraints``) are passed through;
+    with none, the model is the same as before."""
+    params = dict(n_estimators=300, max_depth=8, learning_rate=0.1, tree_method="hist",
+                  n_jobs=4, eval_metric="logloss", random_state=seed, verbosity=0)
+    params.update(kw)
+    return XGBClassifier(**params)
 
 
 def xgb_margin(model, X) -> np.ndarray:
