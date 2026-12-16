@@ -1,0 +1,59 @@
+{
+  "dataset": "cicids2017_wed",
+  "model": "xgb",
+  "set": "full",
+  "seeds_done": [
+    {
+      "seed": 0,
+      "seconds": 759.8
+    },
+    {
+      "seed": 1,
+      "seconds": 737.2
+    },
+    {
+      "seed": 2,
+      "seconds": 767.0
+    },
+    {
+      "seed": 3,
+      "seconds": 752.6
+    },
+    {
+      "seed": 4,
+      "seconds": 729.5
+    },
+    {
+      "seed": 5,
+      "seconds": 724.6
+    },
+    {
+      "seed": 6,
+      "seconds": 761.9
+    },
+    {
+      "seed": 7,
+      "seconds": 752.6
+    },
+    {
+      "seed": 8,
+      "seconds": 713.0
+    },
+    {
+      "seed": 9,
+      "seconds": 741.7
+    }
+  ],
+  "n_flows": 300,
+  "n_aug": 2000,
+  "families": [
+    "DoS slowloris",
+    "DoS Slowhttptest",
+    "DoS Hulk",
+    "DoS GoldenEye"
+  ],
+  "strong_levels": 5,
+  "strong_restarts": 1,
+  "total_seconds": 7439.7,
+  "rows_analysis": 442556
+}
