@@ -177,8 +177,8 @@ def _ci(diff, n_boot=10000, seed=0):
     return float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
 
 
-def h3_table(mutben: pd.DataFrame) -> pd.DataFrame:
-    """Per seed: MOSAIC_T and base xgb mutated-benign FPR (FPR 1e-3) under the three held-out generators and P2 (the
+def h3_table(mutben: pd.DataFrame, base: str = "xgb") -> pd.DataFrame:
+    """Per seed: MOSAIC_T and base model mutated-benign FPR (FPR 1e-3) under the three held-out generators and P2 (the
     P2 entry is the mean over the three folds, counted once). Returns one row per seed with the ratio of mean FPRs."""
     mb = mutben[mutben["mode_budget"] != "clean"]
     rows = []
@@ -188,7 +188,7 @@ def h3_table(mutben: pd.DataFrame) -> pd.DataFrame:
         for t in FOLD_ORDER:
             h = FOLD_HELD[t]
             col_m = f"fpr_MOSAIC_{t}|mut|0.001"
-            col_b = "fpr_xgb|plateau|0.001"
+            col_b = f"fpr_{base}|plateau|0.001"
             x = mb[mb["seed"] == seed]
             if col_m in x and col_b in x:
                 xm = x[x["generator"] == h]
@@ -201,9 +201,9 @@ def h3_table(mutben: pd.DataFrame) -> pd.DataFrame:
             continue
         m_entries.append(float(np.nanmean(m_p2)))
         b_entries.append(float(np.nanmean(b_p2)))
-        mos, base = float(np.mean(m_entries)), float(np.mean(b_entries))
-        rows.append({"seed": seed, "mos_mean_fpr": mos, "base_mean_fpr": base,
-                     "ratio": mos / base if base > 0 else float("nan"), "zero_base": base == 0.0,
+        mos, bfpr = float(np.mean(m_entries)), float(np.mean(b_entries))
+        rows.append({"seed": seed, "mos_mean_fpr": mos, "base_mean_fpr": bfpr,
+                     "ratio": mos / bfpr if bfpr > 0 else float("nan"), "zero_base": bfpr == 0.0,
                      "entries_mos": m_entries, "entries_base": b_entries})
     return pd.DataFrame(rows)
 
@@ -301,6 +301,7 @@ def build(run_dirs: list[Path], out_path: Path) -> str:
             L += ["No attack rows.", ""]
             continue
         wcr = wcr_long(e4, uap)
+        base = meta.get("model", "xgb")  # the family's own unconstrained model is the base (xgb, lgbm, cat, mlp)
 
         # ---- headline
         L += ["### Headline (FPR 1e-3; threshold mode each defender is used with)", "",
@@ -308,6 +309,8 @@ def build(run_dirs: list[Path], out_path: Path) -> str:
               "(mean over fold members) | clean test FPR | strict FPR check (1.2e-3) |",
               "|---|---|---|---|---|---|---|"]
         for label, kind, stem, mode in HEADLINE:
+            if stem == "xgb":
+                label = stem = base
             L.append(headline_row(label, kind, stem, mode, wcr, clean, thr, mutben))
         ma = clean[(clean["model"] == "MOSAIC_all") & (clean["mode"] == "mut") & (clean["fpr"] == 1e-3)] if len(clean) else clean
         ma_rec = _fmt(float(ma["recall"].mean())) if len(ma) else "n/a"
@@ -365,7 +368,7 @@ def build(run_dirs: list[Path], out_path: Path) -> str:
         # ---- H2
         if len(clean):
             c_mos = clean[(clean["model"] == "MOSAIC_all") & (clean["mode"] == "mut") & (clean["fpr"] == 1e-3)]
-            c_base = clean[(clean["model"] == "xgb") & (clean["mode"] == "plateau") & (clean["fpr"] == 1e-3)]
+            c_base = clean[(clean["model"] == base) & (clean["mode"] == "plateau") & (clean["fpr"] == 1e-3)]
             r1 = c_mos.groupby("seed")["recall"].mean()
             r0 = c_base.groupby("seed")["recall"].mean()
             cc = r1.dropna().index.intersection(r0.dropna().index)
@@ -373,18 +376,18 @@ def build(run_dirs: list[Path], out_path: Path) -> str:
             p2 = wilcoxon_p(d2 + MARGIN_H2, "greater") if len(d2) else float("nan")
             h2 = bool(h1 and len(d2) and p2 <= ALPHA)
             L += ["### H2 (no cost in clean recall)", "",
-                  f"Clean recall MOSAIC_all (mutation-aware) − base xgb at FPR 1e-3: mean {np.mean(d2):.4f}; "
+                  f"Clean recall MOSAIC_all (mutation-aware) − base {base} at FPR 1e-3: mean {np.mean(d2):.4f}; "
                   f"non-inferiority Wilcoxon p (on difference + 0.03) = {p2:.4g}. "
                   f"Tested: {'yes' if h1 else 'no (H1 not rejected)'}. Rejected: **{'yes' if h2 else 'no'}**.", ""]
         # ---- H3
         if len(mutben) and h2:
-            h3d = h3_table(mutben)
+            h3d = h3_table(mutben, base)
             if len(h3d):
                 zero = h3d[h3d["zero_base"]]["seed"].tolist()
                 ok = h3d[~h3d["zero_base"]]
                 if zero:
                     L += ["### H3 (no fingerprint under held-out generators)", "",
-                          f"Base xgb has a mutated-benign FPR of exactly 0 for seeds {zero}: the ratio is undefined "
+                          f"Base {base} has a mutated-benign FPR of exactly 0 for seeds {zero}: the ratio is undefined "
                           f"there. Not rejected (conservative; deviation 21).", ""]
                 else:
                     lr = np.log(ok["ratio"].values)
@@ -393,7 +396,7 @@ def build(run_dirs: list[Path], out_path: Path) -> str:
                     h3 = bool(p3 <= ALPHA and mabs <= ABS_H3)
                     L += ["### H3 (no fingerprint under held-out generators)", "",
                           f"Mutated-benign FPR of MOSAIC_T (its fold's held-out generator, and P2 averaged over the "
-                          f"three folds and counted once) over base xgb: ratio of mean FPRs {float(np.exp(lr.mean())):.3f} "
+                          f"three folds and counted once) over base {base}: ratio of mean FPRs {float(np.exp(lr.mean())):.3f} "
                           f"(geometric mean over seeds); one-sided Wilcoxon p (log ratio < log 1.25) = {p3:.4g}; mean "
                           f"MOSAIC FPR {mabs:.4g} (bound 2e-3). Rejected: **{'yes' if h3 else 'no'}**.", ""]
         elif len(mutben):

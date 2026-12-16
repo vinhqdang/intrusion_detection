@@ -1,0 +1,60 @@
+{
+  "dataset": "pcap2017",
+  "model": "mlp",
+  "set": "reduced",
+  "seeds_done": [
+    {
+      "seed": 0,
+      "seconds": 1184.0
+    },
+    {
+      "seed": 1,
+      "seconds": 1394.5
+    },
+    {
+      "seed": 2,
+      "seconds": 1410.2
+    },
+    {
+      "seed": 3,
+      "seconds": 1253.2
+    },
+    {
+      "seed": 4,
+      "seconds": 1065.6
+    },
+    {
+      "seed": 5,
+      "seconds": 1391.1
+    },
+    {
+      "seed": 6,
+      "seconds": 1284.9
+    },
+    {
+      "seed": 7,
+      "seconds": 1314.7
+    },
+    {
+      "seed": 8,
+      "seconds": 1304.6
+    },
+    {
+      "seed": 9,
+      "seconds": 1308.6
+    }
+  ],
+  "n_flows": 300,
+  "n_aug": 2000,
+  "families": [
+    "FTP-Patator",
+    "SSH-Patator",
+    "Bot",
+    "PortScan",
+    "DDoS"
+  ],
+  "strong_levels": 5,
+  "strong_restarts": 1,
+  "total_seconds": 12911.5,
+  "rows_analysis": 623253
+}
