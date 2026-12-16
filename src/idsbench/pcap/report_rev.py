@@ -75,8 +75,10 @@ ABLATION = (
 
 
 def _load(run: Path, name: str) -> pd.DataFrame:
-    p = run / f"{name}.csv"
-    return pd.read_csv(p) if p.exists() else pd.DataFrame()
+    for p in (run / f"{name}.csv", run / f"{name}.csv.gz"):  # large tables are stored gzipped in git
+        if p.exists():
+            return pd.read_csv(p)
+    return pd.DataFrame()
 
 
 def fold_model(stem: str, t: str) -> str:
@@ -466,7 +468,7 @@ def build(run_dirs: list[Path], out_path: Path) -> str:
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    dirs = [Path(a) for a in argv] if argv else sorted(p for p in ROOT.glob("*/*_*") if (p / "e4.csv").exists()
+    dirs = [Path(a) for a in argv] if argv else sorted(p for p in ROOT.glob("*/*_*") if ((p / "e4.csv").exists() or (p / "e4.csv.gz").exists())
                                                        and p.parent.name != "pilot_v1")
     dirs = [d for d in dirs if d.exists()]
     out = ROOT / "SUMMARY.md"
