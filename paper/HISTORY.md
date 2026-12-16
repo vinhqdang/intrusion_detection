@@ -45,7 +45,8 @@
 | 2026-12-01 | Submitted to Computers & Security (COSE-D-26-07789) |
 | 2026-12-02 | Desk rejected for scope by the Editor-in-Chief (Prof. Steven Furnell). Since early 2024, COSE has a moratorium on submissions where AI/ML is a significant component. Papers that apply AI/ML to security are not considered, and the security of AI/ML systems is out of scope. The manuscript was not reviewed. |
 | 2026-12-02 | Prepared for submission to Computer Networks |
-| 2026-12-02 | Submitted to Computer Networks (Elsevier). Manuscript number pending; add it from the confirmation email. Submitted version: commit `273564f`, files in `paper/submission/`. |
+| 2026-12-02 | Submitted to Computer Networks (Elsevier), COMNET-D-26-10109. Submitted version: commit `273564f`, files in `paper/submission/`. |
+| 2026-12-16 | Rejected by Computer Networks: limited innovation, and the contribution is not sufficiently demonstrated |
 
 ## 2026-12-02: prepared for Computer Networks (Elsevier)
 
@@ -55,6 +56,13 @@
 - The Computer Networks Guide for Authors could not be fetched (ScienceDirect blocks automated access). Check its abstract, highlights and graphical-abstract rules in Editorial Manager when submitting.
 - The journal publishes ML-based intrusion detection: for example, Computer Networks vol. 278 (2026), doi 10.1016/j.comnet.2026.112100.
 
+## 2026-12-16: rejected by Computer Networks (COMNET-D-26-10109)
+
+- Decision: reject, from Area Editor Sabrina Sicari.
+- Comment in the decision email: "The paper would benefit from a more thorough review and analysis. While the study presents some interesting findings, the level of innovation appears limited and the contribution to the existing literature is not sufficiently demonstrated."
+- Full reviewer reports, if there are any, are in Editorial Manager under "Submissions with a Decision". They have not been read yet.
+
 ## Lessons
 
+- State the novelty against the closest prior work early and explicitly, as a contrast table in the introduction; listing findings is not enough.
 - Before submitting, check the journal's Guide for Authors for scope policies on AI/ML. Computers & Security does not consider ML-based security papers.
