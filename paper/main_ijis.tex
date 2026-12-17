@@ -19,20 +19,26 @@
 % Model and feature names are written verbatim (underscores are kept as typed).
 \newcommand{\dfn}[1]{\texttt{\detokenize{#1}}}
 
-\hypersetup{pdftitle={The Causal Reach of a Client-Side Attacker and the Limits of Feature-Space Defences for Machine-Learning Network Intrusion Detection},pdfauthor={Quang-Vinh Dang}}
+\hypersetup{pdftitle={The Causal Reach of a Client-Side Attacker and the Limits of Feature-Space Defences for Machine-Learning Network Intrusion Detection},pdfauthor={Quang-Vinh Dang, Dat Le, Minh Ngoc Dinh}}
 \begin{document}
 
 \title{The Causal Reach of a Client-Side Attacker and the Limits of Feature-Space Defences for Machine-Learning Network Intrusion Detection}
 
 \titlerunning{Causal reach of client-side evasion}
 
-\author{Quang-Vinh Dang}
+\author{Quang-Vinh Dang \and Dat Le \and Minh Ngoc Dinh}
 
-\authorrunning{Q.-V. Dang}
+\authorrunning{Q.-V. Dang et al.}
 
-\institute{Q.-V. Dang \at British University Vietnam, Hung Yen, Vietnam \\
+\institute{Q.-V. Dang (corresponding author) \at British University Vietnam, Hung Yen, Vietnam \\
 \email{vinh.dq4@buv.edu.vn} \\
-ORCID: 0000-0002-3877-8024}
+ORCID: 0000-0002-3877-8024
+\and
+D. Le \at Ho Chi Minh City University of Economics and Finance, Ho Chi Minh City, Vietnam \\
+\email{datla@uef.edu.vn}
+\and
+M.N. Dinh \at Millennia Education, Vietnam \\
+\email{minh.dinh@maeducation.com}}
 
 \date{Received: date / Accepted: date}
 
@@ -51,17 +57,17 @@ ORCID: 0000-0002-3877-8024}
 % Back matter (Springer: Statements and Declarations, before the appendix and references)
 \section*{Statements and Declarations}
 
-\paragraph{Competing interests.} The author has no relevant financial or non-financial interests to disclose.
+\paragraph{Competing interests.} The authors have no relevant financial or non-financial interests to disclose.
 
 \paragraph{Funding.} No funding was received for conducting this study.
 
-\paragraph{Author contributions.} Quang-Vinh Dang (sole author): Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization, Project administration.
+\paragraph{Author contributions.} Q.-V.D. conceived the study and designed the threat model, the generators, the evaluation protocol and the causal-reach analyses; implemented the software; ran the experiments; and wrote the original draft. D.L. reviewed the related work on defences for network intrusion detection, checked the reimplementation of the baselines against their published descriptions, and contributed to the interpretation of the results. M.N.D. validated the reported numbers against the result files, checked the figures and tables, and contributed to the interpretation of the results. All authors reviewed and edited the manuscript and approved the final version.
 
 \paragraph{Data availability.} The datasets are public: the CIC-IDS2017 raw captures and flow tables, the CSE-CIC-IDS2018 captures and flow tables, the CIC-IoT2023 captures, and the further packet sources screened in Section~\ref{sec:screening} (HIKARI-2021, TON\_IoT, CTU-13 and Zenodo record 24560977). The code that builds the flows, the generators, the defenders and the tables, together with the result files, is available at \url{https://github.com/vinhqdang/intrusion_detection}. The raw captures are distributed by the Canadian Institute for Cybersecurity and by a public mirror; their SHA-256 digests are reported in the code and data repository.
 
 \paragraph{Ethics approval.} Not applicable: the study uses public, anonymised network traffic datasets and involves no human participants or animals.
 
-\paragraph{Use of generative AI.} During the preparation of this work the author used generative AI tools to support writing and coding. All research ideas, the study design and the interpretation of the results are the author's own. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+\paragraph{Use of generative AI.} During the preparation of this work the authors used generative AI tools to support writing and coding. All research ideas, the study design and the interpretation of the results are the authors' own. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
 
 \input{sections/appendix}
 
