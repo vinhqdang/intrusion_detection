@@ -3,7 +3,8 @@ Submission package: International Journal of Information Security (Springer)
 manuscript.pdf      compiled manuscript (svjour3, twocolumn)
 latex_source.zip    full LaTeX source: main_ijis.tex, sections/, figures/, refs.bib, main_ijis.bbl,
                     svjour3.cls, svglov3.clo, spphys.bst (compile: pdflatex, bibtex, pdflatex x2)
-Fig1.eps            Figure 1 in EPS (vector), as requested by the journal
+Fig1.eps            Figure 1 (concept: causal reach) in EPS (vector)
+Fig2.eps            Figure 2 (recall vs worst-case false alarms) in EPS (vector)
 cover_letter.pdf    cover letter
 
 Submission system fields:
