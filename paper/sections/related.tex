@@ -33,7 +33,7 @@ Defence (citation) & Mechanism & Validated against & Benign FPR measured on & Op
 Abbasi et al.~\cite{abbasi2026monotone} & Monotone gradient boosting; shortcut and non-monotone derived features removed & Padding, injection, delay and TTL rewrite (record level; UNSW-NB15, NSL-KDD) & n/r & 1\% validation FPR & B1 \\
 Abdel-Nabi~\cite{abdelnabi2026constrained} & Constrained projected gradient adversarial training & Constrained PGD on corrected CIC-IDS2017 (feature level) & n/r & n/r (accuracy only) & B2 \\
 Mohamed and Taherdoost~\cite{mohamed2026robustids} & Adversarial training (RF); random-noise augmentation as control & Feature-space FGSM, PGD and C\&W (UNSW-NB15); random perturbation of benign flows & Clean and randomly perturbed benign & Default threshold (clean FPR 6.4\%) & B3a, B3b \\
-ElShehaby and Matrawy~\cite{elshehaby2026ps} & Perturb-ability score; discard or mask high-score features & Evasion (datasets n/r) & n/r & n/r & B4 (proxy) \\
+ElShehaby and Matrawy~\cite{elshehaby2026ps} & Perturb-ability score; discard or mask high-score features & Evasion (datasets n/r) & n/r & n/r & B4 \\
 Yang et al.~\cite{yang2026had} & Evasion-potential partition; surrogate adversarial class; hierarchical contrastive learning & Surrogate perturbations of manipulable features, same family as training & n/r & n/r (accuracy-type metrics) & B5 (XGBoost form) \\
 \midrule
 ElShehaby and Matrawy~\cite{elshehaby2026nodefense} & Shallow ReLU network on reduced features & FGSM, PGD and BIM in feature space & n/r & n/r & cited \\
