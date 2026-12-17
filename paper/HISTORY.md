@@ -68,7 +68,7 @@
   (`docs/prereg_revision.md`, commit 6a9d7ab) with six reimplemented 2026 defences, the symmetric union B6 and a
   combined method (MOSAIC), evaluated with the attacker's generator held out. Results: `results/revision/`.
 - Pre-registered H1 failed (MOSAIC did not beat the best baseline), so the paper became an evaluation paper, as fixed
-  in advance. New title: "Robust to Which Attacker? A Held-Out-Generator Evaluation of 2026 Defences for
+  in advance. New title: "Robust to Which Attacker? A Held-Out-Generator Evaluation of Recent Defences for
   Machine-Learning Network Intrusion Detection under Client-Side Evasion". Main finding: a recall versus
   mutated-benign false-alarm trade-off under held-out attackers.
 - Sources: `paper/main_ijis.tex` (Springer svjour3, twocolumn, 18 pages) with `paper/sections/`. The elsarticle

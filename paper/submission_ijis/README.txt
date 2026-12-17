@@ -7,7 +7,7 @@ Fig1.eps            Figure 1 in EPS (vector), as requested by the journal
 cover_letter.pdf    cover letter
 
 Submission system fields:
-Title: Robust to Which Attacker? A Held-Out-Generator Evaluation of 2026 Defences for Machine-Learning Network Intrusion Detection under Client-Side Evasion
+Title: Robust to Which Attacker? A Held-Out-Generator Evaluation of Recent Defences for Machine-Learning Network Intrusion Detection under Client-Side Evasion
 Article type: Regular contribution
 Author: Quang-Vinh Dang, British University Vietnam, Hung Yen, Vietnam; vinh.dq4@buv.edu.vn; ORCID 0000-0002-3877-8024
 Keywords: adversarial robustness; network intrusion detection; flow features; evasion; cross-generator evaluation; false-positive rate
