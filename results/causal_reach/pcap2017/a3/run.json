@@ -1,0 +1,24 @@
+{
+  "analysis": "a3",
+  "settings": {
+    "dataset": "pcap2017",
+    "n_aug": 2000,
+    "limit_benign": 0
+  },
+  "seeds_done": [
+    {
+      "seed": 0,
+      "seconds": 990.4
+    },
+    {
+      "seed": 1,
+      "seconds": 695.1
+    },
+    {
+      "seed": 2,
+      "seconds": 748.3
+    }
+  ],
+  "total_seconds": 2433.8,
+  "wall_seconds_this_call": 2433.8
+}

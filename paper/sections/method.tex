@@ -96,6 +96,21 @@ G2P $\to$ G1 & G2, P & G1 \\
 
 Two kinds of defender are evaluated. \emph{Fold-free} defenders are trained once per seed and are the same model in every fold. These are the baselines that use no training generator (B1, B2, B3a, B3b, B5 and the base model), and they are evaluated under G1, G2, P, P2 and HA2. \emph{Fold-specific} defenders are rebuilt in each fold from the two training generators of that fold only: the union baseline B6, the feature-removal baseline B4 (whose score is computed per fold), and MOSAIC in its fold form. Their held-out evaluation is through $h_T$ and through the unseen attacker P2. A fold-specific defender is never evaluated under a generator that it trained on, so a result under a training generator is not counted in E1. MOSAIC for all three generators (MOSAIC$_\mathrm{all}$) is trained on every generator and is therefore not held out: it enters the clean-recall hypothesis H2 and the unseen-attacker hypothesis H4, not E1.
 
+\subsection{Causal reach and the exploratory analyses}
+\label{sec:reachdef}
+
+\paragraph{Feature classes.} A feature is \emph{reached} by a generator if the generator changes it, beyond a relative tolerance of $10^{-9}$, on more than 0.1\% of 4,000 check rows: 2,000 benign and 2,000 attack training flows with packets, mutated at random budgets. A feature is \emph{direct} if G1 or G2 reaches it, \emph{coupled} if it is not direct but P or P2 reaches it, and \emph{unreachable} if no generator reaches it. The class of each feature is the majority over seeds 0 to 4. Because G1 and G2 encode what a feature-space threat model lets the client change, the coupled class is the part of the client's reach that our feature-space generators leave out; it is defined relative to them.
+
+\paragraph{Mechanisms.} To attribute a coupled feature to its cause, P is applied one operation at a time (count, length or timing, at multipliers 1.5, 2 and 4) to the same base flows. For the timing operation, a flow is \emph{truncated} if the mutated flow has fewer forward or fewer backward packets than the base flow, which happens only when the added delay pushes packets beyond the extractor's 120\,s flow timeout. Idle and Active windows are delimited by the extractor's 5\,s activity timeout. A coupled feature is labelled \emph{shift} if the timing operation changes it on non-truncated flows, \emph{cut} if it changes it on truncated flows, and \emph{insertion} if the count operation changes it.
+
+\paragraph{Price of not knowing the attacker.} From the held-out evaluation, the worst-case recall of an \emph{informed} defender, whose training generators include the test generator, is compared with that of the \emph{held-out} defender of the same kind, together with both mutated-benign FPRs. For P2, which no defender trains on, the informed defenders are those whose training generators include P. The gap is the recall bought by knowing the generator's mechanism.
+
+\paragraph{False-alarm attribution.} For the fold that holds P out, the base model, B4, B6 and MOSAIC are rebuilt for seeds 0 to 2 with the thresholds of the evaluation. All 105,820 benign test flows with packets are mutated by P and by P2 at random budgets. A false alarm is a flow scored below the threshold when clean and above it when mutated. For each false alarm, the coupled features, the direct features or both are reset to their clean values and the flow is rescored. The share of false alarms that each reset clears is the counterfactual attribution. TreeSHAP margin changes~\cite{lundberg2020}, summed per class, are reported as a check.
+
+\paragraph{Subset detectors.} The base \dfn{xgb} configuration is trained on four column sets for seeds 0 to 4: all 76 features, the direct features, the unreachable and coupled features together (the features a feature-space threat model treats as out of the client's reach), and the unreachable features alone. Each is evaluated as in the held-out evaluation, under all four generators.
+
+\paragraph{Status.} These analyses were designed after the pre-registered evaluation, using its splits, generators and thresholds, and are exploratory. They test no pre-registered hypothesis.
+
 \subsection{Pre-registration and statistics}
 \label{sec:prereg}
 

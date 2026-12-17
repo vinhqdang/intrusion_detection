@@ -2,21 +2,39 @@
 \section{Results}
 \label{sec:results}
 
-All results are at a strict false-positive rate (FPR) of $10^{-3}$ and are means over 10 seeds unless stated otherwise. The primary defender set is evaluated on the Tuesday and Friday captures of CIC-IDS2017 with \dfn{xgb} as the base model. E1 is the metric defined in Section~\ref{sec:method}, and higher values are better. The mutated-benign FPR is the false-alarm rate on benign test flows altered by the named generator. Hypothesis H1 of the pre-registration was not rejected, so under the fixed-sequence procedure H2 to H4 were not tested, and every number reported for them is descriptive.
+All results are at a strict false-positive rate (FPR) of $10^{-3}$ and, for the held-out evaluation, are means over 10 seeds. The primary data are the Tuesday and Friday captures of CIC-IDS2017 with \dfn{xgb} as the base model. E1 is the metric defined in Section~\ref{sec:method}, and higher values are better. The mutated-benign FPR is the false-alarm rate on benign test flows altered by the named generator. The section first maps the client's causal reach (Section~\ref{sec:reach}), then reports the pre-registered held-out evaluation (Sections~\ref{sec:heldout}--\ref{sec:tests}) and finally the three exploratory analyses that connect the two (Sections~\ref{sec:price}--\ref{sec:ceiling}).
 
 %------------------------------------------------------------------------------
-\subsection{Motivation: the earlier results}
-\label{sec:motivation}
+\subsection{The client reaches 25 features that a feature-space model fixes}
+\label{sec:reach}
 
-The earlier study used the same captures, generators and threshold rule, and its full tables are in the repository. At the strict threshold the base models collapse under client-side mutation. For \dfn{xgb}, clean recall is 0.968 and worst-case recall under the packet generator P is 0.177. Across the four families, clean recall lies between 0.958 and 0.970, and worst-case recall under P between 0.177 (\dfn{xgb}) and 0.241 (MLP), with \dfn{cat} at 0.194 and \dfn{lgbm} at 0.206.
+Of the 76 flow features, 37 are direct, 25 are coupled and 14 are unreachable (Section~\ref{sec:reachdef}). The classes are stable over seeds; one feature, \dfn{min_seg_size_forward}, is unreachable in one seed and coupled in four. Nine of the 14 unreachable features are constant in the analysis population (the three URG features and the six bulk-transfer features), so they are unreachable only in a trivial sense. The other five are the SYN, CWE and ECE flag counts and the two initial window sizes; CWE and ECE are non-zero on fewer than 0.1\% of flows. The client's initial window and its SYN behaviour are outside our threat model, which keeps the client's socket options fixed, so a client that also controls them would leave even fewer features out of reach. Table~\ref{tab:reach} lists the coupled features by mechanism.
 
-Adversarial training on one generator does not transfer, and attack-only training raises the false-alarm rate on mutated benign traffic. A defender trained on attacks altered by G1 (\dfn{adv_naive_G1}) has a mutated-benign FPR under P of 0.00407, against 0.00141 for \dfn{xgb}, which is 2.9 times the baseline on all 10 seeds. Symmetric training on the two feature-space generators does not transfer to the packet generator either: \dfn{adv_sym_G1G2} reaches worst-case recall of 0.937 under G1 and 0.929 under G2, but 0.489 under P, and \dfn{adv_sym_P} reaches 0.834 under P but 0.463 under G1.
+\begin{table*}[tp]
+\centering
+\caption{Coupled features: features that no feature-space generator changes but the packet generator P does. Shares are the percentage of benign and of attack check flows whose value P changes at a random budget (majority class over seeds 0--4; shares are means). Mechanisms: \emph{cut}, the flow passes the extractor's 120\,s flow timeout and the scored record loses packets; \emph{shift}, server packets move in time with the delayed client packets; \emph{insertion}, inserted pure ACKs raise the ACK count and break idle gaps. INV marks features in the INVARIANT set of the monotone defence B1.}
+\label{tab:reach}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{8.6cm}ccc}
+\toprule
+Mechanism & Features & Benign (\%) & Attack (\%) & INV \\
+\midrule
+cut & Total Backward Packets, Total Length of Bwd Packets, Subflow Bwd Packets, Subflow Bwd Bytes, Bwd Header Length, Bwd Packet Length Max, Min, Mean and Std, Avg Bwd Segment Size & 0.3--6.8 & 0.0--0.5 & 9 of 10 \\
+cut & FIN, RST and PSH Flag Count, Fwd PSH Flags, Bwd PSH Flags, \dfn{min_seg_size_forward} & 0.3--4.4 & 0.0--0.6 & 3 of 6 \\
+shift, cut & Bwd IAT Std, Bwd IAT Min & 4.1--19.7 & 0.9--55.8 & -- \\
+insertion, cut & ACK Flag Count & 23.3 & 57.2 & -- \\
+insertion, shift, cut & Active Std, Active Min, Idle Mean, Idle Std, Idle Max, Idle Min & 12.8--20.2 & 10.3--51.5 & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Two patterns stand out. First, the coupled features divide by who is affected. The cut features change mainly on benign flows (up to 6.8\%) and rarely on attack flows (at most 0.6\%), because long benign sessions are the flows that a delay pushes past the flow timeout. The insertion and shift features change more often on attack flows: ACK Flag Count on 57.2\% and Bwd IAT Std on 55.8\% of them, and the Active and Idle features on 10 to 52\%. The coupled reach therefore gives the attacker a route to evasion and, on benign traffic, a route to false alarms. Second, 12 of the 15 features that B1 treats as invariant are coupled, all through the flow cut, and two of its 15 monotone features (Bwd IAT Min and ACK Flag Count) are coupled too. Under P, a monotone feature decreases in 0.14\% of mutated states, and under P2 in 0.04\%, against none under G1 and G2. The certificate of B1 is valid for the feature-space generators it was designed against and is violated, rarely, by a client that controls only its packets.
 
 %------------------------------------------------------------------------------
 \subsection{Held-out evaluation}
 \label{sec:heldout}
 
-Table~\ref{tab:heldout} gives the per-generator comparison for \dfn{xgb} on Tuesday and Friday. Each defender is evaluated under the leave-one-generator-out protocol of Section~\ref{sec:protocol}. Fold-free defenders are evaluated under all three held-out generators, and the fold defenders \dfn{B4}, \dfn{B6} and \dfn{MOSAIC} under the generator held out in each fold. The columns G1, G2 and P give the mutated-benign FPR under that generator, P2 is the mean over the three folds under the unseen packet attacker P2, and Worst is the largest of the four. The standard deviation of E1 over seeds ranges from 0.021 (\dfn{B4}) to 0.109 (\dfn{MOSAIC}).
+Table~\ref{tab:heldout} gives the per-generator comparison for \dfn{xgb} on Tuesday and Friday. For reference, the base model falls from a clean recall of 0.968 to a worst-case recall of 0.177 under P, the same collapse as in our earlier study of these captures. Each defender is evaluated under the leave-one-generator-out protocol of Section~\ref{sec:protocol}. Fold-free defenders are evaluated under all three held-out generators, and the fold defenders \dfn{B4}, \dfn{B6} and \dfn{MOSAIC} under the generator held out in each fold. The columns G1, G2 and P give the mutated-benign FPR under that generator, P2 is the mean over the three folds under the unseen packet attacker P2, and Worst is the largest of the four. The standard deviation of E1 over seeds ranges from 0.021 (\dfn{B4}) to 0.109 (\dfn{MOSAIC}).
 
 \begin{table*}[tp]
 \centering
@@ -56,7 +74,7 @@ Figure~\ref{fig:tradeoff} plots E1 against the worst-case mutated-benign FPR, wi
 \label{fig:tradeoff}
 \end{figure}
 
-No defender stays at or below the $10^{-3}$ target under its worst held-out attacker, and neither does the undefended model, at $1.38{\times}10^{-3}$. Among the non-dominated defenders, \dfn{MOSAIC} has the lowest worst-case FPR, $1.27{\times}10^{-3}$, close to that of the base model, and the lowest E1 of the three, at 0.446. \dfn{B6} reaches E1 0.540 at $2.11{\times}10^{-3}$, and \dfn{B4} reaches 0.699 at $5.91{\times}10^{-3}$, which is 5.9 times the target and is reached under P. The only defenders with higher E1 than \dfn{MOSAIC} are \dfn{B6} and \dfn{B4}, and both exceed the target. The other baselines have lower E1 than \dfn{B6}, and their worst-case FPRs lie between $3.37{\times}10^{-3}$ and $1.16{\times}10^{-2}$, which is 3.4 to 11.6 times the target.
+No defender stays at or below the $10^{-3}$ target under its worst held-out attacker, and neither does the undefended model, at $1.38{\times}10^{-3}$. Among the non-dominated defenders, \dfn{MOSAIC} has the lowest worst-case FPR, $1.27{\times}10^{-3}$, close to that of the base model, and the lowest E1 of the three, at 0.446. \dfn{B6} reaches E1 0.540 at $2.11{\times}10^{-3}$, and \dfn{B4} reaches 0.699 at $5.91{\times}10^{-3}$, which is 5.9 times the target and is reached under P. Section~\ref{sec:fa} traces those false alarms to the coupled features. The only defenders with higher E1 than \dfn{MOSAIC} are \dfn{B6} and \dfn{B4}, and both exceed the target. The other baselines have lower E1 than \dfn{B6}, and their worst-case FPRs lie between $3.37{\times}10^{-3}$ and $1.16{\times}10^{-2}$, which is 3.4 to 11.6 times the target.
 
 We report this trade-off and do not read it as an improvement. Moving from \dfn{MOSAIC} to \dfn{B6} to \dfn{B4} buys held-out recall with false alarms on mutated benign traffic, and no defender in the study gets recall above that of \dfn{MOSAIC} while keeping the worst-case FPR at or below the target.
 
@@ -113,9 +131,87 @@ Variant & Threshold & E1 & Seeds \\
 \end{tabular}
 \end{table}
 
-The monotone-constraint certificate was checked on every state. No monotone decrease occurred under G1 or G2. Under P, 0.14\% of states showed a decrease, and under P2, 0.04\%. The certificate therefore holds for the feature-space generators it was built for, but not for the packet generators.
+The unseen attackers are reported descriptively. These values average fold models, two of which trained on P, so P2 and HA2 are unseen attackers but not unseen mechanisms (Section~\ref{sec:price}). Under P2, \dfn{B6} reaches worst-case recall of 0.768 and \dfn{MOSAIC_all} of 0.663. Under the universal perturbation HA2, \dfn{B6} reaches 0.796 and \dfn{MOSAIC_all} 0.798. \dfn{MOSAIC_all} is trained on all three generators and is not held out, so these values do not test H1 or any other hypothesis.
 
-The unseen attackers are reported descriptively. Under P2, \dfn{B6} reaches worst-case recall of 0.768 and \dfn{MOSAIC_all} of 0.663. Under the universal perturbation HA2, \dfn{B6} reaches 0.796 and \dfn{MOSAIC_all} 0.798. \dfn{MOSAIC_all} is trained on all three generators and is not held out, so these values do not test H1 or any other hypothesis.
+%------------------------------------------------------------------------------
+\subsection{Knowing the mechanism transfers; not knowing it costs most for packets}
+\label{sec:price}
+
+Table~\ref{tab:price} compares informed and held-out defenders of the same kind (Section~\ref{sec:reachdef}). The informed \dfn{MOSAIC_all} is trained on G1, G2 and P, and each held-out \dfn{MOSAIC_T} misses one of them. The price of not knowing the generator is largest for the packet generator: 0.351 of worst-case recall under P, against 0.106 under G1 and 0.204 under G2. Under P2, a packet attacker that no defender trained on, the \dfn{MOSAIC} models that trained on P keep 0.711 and the one that did not keeps 0.315, a gap of 0.396. Knowledge of one packet-level attacker thus transfers to a different packet-level attacker, with a different allocation of the same budget, and knowledge of two feature-space attackers does not. The informed \dfn{MOSAIC} models stay at or below the target FPR on mutated benign traffic, so their advantage is not bought with false alarms; one held-out model, \dfn{MOSAIC_G2P} under G1, is slightly above it ($1.2\times10^{-3}$). The \dfn{B6} comparison under P2 has a larger gap, 0.417, but its informed models reach it at a mutated-benign FPR of $3.1\times10^{-3}$, so that row is not a like-for-like comparison.
+
+\begin{table*}[tp]
+\centering
+\caption{Price of not knowing the attacker's generator (\dfn{xgb}, Tuesday and Friday, 10 seeds). WCR of an informed and a held-out defender under the target generator; gap with 95\% bootstrap interval over seeds; FPR is the mutated-benign FPR under the target ($\times10^{-3}$). For P2 the informed models are the fold models trained with P (mean of the two folds).}
+\label{tab:price}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccc}
+\toprule
+Target & Informed / held-out & WCR inf. & WCR held & Gap [95\% CI] & FPR inf./held \\
+\midrule
+G1 & \dfn{MOSAIC_all} / \dfn{MOSAIC_G2P} & 0.640 & 0.534 & 0.106 [0.031, 0.181] & 0.4 / 1.2 \\
+G2 & \dfn{MOSAIC_all} / \dfn{MOSAIC_G1P} & 0.670 & 0.466 & 0.204 [0.119, 0.288] & 0.9 / 0.2 \\
+P  & \dfn{MOSAIC_all} / \dfn{MOSAIC_G1G2} & 0.690 & 0.339 & 0.351 [0.290, 0.422] & 0.5 / 0.3 \\
+P2 & \dfn{MOSAIC} with P / without P & 0.711 & 0.315 & 0.396 [0.329, 0.463] & 0.8 / 0.3 \\
+P2 & \dfn{B6} with P / without P & 0.907 & 0.490 & 0.417 [0.393, 0.443] & 3.1 / 0.6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The residual, one minus the informed recall, is 0.29 to 0.36 for \dfn{MOSAIC}. Knowing every generator therefore does not close the gap to clean recall, which is 0.955 for \dfn{MOSAIC}. This analysis does not separate the causes of the residual.
+
+%------------------------------------------------------------------------------
+\subsection{Where the false alarms come from}
+\label{sec:fa}
+
+Table~\ref{tab:fa} attributes the false alarms that P and P2 cause on benign flows in the fold that holds P out. \dfn{B4} raises 1,671 false alarms under P on 317,460 mutated benign flows (three seeds), a rate of $5.3\times10^{-3}$, against 386 ($1.2\times10^{-3}$) for the base model. In this fold \dfn{B4}, with our perturbability proxy, drops exactly the 37 direct features (on all ten seeds), so it is a model of the coupled and unreachable features, and the attribution in Table~\ref{tab:fa} follows by construction: resetting the coupled features clears all its alarms and resetting the direct ones clears none. The finding is not the attribution but the rate. A model that keeps only features a feature-space threat model calls safe raises 4.3 times as many false alarms on packet-mutated benign traffic as the undefended model, and all of them are produced through the coupled reach. It removes the feature-space reach of the client and is left exposed to the causal reach. The features that clear the most \dfn{B4} alarms on their own are ACK Flag Count (57\% of its alarms), Active Min (44\%), Bwd IAT Std (39\%) and Bwd Packet Length Mean (31\%), one feature from each mechanism of Table~\ref{tab:reach}.
+
+\begin{table}[htbp]
+\centering
+\caption{False alarms on benign flows mutated by P and P2, fold G1G2 (held out: P), seeds 0--2, 317,460 mutated flows per generator. Cleared: share of false alarms that are no longer alarms after the coupled, or the direct, features are reset to their clean values. Resetting both clears all of them.}
+\label{tab:fa}
+\footnotesize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{P} & \multicolumn{3}{c}{P2} \\
+Defender & Alarms & Coupled & Direct & Alarms & Coupled & Direct \\
+\midrule
+\dfn{xgb}         & 386  & 44\% & 83\% & 329  & 40\% & 92\% \\
+\dfn{B4}     & 1671 & 100\% & 0\% & 1297 & 100\% & 0\% \\
+\dfn{B6}     & 158  & 17\% & 93\% & 131  & 20\% & 95\% \\
+\dfn{MOSAIC} & 96   & 39\% & 98\% & 92   & 14\% & 99\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The defenders that train on mutated benign copies, \dfn{B6} and \dfn{MOSAIC}, raise fewer false alarms, and their remaining alarms are mostly carried by direct features: forward packet length and count for \dfn{B6}, forward rates and inter-arrival times for \dfn{MOSAIC}. The base model is in between, with the coupled feature Bwd IAT Std among its top five. TreeSHAP gives the same ordering: on the false alarms of \dfn{B4} under P, the coupled features add 6.45 to the mean margin and the unreachable features 0.41, while for \dfn{MOSAIC} the direct features add 3.46 and the coupled ones 1.65.
+
+%------------------------------------------------------------------------------
+\subsection{What remains when the feature-space reach is removed}
+\label{sec:ceiling}
+
+Table~\ref{tab:subset} reports the subset detectors. The detector on the unreachable and coupled features (U+C, 39 features) is what a defender would build if it trusted a feature-space threat model: it excludes everything G1 and G2 can touch. Its clean recall is 0.966, against 0.968 with all features, and under G1 and G2 its worst-case recall equals its clean recall on the attack sample, 0.967. This immunity holds by construction, since the classes are defined by what G1 and G2 change; it is the result a feature-space evaluation would report. Under P its worst-case recall is 0.522, and its mutated-benign FPR is $5.5\times10^{-3}$, 5.5 times the target. These numbers are close to those of \dfn{B4_G1G2} under P (WCR 0.523, FPR $5.9\times10^{-3}$), as expected, since that model keeps the same 39 columns. The detector on the direct features alone collapses under every generator. The unreachable features alone cannot support the operating point. Their scores take few distinct values; on seed 0, for example, 8.8\% of benign calibration flows tie at the highest score, so no finite threshold attains FPR $10^{-3}$ on any seed, and recall at that operating point is undefined. Their AUROC is 0.926.
+
+\begin{table}[htbp]
+\centering
+\caption{Detectors trained on feature subsets (\dfn{xgb}, plateau threshold at FPR $10^{-3}$, seeds 0--4). U: unreachable; C: coupled; D: direct. WCR under each generator; FPR is the mutated-benign FPR under P ($\times10^{-3}$). U alone attains no finite threshold at $10^{-3}$.}
+\label{tab:subset}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Columns & $n$ & Clean rec. & G1 & G2 & P & P2 & FPR (P) \\
+\midrule
+All & 76 & 0.968 & 0.122 & 0.095 & 0.176 & 0.175 & 1.6 \\
+D   & 37 & 0.964 & 0.000 & 0.000 & 0.087 & 0.087 & 2.6 \\
+U+C & 39 & 0.966 & 0.967 & 0.967 & 0.522 & 0.495 & 5.5 \\
+U   & 14 & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The causal reach therefore sets the ceiling for feature-removal defences. A defence that removes what the client can write directly is robust to feature-space attackers at no clean cost, and the evaluations that use such attackers will report it as robust. Against a client that writes packets, the same defence loses about half its recall and raises its false-alarm rate on altered benign traffic several times above the target, and the features left that the client truly cannot reach are not enough for a detector at the operating point.
 
 %------------------------------------------------------------------------------
 \subsection{Other model families and the Wednesday capture}
@@ -171,6 +267,6 @@ CIC-IoT2023 & S1 fails & no-go \\
 \end{tabular}
 \end{table*}
 
-Of the six new sources, one passes every screen, two are inconclusive and three fail. The CSE-CIC-IDS2018 capture is a negative control. Its features that no generator can change already separate benign and attack flows, so no client-side mutation can cross that boundary, and every defender looks robust on it. The check needs only one extra model and should precede any robustness comparison, so a dataset that fails the separability precondition cannot be used to rank defenders. The CIC-IDS2017 Wednesday capture is the only further source that passes all screens. Its replication holds only in part: the collapse holds for two of the four families, and the full cross-generator check holds for none.
+Of the eight further sources, one passes every screen, two are inconclusive, four fail and one is a negative control. The CSE-CIC-IDS2018 capture is a negative control. Its features that no generator can change already separate benign and attack flows, so no client-side mutation can cross that boundary, and every defender looks robust on it. The check needs only one extra model and should precede any robustness comparison, so a dataset that fails the separability precondition cannot be used to rank defenders. The CIC-IDS2017 Wednesday capture is the only further source that passes all screens. Its replication holds only in part: the collapse holds for two of the four families, and the full cross-generator check holds for none.
 
 \FloatBarrier

@@ -81,6 +81,16 @@
   README.txt with the submission-system fields).
 - Submission link: https://submission.nature.com/new-submission/10207/3
 
+## 2026-12-17: rewrite around causal reach (not yet submitted)
+
+- Reason: the evaluation version read as a benchmark without an explanation.
+- Four exploratory analyses (`docs/causal_reach_plan.md`, `src/idsbench/pcap/causal_reach.py`,
+  `results/causal_reach/`): reach map (37 direct, 25 coupled, 14 unreachable features; 12 of 15 INVARIANT features
+  coupled), price of not knowing the generator, false-alarm attribution, subset detectors.
+- New title: "The Causal Reach of a Client-Side Attacker and the Limits of Feature-Space Defences for
+  Machine-Learning Network Intrusion Detection". Abstract, introduction, results, discussion, cover letter and
+  `paper/submission_ijis/` updated. The held-out evaluation and the pre-registered result are unchanged.
+
 ## Lessons
 
 - State the novelty against the closest prior work early and explicitly, as a contrast table in the introduction; listing findings is not enough.

@@ -1,0 +1,167 @@
+subset,feature,class
+U,Fwd URG Flags,unreachable
+U,Bwd URG Flags,unreachable
+U,SYN Flag Count,unreachable
+U,URG Flag Count,unreachable
+U,CWE Flag Count,unreachable
+U,ECE Flag Count,unreachable
+U,Fwd Avg Bytes/Bulk,unreachable
+U,Fwd Avg Packets/Bulk,unreachable
+U,Fwd Avg Bulk Rate,unreachable
+U,Bwd Avg Bytes/Bulk,unreachable
+U,Bwd Avg Packets/Bulk,unreachable
+U,Bwd Avg Bulk Rate,unreachable
+U,Init_Win_bytes_forward,unreachable
+U,Init_Win_bytes_backward,unreachable
+U+C,Total Backward Packets,coupled
+U+C,Total Length of Bwd Packets,coupled
+U+C,Bwd Packet Length Max,coupled
+U+C,Bwd Packet Length Min,coupled
+U+C,Bwd Packet Length Mean,coupled
+U+C,Bwd Packet Length Std,coupled
+U+C,Bwd IAT Std,coupled
+U+C,Bwd IAT Min,coupled
+U+C,Fwd PSH Flags,coupled
+U+C,Bwd PSH Flags,coupled
+U+C,Fwd URG Flags,unreachable
+U+C,Bwd URG Flags,unreachable
+U+C,Bwd Header Length,coupled
+U+C,FIN Flag Count,coupled
+U+C,SYN Flag Count,unreachable
+U+C,RST Flag Count,coupled
+U+C,PSH Flag Count,coupled
+U+C,ACK Flag Count,coupled
+U+C,URG Flag Count,unreachable
+U+C,CWE Flag Count,unreachable
+U+C,ECE Flag Count,unreachable
+U+C,Avg Bwd Segment Size,coupled
+U+C,Fwd Avg Bytes/Bulk,unreachable
+U+C,Fwd Avg Packets/Bulk,unreachable
+U+C,Fwd Avg Bulk Rate,unreachable
+U+C,Bwd Avg Bytes/Bulk,unreachable
+U+C,Bwd Avg Packets/Bulk,unreachable
+U+C,Bwd Avg Bulk Rate,unreachable
+U+C,Subflow Bwd Packets,coupled
+U+C,Subflow Bwd Bytes,coupled
+U+C,Init_Win_bytes_forward,unreachable
+U+C,Init_Win_bytes_backward,unreachable
+U+C,min_seg_size_forward,coupled
+U+C,Active Std,coupled
+U+C,Active Min,coupled
+U+C,Idle Mean,coupled
+U+C,Idle Std,coupled
+U+C,Idle Max,coupled
+U+C,Idle Min,coupled
+D,Flow Duration,direct
+D,Total Fwd Packets,direct
+D,Total Length of Fwd Packets,direct
+D,Fwd Packet Length Max,direct
+D,Fwd Packet Length Min,direct
+D,Fwd Packet Length Mean,direct
+D,Fwd Packet Length Std,direct
+D,Flow Bytes/s,direct
+D,Flow Packets/s,direct
+D,Flow IAT Mean,direct
+D,Flow IAT Std,direct
+D,Flow IAT Max,direct
+D,Flow IAT Min,direct
+D,Fwd IAT Total,direct
+D,Fwd IAT Mean,direct
+D,Fwd IAT Std,direct
+D,Fwd IAT Max,direct
+D,Fwd IAT Min,direct
+D,Bwd IAT Total,direct
+D,Bwd IAT Mean,direct
+D,Bwd IAT Max,direct
+D,Fwd Header Length,direct
+D,Fwd Packets/s,direct
+D,Bwd Packets/s,direct
+D,Min Packet Length,direct
+D,Max Packet Length,direct
+D,Packet Length Mean,direct
+D,Packet Length Std,direct
+D,Packet Length Variance,direct
+D,Down/Up Ratio,direct
+D,Average Packet Size,direct
+D,Avg Fwd Segment Size,direct
+D,Subflow Fwd Packets,direct
+D,Subflow Fwd Bytes,direct
+D,act_data_pkt_fwd,direct
+D,Active Mean,direct
+D,Active Max,direct
+All,Flow Duration,direct
+All,Total Fwd Packets,direct
+All,Total Backward Packets,coupled
+All,Total Length of Fwd Packets,direct
+All,Total Length of Bwd Packets,coupled
+All,Fwd Packet Length Max,direct
+All,Fwd Packet Length Min,direct
+All,Fwd Packet Length Mean,direct
+All,Fwd Packet Length Std,direct
+All,Bwd Packet Length Max,coupled
+All,Bwd Packet Length Min,coupled
+All,Bwd Packet Length Mean,coupled
+All,Bwd Packet Length Std,coupled
+All,Flow Bytes/s,direct
+All,Flow Packets/s,direct
+All,Flow IAT Mean,direct
+All,Flow IAT Std,direct
+All,Flow IAT Max,direct
+All,Flow IAT Min,direct
+All,Fwd IAT Total,direct
+All,Fwd IAT Mean,direct
+All,Fwd IAT Std,direct
+All,Fwd IAT Max,direct
+All,Fwd IAT Min,direct
+All,Bwd IAT Total,direct
+All,Bwd IAT Mean,direct
+All,Bwd IAT Std,coupled
+All,Bwd IAT Max,direct
+All,Bwd IAT Min,coupled
+All,Fwd PSH Flags,coupled
+All,Bwd PSH Flags,coupled
+All,Fwd URG Flags,unreachable
+All,Bwd URG Flags,unreachable
+All,Fwd Header Length,direct
+All,Bwd Header Length,coupled
+All,Fwd Packets/s,direct
+All,Bwd Packets/s,direct
+All,Min Packet Length,direct
+All,Max Packet Length,direct
+All,Packet Length Mean,direct
+All,Packet Length Std,direct
+All,Packet Length Variance,direct
+All,FIN Flag Count,coupled
+All,SYN Flag Count,unreachable
+All,RST Flag Count,coupled
+All,PSH Flag Count,coupled
+All,ACK Flag Count,coupled
+All,URG Flag Count,unreachable
+All,CWE Flag Count,unreachable
+All,ECE Flag Count,unreachable
+All,Down/Up Ratio,direct
+All,Average Packet Size,direct
+All,Avg Fwd Segment Size,direct
+All,Avg Bwd Segment Size,coupled
+All,Fwd Avg Bytes/Bulk,unreachable
+All,Fwd Avg Packets/Bulk,unreachable
+All,Fwd Avg Bulk Rate,unreachable
+All,Bwd Avg Bytes/Bulk,unreachable
+All,Bwd Avg Packets/Bulk,unreachable
+All,Bwd Avg Bulk Rate,unreachable
+All,Subflow Fwd Packets,direct
+All,Subflow Fwd Bytes,direct
+All,Subflow Bwd Packets,coupled
+All,Subflow Bwd Bytes,coupled
+All,Init_Win_bytes_forward,unreachable
+All,Init_Win_bytes_backward,unreachable
+All,act_data_pkt_fwd,direct
+All,min_seg_size_forward,coupled
+All,Active Mean,direct
+All,Active Std,coupled
+All,Active Max,direct
+All,Active Min,coupled
+All,Idle Mean,coupled
+All,Idle Std,coupled
+All,Idle Max,coupled
+All,Idle Min,coupled
