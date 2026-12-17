@@ -81,7 +81,7 @@
   README.txt with the submission-system fields).
 - Submission link: https://submission.nature.com/new-submission/10207/3
 
-## 2026-12-17: rewrite around causal reach (not yet submitted)
+## 2026-12-17: rewrite around causal reach; submitted to IJIS
 
 - Reason: the evaluation version read as a benchmark without an explanation.
 - Four exploratory analyses (`docs/causal_reach_plan.md`, `src/idsbench/pcap/causal_reach.py`,
@@ -90,6 +90,13 @@
 - New title: "The Causal Reach of a Client-Side Attacker and the Limits of Feature-Space Defences for
   Machine-Learning Network Intrusion Detection". Abstract, introduction, results, discussion, cover letter and
   `paper/submission_ijis/` updated. The held-out evaluation and the pre-registered result are unchanged.
+
+- Submitted on 2026-12-17 to the International Journal of Information Security (Springer), regular contribution,
+  section "Applied Cryptography - Network Security". Authors: Quang-Vinh Dang (corresponding), Dat Le (Ho Chi Minh City
+  University of Economics and Finance), Minh Ngoc Dinh (Millennia Education). Manuscript number: pending.
+- Final changes before submission: co-authors and author contributions, limitations rewritten, concept figure
+  (Figure 1), citations for the 1e-3 operating point (Axelsson 2000; Sommer and Paxson 2010), reference titles
+  printed (`spphys_t.bst`). Submitted files: `paper/submission_ijis/` at commit 384ac80.
 
 ## Lessons
 
