@@ -1,0 +1,57 @@
+%==============================================================================
+\section{Discussion, Limitations and Conclusion}
+\label{sec:discussion}
+
+\subsection{Interpretation of the trade-off}
+\label{sec:interpretation}
+
+The results show a trade-off between recall and false alarms under held-out generators. Under its worst held-out attacker no defender keeps the mutated-benign FPR at the target, and the undefended model does not either. Of the non-dominated defenders, \dfn{MOSAIC} has the lowest worst-case false-alarm rate and the lowest E1. \dfn{B6} and \dfn{B4} buy more recall with higher false-alarm rates. Each defender reaches its recall by a different route, and each route leaves a different false-alarm profile.
+
+The clearest case is \dfn{B4}. It drops the features whose perturbability score lies above the median, which removes 37 or 38 of the 76 features in each fold. Its E1 of 0.699 is the highest baseline, and its worst-case mutated-benign FPR is $5.91\times10^{-3}$, reached under P. We conjecture that the remaining features shift under mutation of benign traffic, which would raise the scores of benign flows, but we did not test this. Removing features therefore generalises in recall across generators but not in false alarms. A recall figure alone would have reported \dfn{B4} as the most robust defender in the study, which holds only on that axis.
+
+The base model shows a weaker version of the same pattern. Its mutated-benign FPR is $1.38\times10^{-3}$ under P and $1.24\times10^{-3}$ under P2, both above the target, and its E1 is 0.125. A defender that looks safe on the generators used for its evaluation can therefore fail on an unseen attacker, and the second attacker is needed because the held-out generator alone does not expose the failure.
+
+\subsection{Why MOSAIC fails}
+\label{sec:whyfails}
+
+The pre-registered test was not rejected, and the ablations locate the cause of the gap. The most important component is the threshold. \dfn{MOSAIC} is calibrated with a mutation-aware rule that sets the threshold on mutated benign traffic from the training generators. With the plateau-aware threshold in its place, E1 rises from 0.446 to 0.611. That change accounts for 0.165 of the 0.253 gap between \dfn{MOSAIC} and \dfn{B4}, which is about two thirds of it. The gap that remains, 0.088, is still in \dfn{B4}'s favour. \dfn{B4} with the same kind of mutation-aware calibration reaches 0.591, which still exceeds the calibrated \dfn{MOSAIC} at 0.446, so the threshold does not account for the whole gap.
+
+The strict threshold has a visible cost. Its realised clean FPR is about $10^{-4}$ ($1.1\times10^{-4}$ on average over seeds), roughly an order of magnitude below the target of $10^{-3}$. Its clean recall is 0.955, against about 0.97 for the other defenders. The threshold therefore gives up clean recall to keep the false-alarm rate low, and this is the price of its low mutated-benign FPR in Table~\ref{tab:heldout}. The other components also contribute. Without the monotone part, E1 is 0.382. With a plain union of the two sets it is 0.415, and with attack copies alone it is 0.079.
+
+The calibration argument also explains why the guarantee does not transfer. A split-conformal threshold bounds the false-alarm rate only when the calibration and test scores come from the same distribution. Mutated benign traffic from a held-out generator does not satisfy that condition, because the generator shifts the scores in a way the training generators did not. For \dfn{MOSAIC}, the worst-case mutated-benign FPR is close to the target, at $1.27\times10^{-3}$, but this comes from the strictness of its threshold and not from a guarantee that carries over. When \dfn{B4} is calibrated on mutated benign traffic from its fold's generators, its E1 falls from 0.699 to 0.591 on eight seeds, and two seeds could not reach the target at all.
+
+\subsection{Recommendations for evaluating client-side robustness}
+\label{sec:recommendations}
+
+The evaluation protocol in this study can be reused for any defence against client-side evasion. We recommend the following.
+
+\begin{itemize}
+\item \textbf{Report a pair of numbers.} Report recall under the threat and the false-alarm rate on mutated benign traffic together, at the same operating point, and report the worst held-out generator. A single recall figure, at a clean threshold or under one generator, cannot reveal the trade-off in Figure~\ref{fig:tradeoff}.
+\item \textbf{Hold the generator out.} Train and calibrate each defence without the generator used for testing, and report every fold. Include at least one attacker that no defender saw. A defence that is strong only on the generator it was built for should be reported as such.
+\item \textbf{Resolve the operating point.} Check that the benign test split has at least $10/\mathrm{FPR}$ flows, and report the realised FPR on clean and on mutated benign traffic. If the split is too small, state that the operating point is unresolved and do not rank defences at it.
+\item \textbf{Screen the dataset first.} Test the labels and the population, and check whether the classes are separable on features that the attacker cannot change. If they are, the dataset cannot rank defences against client-side evasion, whatever the defence.
+\item \textbf{Report the cost of the threshold.} Give the clean recall and the realised clean FPR together with the robust recall, and ablate the threshold rule, as in Table~\ref{tab:ablation}. In this study the threshold rule accounted for most of the gap.
+\item \textbf{Pre-register and report failures.} State the hypotheses and their order before the runs, and report the outcome of the fixed-sequence test, including a result that is not rejected.
+\end{itemize}
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+We list the limitations that bear on the claims.
+
+\begin{itemize}
+\item \textbf{One primary capture.} The protocol is evaluated on the Tuesday and Friday captures of CIC-IDS2017. Wednesday supports only a partial replication, and no other packet source passed all screens. The findings may not transfer to other networks, attack tools or years.
+\item \textbf{Reimplemented baselines.} The 2026 defences were reimplemented from their published descriptions, and most from abstracts only. Where a baseline uses a proxy, the proxy is labelled in the text. This applies to \dfn{B4}, which uses a perturbability-score proxy, and to \dfn{B5}, which was reimplemented from its abstract. A different implementation could change the ranking of the baselines.
+\item \textbf{Model families.} The primary comparison uses \dfn{xgb}. \dfn{lgbm}, \dfn{cat} and \dfn{mlp} ran a reduced baseline set, and \dfn{mlp_had} was not run. The attacker HA3 was not run. The unseen attackers P2 and HA2 are reported descriptively.
+\item \textbf{Seeds resample one pool.} The 10 seeds draw from one data pool, with overlapping test rows. The Wilcoxon $p$-values and the bootstrap intervals over 10 seeds therefore describe stability across seeds, not inference about a population, and the intervals are approximate.
+\item \textbf{Descriptive analyses.} The values for P2 and HA2, the model families and the ablations are descriptive and were not part of the fixed sequence of tests.
+\item \textbf{Label and dataset corrections.} The CIC-IDS2017 flow table is used as published. Corrections by Engelen et al.\ and Lanvin et al.~\cite{engelen2021,lanvin2023} may change the numbers.
+\item \textbf{Dual use.} The generators model a client-side evasion threat that is already described in the literature, and their code is released with the study. The aim is defensive: to show when a robustness claim is not supported and what evaluation would support it.
+\end{itemize}
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+
+Defences for machine-learning network intrusion detection published in 2026 are validated against the perturbation process used to build them, with false alarms counted on clean benign traffic. We evaluated seven defender configurations, six reimplemented from 2026 papers and the symmetric union B6, together with MOSAIC, the strongest combination of their mechanisms that we tried. Under a protocol that holds the attacker's generator out of training and counts false alarms on benign traffic mutated in the same way, no defender keeps the mutated-benign FPR at the $10^{-3}$ target under its worst held-out attacker, not even the undefended model. Taking E1 against that worst-case FPR, MOSAIC, B6 and B4 form a trade-off frontier. MOSAIC is reported as an evaluation outcome, not an improvement: it does not beat the best baseline, and H2 to H4 were not tested. Robustness claims for client-side evasion should therefore be reported as this trade-off between recall and false alarms under held-out generators, not as a single recall number.
+
+\FloatBarrier

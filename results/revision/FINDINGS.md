@@ -20,9 +20,11 @@ Pre-registration: `docs/prereg_revision.md` (commit 6a9d7ab). Amendment before t
 - **Ablations (xgb Tue/Fri).** MOSAIC with the plateau threshold instead of mutation-aware calibration: E1 0.611.
   Without the monotone part: 0.382. Plain union: 0.415. Attack copies only: 0.079. B4 with mutation-aware calibration
   on its fold's generators: 0.591 (2 seeds unattainable).
-- **Trade-off seen in the mutated-benign FPR (H3 not tested; descriptive).** Under P, at its operating threshold,
-  B4's mutated-benign FPR is 5.9e-3 (5.9 times the nominal 1e-3), against 1.4e-3 for base xgb, 5.5e-4 for B6 and
-  2.5e-4 for MOSAIC. The most robust baseline buys its recall with false alarms on altered benign traffic; MOSAIC holds
-  the FPR bound under held-out generators and pays in recall. Its realised clean FPR is 1.1e-4, well under the target.
+- **Trade-off seen in the mutated-benign FPR (H3 not tested; descriptive).** Per held-out generator, at each
+  defender's own threshold (fold defenders under each fold's held-out generator; P2 averaged over folds), no defender
+  keeps the 1e-3 target under its worst held-out attacker, not even base xgb (1.38e-3). Taking E1 against the
+  worst-case mutated-benign FPR, three defenders are not dominated: MOSAIC (E1 0.446, worst 1.27e-3), B6 (0.540,
+  2.11e-3) and B4 (0.699, 5.91e-3, under P). B1, B2, B3a, B3b and B5 have lower E1 than B6 and worst-case FPRs of
+  3.4e-3 to 1.16e-2. MOSAIC's realised clean FPR is 1.1e-4, well under the target.
 - **Certificate validity.** MONO decreases occur in 0 states under G1 and G2, and in 0.14% (P) and 0.04% (P2).
 - **Strict-FPR check.** No defender exceeds a mean clean test FPR of 1.2e-3 in any run.

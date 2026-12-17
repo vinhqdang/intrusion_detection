@@ -62,6 +62,25 @@
 - Comment in the decision email: "The paper would benefit from a more thorough review and analysis. While the study presents some interesting findings, the level of innovation appears limited and the contribution to the existing literature is not sufficiently demonstrated."
 - Full reviewer reports, if there are any, are in Editorial Manager under "Submissions with a Decision". They have not been read yet.
 
+## 2026-12-17: rewritten as an evaluation paper and prepared for the International Journal of Information Security
+
+- Response to the Computer Networks rejection ("limited innovation"): a pre-registered revision study
+  (`docs/prereg_revision.md`, commit 6a9d7ab) with six reimplemented 2026 defences, the symmetric union B6 and a
+  combined method (MOSAIC), evaluated with the attacker's generator held out. Results: `results/revision/`.
+- Pre-registered H1 failed (MOSAIC did not beat the best baseline), so the paper became an evaluation paper, as fixed
+  in advance. New title: "Robust to Which Attacker? A Held-Out-Generator Evaluation of 2026 Defences for
+  Machine-Learning Network Intrusion Detection under Client-Side Evasion". Main finding: a recall versus
+  mutated-benign false-alarm trade-off under held-out attackers.
+- Sources: `paper/main_ijis.tex` (Springer svjour3, twocolumn, 18 pages) with `paper/sections/`. The elsarticle
+  version `paper/main.tex` shares the section files; the Computer Networks version is kept as
+  `paper/main_v1_comnet.tex`.
+- Self-citations reduced to three (dang2023transfer, dang2022multiple, dang2026fuzzyconformal), following the
+  journal's guidance on self-citation.
+- LLM use documented in the Methods section and in Statements and Declarations, as Springer requires.
+- Submission package: `paper/submission_ijis/` (manuscript.pdf, latex_source.zip, Fig1.eps, cover_letter.pdf,
+  README.txt with the submission-system fields).
+- Submission link: https://submission.nature.com/new-submission/10207/3
+
 ## Lessons
 
 - State the novelty against the closest prior work early and explicitly, as a contrast table in the introduction; listing findings is not enough.

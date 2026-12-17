@@ -1,0 +1,60 @@
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{Flow-based NIDS, datasets and evaluation pitfalls}
+
+CICFlowMeter converts captured packets into bidirectional flow records with about 80 statistical features. The CIC-IDS2017 and CSE-CIC-IDS2018 datasets publish flow tables, and CIC-IDS2017 also publishes the raw captures~\cite{sharafaldin2018}. Several flaws have been reported. Engelen et al.\ report errors in the CICFlowMeter-derived features and labels of CIC-IDS2017 and propose corrections~\cite{engelen2021}, Lanvin et al.\ show that these errors change detection performance~\cite{lanvin2023}, and Flood et al.\ identify six data design smells across seven NIDS datasets that cause experimental bias~\cite{flood2024smells}. We therefore re-extract every feature with our own extractor (Section~\ref{sec:pipeline}). Arp et al.~\cite{arp2022dos} catalogue pitfalls in applying machine learning to security, and Apruzzese et al.~\cite{apruzzese2023sok} argue for realistic operating points and assumptions. Accuracy averaged over a test set hides the recall available at a strict FPR, so we use $10^{-3}$ as the primary operating point and make the attack explicit in every table.
+
+Much of the ML-NIDS literature evaluates classifiers on such flow tables with clean splits. Cross-dataset learning has also been studied for these detectors, including in our own earlier work~\cite{dang2023transfer,dang2022multiple}. These studies measure clean performance. The present paper asks whether such detectors keep their recall when the attacker changes the traffic.
+
+\subsection{Adversarial evasion of NIDS: problem space and feature space}
+
+Pierazzi et al.~\cite{pierazzi2020} formalise the distinction between feature-space attacks, which perturb flow features directly, and problem-space attacks, which change the traffic and recompute the features; they show that feature-space attacks can be infeasible in the problem space~\cite{cortellazzi2025}. Our packet generator P is a problem-space attack in this sense, although it is restricted to client-side changes. Constrained feature-space attacks enforce domain rules on flow features~\cite{chernikova2022,sheatsley2022,teuffenbach2020}. Packet-level manipulation is less common~\cite{hashemi2019}, and recent packet- and host-level attacks include a hard-label black-box attack on malicious packet sequences~\cite{liu2026netmasquerade}, universal perturbations mapped to packet operations~\cite{gong2026flowuap}, and a host-space threat model that matches our client-side threat~\cite{verkerken2026hostspace}.
+
+The realism of such attacks is contested. Apruzzese et al.\ argue that real attackers rarely compute gradients~\cite{apruzzese2022gradients} and model realistic attacks by the attacker's knowledge and access~\cite{apruzzese2022dtrap}, and ElShehaby and Matrawy argue that evasion remains impractical against ML-NIDS, especially dynamic detectors~\cite{elshehaby2026impractical}. Our attacker needs no model access, so practicality has to be argued for each attack. The two closest results on the budget are preprints that have not been peer reviewed. Domico et al.\ train reinforcement-learning policies that produce flow-level perturbations of bytes, packets and delay, reporting evasion and alert inflation~\cite{domico2026}. Zaro finds high robustness on corrected CIC-IDS2017 under a small $L_\infty$ budget~\cite{zaro2026}. Domico et al.'s alert-inflation experiment attacks a clean detector, and Zaro measures one small radius, so the budget at which a defence breaks is often not visible.
+
+\subsection{The 2026 defences}
+
+The main defence is adversarial training. Vitorino et al.\ propose an adaptive perturbation pattern method~\cite{vitorino2022a2pm}. Their enterprise benchmark trains with perturbed malicious samples only and reports no increase in false alarms on clean benign data~\cite{vitorino2024benchmark_pub}, and a second study reports that feature selection with adversarial training improves robustness without a loss in clean performance~\cite{vitorino2024feature_pub}. These studies measure false alarms on unmutated benign traffic and evaluate robustness against the generator that produced the training data. The 2026 defences in Table~\ref{tab:defences2026} follow the same pattern, with one exception.
+
+Table~\ref{tab:defences2026} lists the 2026 defences that we reimplement (B1 to B5, with B3 in two variants, B3a and B3b) and those that we cite without reimplementing. For each it gives the mechanism, the perturbation used for validation, the traffic on which the false-positive rate is measured and the operating point. Entries marked n/r are not reported in the source as we read it. B6, the symmetric union, is our construction and does not appear.
+
+\begin{table*}[tp]
+\centering
+\caption{2026 defences for flow-based NIDS. Role here: B1 to B5 are reimplemented baselines (Section~\ref{sec:defences}; B3a and B3b are two variants); ``cited'' rows are discussed but not reimplemented. n/r: not reported in the source as we read it.}
+\label{tab:defences2026}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.4cm}@{}}
+\toprule
+Defence (citation) & Mechanism & Validated against & Benign FPR measured on & Operating point & Role here \\
+\midrule
+Abbasi et al.~\cite{abbasi2026monotone} & Monotone gradient boosting; shortcut and non-monotone derived features removed & Padding, injection, delay and TTL rewrite (record level; UNSW-NB15, NSL-KDD) & n/r & 1\% validation FPR & B1 \\
+Abdel-Nabi~\cite{abdelnabi2026constrained} & Constrained projected gradient adversarial training & Constrained PGD on corrected CIC-IDS2017 (feature level) & n/r & n/r (accuracy only) & B2 \\
+Mohamed and Taherdoost~\cite{mohamed2026robustids} & Adversarial training (RF); random-noise augmentation as control & Feature-space FGSM, PGD and C\&W (UNSW-NB15); random perturbation of benign flows & Clean and randomly perturbed benign & Default threshold (clean FPR 6.4\%) & B3a, B3b \\
+ElShehaby and Matrawy~\cite{elshehaby2026ps} & Perturb-ability score; discard or mask high-score features & Evasion (datasets n/r) & n/r & n/r & B4 (proxy) \\
+Yang et al.~\cite{yang2026had} & Evasion-potential partition; surrogate adversarial class; hierarchical contrastive learning & Surrogate perturbations of manipulable features, same family as training & n/r & n/r (accuracy-type metrics) & B5 (XGBoost form) \\
+\midrule
+ElShehaby and Matrawy~\cite{elshehaby2026nodefense} & Shallow ReLU network on reduced features & FGSM, PGD and BIM in feature space & n/r & n/r & cited \\
+Chen et al.~\cite{chen2026sage} & Per-sample defence selection with active learning & Feature-space attack set, also used for selection & n/r & n/r & cited \\
+Le et al.~\cite{le2026ensemble} & Adversarial training, ensemble, anomaly mixing and median filter & Attacks used in training (same-attack testing) & n/r & n/r & cited \\
+Alshahrani et al.~\cite{alshahrani2026leaner} & Robustness-aware metaheuristic feature selection & Attacks that change only the attacker's own features & n/r & n/r & cited \\
+D'Angelo et al.~\cite{dangelo2026interlayer} & Inter-layer autoencoder that flags adversarial inputs & Functionality-preserving attacks (UNSW-NB15) & n/r & n/r & cited \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Two points in the table need comment. First, Mohamed and Taherdoost are the only 2026 defence in the table that measures false alarms on perturbed benign flows. Their control is random noise, not an attack generator, at the default threshold (clean FPR 6.4\%), on one dataset and for RF only. Their result is a warning about the random-noise control, not a strict-FPR, cross-generator test. Second, Abbasi et al.\ study monotone gradient-boosted trees under a client-side threat that pads payloads, injects packets, delays traffic and rewrites the initial TTL. They set the threshold at 1\% validation FPR, recompute derived features from records rather than pcaps, and state that ``adversarial training protects only near its training budget''. Their guarantee is a property of the model under one flow per connection, and the sources we read do not report false alarms on mutated benign traffic.
+
+Shortcut learning is a general mechanism in which a model learns a cue that the data-generating process supplies rather than the property the label means~\cite{geirhos2020}. Adversarial training can learn artefacts of its own perturbation method: Kurakin et al.\ show label leaking, in which adversarial examples built with the true label let a model detect the perturbation~\cite{kurakin2016}. Attack-only augmentation teaches a detector that mutated flows are attacks, so the false-alarm cost stays invisible unless benign flows pass through the same mutation. The mutated-benign test of Section~\ref{sec:method} makes this cost visible.
+
+\subsection{Evaluation studies of robustness}
+
+Tramèr et al.\ show that defences evaluated only against the attacks they were built for can be broken by adaptive attacks~\cite{tramer2020adaptive}. Their point is the model for the evaluation used here, in which every defence is also tested against generators it did not see in training.
+
+Tasfia et al.\ evaluate test-time evasion attacks on three intrusion datasets: UNR-IDD, CICIoMT-2024 and UAV-IDS-2025, with the original train and test partitions and MinMax scaling. They train a one-hidden-layer MLP with 64 units and a small 1D CNN, and attack them with the Adversarial Robustness Toolbox implementations of AutoAttack, Auto-PGD and C\&W (white box) and HopSkipJump (black box). The attacks act in normalised feature space, and no problem-space constraint or threat model restricts which features the attacker controls. Accuracy is the only metric, so the study reports no false-positive rate, no operating point and no false alarms on perturbed benign traffic, and it evaluates no defence. Its main finding is that adversarial accuracy falls as the evaluated share of the test set grows from 10\% to 100\%~\cite{tasfia2026revisiting}. Ntako Koungni et al.\ study packet-level random traffic-control perturbations against the LUCID detector on CIC-IDS2017. Their adversarial training uses the same perturbation parameters as the evaluation, and the abstract does not report false positives~\cite{ntakokoungni2026windows}. This preprint was posted in December 2026 and has not been peer reviewed. Wolf et al.\ review robustness in ML-based NIDS~\cite{wolf2026review}.
+
+Tramèr et al.'s concern applies to these studies. Each evaluates robustness against the perturbation it was built for or against a feature-space attack set, and none of the abstracts or sources we read reports false alarms on mutated benign traffic. Arp et al.\ and Apruzzese et al.\ identify the wider evaluation pitfalls~\cite{arp2022dos,apruzzese2023sok}, and Flood et al.\ show that the datasets themselves can bias results~\cite{flood2024smells}. None of the studies we reviewed reports a held-out generator together with false alarms on mutated benign traffic at a strict FPR. This is the gap that the protocol in Section~\ref{sec:method} addresses.
+
+\FloatBarrier

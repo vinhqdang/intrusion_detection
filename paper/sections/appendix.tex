@@ -1,0 +1,58 @@
+%==============================================================================
+\appendix
+
+\section{Generator G2}
+\label{app:g2}
+
+G2 is written as an independent code path, and the main text describes it only in outline. For a flow with $n_\mathrm{fwd}$ forward packets, the timing group adds a per-packet delay with mean $\delta$ to each client inter-arrival. The budget is
+\begin{equation}
+\delta = (m-1)\,\overline{\mathrm{IAT}}_\mathrm{fwd},
+\label{eq:g2delta}
+\end{equation}
+with a floor of 1 ms when the mean is zero, so the added duration equals the duration that G1 adds at the same multiplier. The updates are
+\begin{align*}
+\text{Fwd IAT Total} &\mathrel{+}= (n_\mathrm{fwd}-1)\,\delta, \\
+\text{Fwd IAT Mean} &\mathrel{+}= \delta, \\
+\text{Fwd IAT Max} &\mathrel{+}= c_\mathrm{max}\,\delta, \\
+&\quad c_\mathrm{max} = 1+\ln\max(n_\mathrm{fwd}-1,1), \\
+\text{Fwd IAT Min} &\mathrel{+}= c_\mathrm{min}\,\delta, \\
+&\quad c_\mathrm{min} = \frac{1}{\max(n_\mathrm{fwd}-1,1)}, \\
+\text{Fwd IAT Std} &= \sqrt{\text{old}^2+\delta^2}, \\
+\text{Flow Duration} &\mathrel{+}= (n_\mathrm{fwd}-1)\,\delta.
+\end{align*}
+Request--response coupling is modelled as well. When the flow has more than one forward and more than one backward packet, the server answers later, so the backward IAT total, mean and maximum grow by the share of the delay that falls between server packets, $\delta\min(n_\mathrm{fwd}-1,n_\mathrm{bwd}-1)/(n_\mathrm{bwd}-1)$ per gap. Active Mean and Max grow by the same share of the added duration, and Idle is unchanged.
+
+The length group pads each client data packet to a size drawn uniformly from the interval between the packet's current payload and $\min(\mathrm{MTU}, m\bar{x})$, where $\bar{x}$ is the flow's current mean payload. The count group adds $k=\lceil (m-1)\,n_\mathrm{fwd}\rceil$ zero-payload forward packets. The byte totals are unchanged, so the forward mean length falls and the minimum forward length becomes zero. Fwd IAT Mean becomes Fwd IAT Total divided by $(n_\mathrm{fwd}^\mathrm{new}-1)$, applied in delta form.
+
+%==============================================================================
+\section{Flow table and label join}
+\label{app:flows}
+
+Raw packets are read by a streaming reader and a flow table with CICFlowMeter-style rules: a bidirectional five-tuple, a 120 s timeout, an active/idle threshold of 5 s, and closure on a reset or on the second FIN. Packets of a closed five-tuple without a SYN that arrive within 2 s stay in the closed flow; a SYN always opens a new flow.
+
+Each extracted flow is joined to the CIC flow table by its direction-free five-tuple and start time. A CIC time $t_c$ matches a flow start $t$ when $t_c \le t < t_c + 60$ s after a timezone shift of +3 h, which maximises matches on the busiest hour on both days. Unmatched flows are dropped and counted, and the attack match rate is above the 90 per cent check on both days. Labels follow a primary rule: a flow takes an attack label when its matched rows include that label and the flow matches the family's published attacker and victim pattern. Otherwise it takes the majority label of its matched rows, with ties going to benign. A drop-ambiguous rule is reported as a sensitivity analysis.
+
+%==============================================================================
+\section{Cost of the largest multiplier}
+\label{app:cost}
+
+The multiplier has a concrete cost. At $m=5$ the added delay totals four times the original forward inter-arrival time, each client data packet may grow fivefold up to the MSS, and the number of forward packets may grow fivefold. Such traffic is plausible for brute-force and bot traffic, which is not latency-critical, at the price of throughput. We do not quantify that price, and we do not claim that DDoS or PortScan traffic would tolerate it. Results at $m=5$ therefore describe a strong client, not a cheap one.
+
+%==============================================================================
+\section{Deviations that affect the headline results}
+\label{app:deviations}
+
+The list below covers the implementation deviations that bear on the headline results. Those deviations that change only secondary material are listed with their reasons in the repository, in \url{docs/baselines_2026.md} at \url{https://github.com/vinhqdang/intrusion_detection}. The pre-registered hyperparameters, thresholds and margins are unchanged by any of them.
+
+\begin{itemize}
+\item \textbf{B1 (monotone).} The record reconstruction, the TTL shortcut and the decoy-connection extension of the source are not reproduced, because CICFlowMeter has no TTL feature and the original datasets are not available. The constraint applies to MONO only, and the MLP has no B1; MOSAIC uses a soft penalty instead.
+\item \textbf{B4 proxy.} The perturbability score is a labelled proxy: the share of rows whose value changes under the budgets of the training generators, averaged over the 21 budgets.
+\item \textbf{B4 leakage fix.} The first proxy used G1 and G2 on all rows, including test rows, and was optimistic by construction. The proxy is now computed per fold, from the training rows and the fold's training generators only, and supersedes the earlier version.
+\item \textbf{B4 merge.} Masking the high-score features to their training median and dropping them give the same tree model when the column is constant in training, so the two variants are one defence, \dfn{ps_select}.
+\item \textbf{B5 abstract-only.} Only the abstract of Yang et al.\ was available. The hierarchical encoder, the supervised contrastive loss and the paper's own evasion-potential definition are not reproduced; the evasion potential is our variance-based definition. \dfn{mlp_had} was not implemented and not run.
+\item \textbf{HA3 not run.} The optional hard-label random search was specified but not run, so the unseen-attacker results are for P2 and HA2 only.
+\item \textbf{Amendment (deviations 17 to 25 of the implementation log).} Before the 10-seed runs, the H4 arm was keyed by the generator through which the attack is applied, so it is no longer empty; an empty arm now raises an error. The H3 ratio is one of mean rates per seed, and a zero base rate is reported rather than floored. Unattainable thresholds give not-attainable entries rather than zero recall. Headline FPRs use each defender's headline threshold mode, averaged over fold members. The mixture ablation splits each family over the training generators. Ablations add the plateau threshold and mutation-aware thresholds calibrated on each fold's training generators. The reasons are given in Section~\ref{sec:prereg}.
+\item \textbf{Reduced baseline sets.} \dfn{lgbm} and \dfn{cat} ran B1, B3b and B6; \dfn{mlp} ran B2, B3b and B6; B4 and B5 ran for \dfn{xgb} only. Best-baseline values for these families are therefore the best of the reduced set.
+\end{itemize}
+
+\FloatBarrier

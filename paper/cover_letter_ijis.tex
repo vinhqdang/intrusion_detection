@@ -1,0 +1,31 @@
+\documentclass[10pt]{letter}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\signature{Quang-Vinh Dang\\British University Vietnam\\Hung Yen, Vietnam\\vinh.dq4@buv.edu.vn\\ORCID: 0000-0002-3877-8024}
+\date{\today}
+\begin{document}
+\begin{letter}{The Editors-in-Chief\\International Journal of Information Security}
+\opening{Dear Editors,}
+
+I submit the manuscript \emph{``Robust to Which Attacker? A Held-Out-Generator Evaluation of 2026 Defences for Machine-Learning Network Intrusion Detection under Client-Side Evasion''} for consideration as a regular contribution to the \emph{International Journal of Information Security}.
+
+Many defences for machine-learning network intrusion detection systems published in 2026 report strong robustness to evasion. These claims are usually tested against the same perturbation process that was used to build the defence, and false alarms are counted only on clean benign traffic. The manuscript asks what remains of these claims under a stricter evaluation, against an attacker who controls only the client side of a connection and can delay, pad or insert packets.
+
+The study reimplements six defender configurations from 2026 papers and adds the symmetric union of the training generators and the strongest combination of the 2026 mechanisms that we could construct. Every defender is evaluated with the attacker's generator held out of training, including a packet-level generator that mutates raw captures and re-extracts the flow features, and false alarms are counted on benign traffic mutated in the same way, at a false-positive rate of $10^{-3}$. The hypotheses were pre-registered before the 10-seed runs, and the deviations are reported. The main findings are:
+\begin{itemize}
+\item Under its worst held-out attacker, no defender keeps the false-positive rate on mutated benign traffic at the target, not even the undefended model.
+\item The defenders that are not dominated form a trade-off: higher held-out recall is bought with more false alarms on mutated benign traffic, up to 5.9 times the target for the defender with the highest recall.
+\item The combined method did not beat the best baseline in the pre-registered test. The manuscript reports this negative result, with ablations, rather than presenting the method as an improvement.
+\end{itemize}
+
+The work is a contribution to how robustness claims in network security are evaluated, and it fits the journal's readership on two counts. It follows the recent evaluation of test-time evasion attacks on intrusion detectors by Tasfia, Chennamaneni and Nag in this journal (vol.~25, art.~184, 2026), and extends that line of work to defences, to a constrained client-side threat, to packet-level re-extraction, and to false alarms at a strict operating point. It also gives practitioners a concrete protocol for reading published robustness numbers. The code, the pre-registration and all result files are publicly available at \texttt{https://github.com/vinhqdang/intrusion\_detection}, and all datasets are public.
+
+This manuscript is original, has not been published, and is not under consideration by any other journal or conference. I am the sole author and approve the submission. I have no competing interests to declare, and the work received no specific funding. The use of generative AI tools to support coding and the editing of the text is documented in the Methods section and in the Statements and Declarations, as the journal requires.
+
+Thank you for considering this submission.
+
+\closing{Sincerely,}
+\end{letter}
+\end{document}

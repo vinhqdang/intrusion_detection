@@ -1,0 +1,117 @@
+%==============================================================================
+\section{Threat Model and Evaluation Protocol}
+\label{sec:method}
+
+This section defines the threat, the generators and held-out attackers, the metrics, the leave-one-generator-out protocol and the pre-registered hypotheses. The defences under test are described in Section~\ref{sec:defences}.
+
+\subsection{Threat model}
+\label{sec:threat}
+
+The attacker controls the client socket of a flow and nothing else. The client is the initiator, so the forward direction is the client's direction. The attacker may delay client packets, pad client payload up to the maximum segment size (MSS), which is 1460 bytes for IPv4 TCP without TCP options and 1472 bytes for UDP, and insert client packets. For TCP flows with a complete handshake, count insertions are pure ACKs; on UDP flows they are a no-op. The attacker may not reduce any quantity, may not change a server packet or flag, and may not change the server's reaction. Under the packet generator, server packets move in time only causally: a server packet answers an earlier client packet and moves when that packet moves.
+
+Two query settings are used. The strong and greedy attackers query the detector's raw margin. The transfer attacker has no query access to the defender: it attacks the base \dfn{xgb} model and replays the resulting states against each defender. A budget is a non-empty subset of the three groups (timing, length, count) with a multiplier $m \in \{1.5, 2, 5\}$, giving 21 budgets. The cost of the largest multiplier is discussed in Appendix~\ref{app:cost}; results at $m=5$ describe a strong client, not a cheap one.
+
+\subsection{Generators and held-out attackers}
+\label{sec:generators}
+
+Four generators and two held-out attackers are used. Each maps a flow and a budget to a mutated flow. Training attacks and training benign copies are produced by the generators named in each fold.
+
+\paragraph{G1: proportional, feature space.} G1 multiplies the forward inter-arrival times and the duration by the multiplier. It scales forward packet lengths up to a cap of 1500 bytes and scales the forward packet and byte totals for the count group. Derived features are updated by delta rules that keep the offset of the original flow, and Fwd Packet Length Std uses the Bhatia--Davis bound. Backward timing, Active and Idle are unchanged. G1 also produces the augmentation copies of the primary defenders.
+
+\paragraph{G2: additive and coupled, feature space.} G2 is an independent code path that adds a per-packet delay to each client inter-arrival, with a budget chosen so that the added duration equals the duration that G1 adds at the same multiplier. It also models request--response coupling, in which the server answers later. The equations are given in Appendix~\ref{app:g2}.
+
+\paragraph{P: packet level.} P rewrites the packet list of a flow and then calls the same extractor as every other condition, so the flow features are recomputed from the packets. Timing draws an exponential delay before each client data packet after the first. The mean is chosen so that the expected added delay equals the total of G2 at the same multiplier. With $n_d$ delayed client data packets and original forward inter-arrival total $I$,
+\begin{equation}
+\delta_P = \frac{(m-1)\,I}{n_d}, \qquad \text{so that} \quad n_d\,\delta_P = (m-1)\,I .
+\label{eq:pdelta}
+\end{equation}
+Every later packet, client or server, moves by the total delay added so far. Length pads each client packet that carries payload to a size drawn uniformly between its current size and $\min(\mathrm{MSS}, m$ times its current size$)$. Count is gated on a TCP handshake: the flow must begin with a client SYN, contain a server SYN-ACK, have at least three packets and span at least 2 s between the third packet and the last. It then inserts $k=\lceil (m-1)\,n_\mathrm{fwd}\rceil$ pure ACKs at uniform random times between the third and last packets. Flows without a complete handshake, including all UDP flows, receive no count insertions, which we report explicitly. The composition order is count, then length, then timing, so inserted packets also take part in the timing shift.
+
+\paragraph{P2 and HA2: held-out attackers (unseen).} No defender sees either attacker in training. P2 has the threat model and expected budget of P but allocates it differently. The total added delay $(m-1)I$ is placed before one client data packet chosen uniformly among the delayable ones, and later packets shift causally. Each client data packet is padded with probability one half to $\min(\mathrm{MSS}, m\cdot\mathrm{size})$, so the expected added bytes equal those of P. The $k$ inserted pure ACKs follow the same handshake gating as P and are emitted as one burst, one millisecond apart, at a uniform time in the insertion window. HA2 is a FlowUAP-style universal perturbation~\cite{gong2026flowuap} that makes no queries to any defender. A surrogate \dfn{xgb} model, trained with a seed offset on a random half of the training rows, chooses one vector per family and budget from a grid of four levels per group (at most 64 vectors per budget): the vector that minimises the surrogate's recall at its own threshold on 300 training flows of the family. The chosen vector is applied unchanged to every test flow of that family through P2. The worst case over the 21 budgets is reported. The optional hard-label random search HA3 was specified but not run.
+
+\paragraph{Attackers.} Each generator is attacked by a greedy attacker, which searches over group subsets and two levels per group; a strong attacker, which performs a coordinate sweep over five levels in $[1,m]$ with one restart; and the transfer attacker described above. Because transfer does not apply to \dfn{xgb} itself, \dfn{xgb} is attacked by two attackers and every other defender by three.
+
+\paragraph{Realism diagnostics.} The distance between generators is measured with a fingerprint AUROC: an XGBoost classifier separates $G(x)$ from $x$ on benign rows. For the packet pairs G1 and P, and G2 and P, the AUROC is 0.983 to 0.984, so a detector can learn which generator produced a flow. This fingerprint is the reason the mutated-benign control of Section~\ref{sec:metrics} is needed.
+
+\subsection{Packet pipeline and datasets}
+\label{sec:pipeline}
+
+The primary capture is CIC-IDS2017, with the Tuesday capture (brute force: FTP-Patator and SSH-Patator) and the Friday capture (Bot, PortScan and DDoS). We record the SHA-256 digest of each file. Flows are extracted with CICFlowMeter-style rules and joined to the published CIC flow table; the timeout, closure and join rules and the label rule, with its sensitivity analysis, are given in Appendix~\ref{app:flows}. Unmatched flows are dropped and counted, and the attack match rate is above the 90 per cent check on both days.
+
+The analysis population keeps connection flows only: TCP flows with a client SYN, a server SYN-ACK and at least three packets, and UDP flows with at least two packets. Scan probes that never complete a handshake lie outside client-side evasion, so PortScan is reduced to its connection flows. Duplicate feature rows are removed before any split, so that no test flow has an exact copy in training. Each defender is trained on the training rows of the same split for each seed. Thirty of the 76 CIC features agree with our values within 1 per cent relative error on at least 90 per cent of matched pairs; the disagreeing features depend on TCP flag accounting and header lengths, a known property of CICFlowMeter. The extractor is used consistently for training, calibration and testing, and the CIC values are not used as features in the packet study.
+
+\subsection{Defenders and fitting}
+\label{sec:defenders}
+
+The base model \dfn{xgb} is XGBoost~\cite{chen2016xgboost} with 300 trees, maximum depth 8, learning rate 0.1, the histogram method and the log-loss objective. Its score is the raw margin, because probabilities saturate at 1.0. Every other defender uses the same configuration unless it is a model family of Section~\ref{sec:results}. The replication families are LightGBM~\cite{ke2017lightgbm} (\dfn{lgbm}), CatBoost~\cite{prokhorenkova2018catboost} (\dfn{cat}) and a multilayer perceptron (\dfn{mlp}) with its own training settings.
+
+\subsection{Metrics}
+\label{sec:metrics}
+
+All thresholds are fitted on calibration data and never on test data.
+
+\begin{enumerate}
+\item \textbf{Plateau-aware split-conformal threshold.} The threshold at FPR $\alpha$ is the split-conformal order statistic with $k=\lceil (n+1)(1-\alpha)\rceil$~\cite{angelopoulos2021,dang2026fuzzyconformal}, computed on the benign calibration scores. If more than half of the expected number of calibration scores tie at a threshold, the threshold moves to the next distinct score above it. If no finite threshold is attainable, the threshold is $+\infty$, and its recall, FPR and attack entries are recorded as not attainable rather than as zero. The realised FPR on the test rows is reported.
+
+\item \textbf{Operating point and check.} The headline FPR is $\alpha = 10^{-3}$. A defence is judged on the pair of recall and false-alarm rate at this operating point. The strict-FPR check flags any defender whose mean realised clean test FPR exceeds $1.2\times 10^{-3}$.
+
+\item \textbf{Resolution rule.} An FPR $\alpha$ is resolvable only if the benign test split has at least $10/\alpha$ flows, that is 10,000 flows at $\alpha=10^{-3}$. Results at an unresolvable FPR are not claimed.
+
+\item \textbf{Mutation-aware threshold.} For MOSAIC and for the mutation-aware ablations, the threshold is
+\begin{equation}
+\tau = \max\Bigl( q(\mathrm{cal}_\mathrm{clean}),\; \max_{g \in T} q\bigl(g(\mathrm{cal}_\mathrm{pool})\bigr) \Bigr),
+\label{eq:tau}
+\end{equation}
+where $T$ is the set of training generators of the defender, $q$ is the split-conformal order statistic above at $\alpha$, and $g(\mathrm{cal}_\mathrm{pool})$ is 30,000 benign calibration rows with packets, mutated by $g$ at random budgets with a random tag separate from training and testing. This guarantees an FPR of at most $\alpha$ on clean benign traffic and on the mutated benign traffic of each training generator. It gives no guarantee for a held-out generator, and that is what the protocol tests.
+
+\item \textbf{Mutated-benign FPR.} Benign test flows are passed through each generator under random budgets, and the defender's threshold is applied to the mutated scores. A defender that learned the mutation as a signal of attack raises its false-alarm rate on mutated benign traffic, and the clean FPR does not reveal it. Mutated-benign rows are measured for all four generators, using 30,000 pool rows per generator.
+
+\item \textbf{Worst-case recall (WCR).} For each seed and each family, take the minimum recall over attackers and budgets. Average over the families with equal weight, then report the value for the seed.
+
+\item \textbf{E1.} For each seed, E1 is the mean over the three leave-one-generator-out folds of the WCR under the held-out generator of that fold (Section~\ref{sec:protocol}). E1 is the primary endpoint.
+\end{enumerate}
+
+Worst cases are taken before any averaging, because a defence that resists most attacks but fails on one is not robust for an operator who faces that one. Averaging over families uses equal weights, so a family with few flows cannot be hidden in a population mean.
+
+\subsection{Leave-one-generator-out protocol}
+\label{sec:protocol}
+
+Robustness is evaluated by holding each generator out in turn. Three folds are used, each with two training generators $T$ and one held-out generator $h_T$, as given in Table~\ref{tab:loo}.
+
+\begin{table}[htbp]
+\centering
+\caption{The three leave-one-generator-out folds. $T$ is the set of training generators, and $h_T$ is the held-out generator through which the fold's WCR and E1 are computed.}
+\label{tab:loo}
+\small
+\begin{tabular}{lll}
+\toprule
+Fold & Training $T$ & Held-out $h_T$ \\
+\midrule
+G1G2 $\to$ P & G1, G2 & P \\
+G1P $\to$ G2 & G1, P & G2 \\
+G2P $\to$ G1 & G2, P & G1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two kinds of defender are evaluated. \emph{Fold-free} defenders are trained once per seed and are the same model in every fold. These are the baselines that use no training generator (B1, B2, B3a, B3b, B5 and the base model), and they are evaluated under G1, G2, P, P2 and HA2. \emph{Fold-specific} defenders are rebuilt in each fold from the two training generators of that fold only: the union baseline B6, the feature-removal baseline B4 (whose score is computed per fold), and MOSAIC in its fold form. Their held-out evaluation is through $h_T$ and through the unseen attacker P2. A fold-specific defender is never evaluated under a generator that it trained on, so a result under a training generator is not counted in E1. MOSAIC for all three generators (MOSAIC$_\mathrm{all}$) is trained on every generator and is therefore not held out: it enters the clean-recall hypothesis H2 and the unseen-attacker hypothesis H4, not E1.
+
+\subsection{Pre-registration and statistics}
+\label{sec:prereg}
+
+The hypotheses and their analysis were fixed in a pre-registration committed before any run on seeds 0 to 9 (commit 6a9d7ab). The primary scope is \dfn{xgb} on the Tuesday and Friday captures at FPR $10^{-3}$. The hypotheses are as follows.
+
+\begin{itemize}
+\item \textbf{H1 (held-out robustness).} E1 of MOSAIC minus E1 of the best baseline is at least 0.05 in the mean, with a one-sided Wilcoxon $p \le 0.05$. MOSAIC$_T$ must also exceed B6$_T$ in each fold, reported per fold. The best baseline is the baseline with the highest mean E1 among B1 to B6, chosen on the test results; this choice favours the baselines.
+\item \textbf{H2 (no cost in clean recall).} The clean recall of MOSAIC$_\mathrm{all}$ at its mutation-aware threshold is at least the clean recall of the base \dfn{xgb} minus 0.03, tested as a non-inferiority Wilcoxon test on the difference plus 0.03.
+\item \textbf{H3 (no fingerprint under held-out generators).} Under each fold's held-out generator and under P2, the mutated-benign FPR of MOSAIC is at most 1.25 times that of the base \dfn{xgb}, tested as a one-sided Wilcoxon test on $\log(\mathrm{ratio}) - \log 1.25$. The mean absolute FPR must also be at most $2\times 10^{-3}$. On the training generators the bound holds by construction; those values are reported and not claimed.
+\item \textbf{H4 (unseen attacker).} The WCR of MOSAIC$_\mathrm{all}$ under P2 and under HA2 is at least the best baseline's WCR minus 0.02 for each attacker separately, a non-inferiority test. The HA2 arm is applied through P2.
+\end{itemize}
+
+Hypotheses are tested in the fixed order H1, H2, H3, H4 at $\alpha=0.05$. A hypothesis is tested only if every earlier one has been rejected. The tests are exact one-sided Wilcoxon signed-rank tests~\cite{wilcoxon1945} paired over the 10 seeds. With ten seeds the smallest attainable one-sided $p$-value is about 0.001. A percentile bootstrap 95 per cent confidence interval over seeds is reported for each mean difference. The seeds resample one data pool, so the tests describe stability across seeds and not population inference. Ablations, model families, the Wednesday capture and certificate validity are secondary and descriptive. The results section states which of them support a claim, and the words ``replicates'' or ``holds'' are used only where the rule of the pre-registration is met.
+
+\paragraph{Amendment before the 10-seed runs.} A code review of the pilot runs (seeds 100 and 101) found defects, and the authors fixed each before the 10-seed runs. The amendment is dated 16 December 2026 and is summarised in Appendix~\ref{app:deviations}. The hyperparameters, thresholds and margins of the pre-registration are unchanged. The most important fix concerned leakage: the proxy score of B4 was computed from all rows, including those affected by the held-out generators, so B4 is now fitted per fold from training rows only. The other fixes are the H3 ratio, the handling of empty and unattainable arms, and the best-baseline choice for H4, which excludes the undefended base model. B5 was also added, although it had been planned but not implemented in the pilot. The pilot results are kept separately.
+
+\paragraph{Implementation and tool use.} The code and the experiments are in the public repository at \url{https://github.com/vinhqdang/intrusion_detection}. Generative AI tools were used to support code writing and the editing of the text. All research ideas, the study design, the pre-registration and the interpretation of the results are the author's own. The author reviewed all code, verified every reported number against the result files, and takes full responsibility for the study and the article.
+
+\FloatBarrier

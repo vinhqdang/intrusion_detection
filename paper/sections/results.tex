@@ -1,0 +1,176 @@
+%==============================================================================
+\section{Results}
+\label{sec:results}
+
+All results are at a strict false-positive rate (FPR) of $10^{-3}$ and are means over 10 seeds unless stated otherwise. The primary defender set is evaluated on the Tuesday and Friday captures of CIC-IDS2017 with \dfn{xgb} as the base model. E1 is the metric defined in Section~\ref{sec:method}, and higher values are better. The mutated-benign FPR is the false-alarm rate on benign test flows altered by the named generator. Hypothesis H1 of the pre-registration was not rejected, so under the fixed-sequence procedure H2 to H4 were not tested, and every number reported for them is descriptive.
+
+%------------------------------------------------------------------------------
+\subsection{Motivation: the earlier results}
+\label{sec:motivation}
+
+The earlier study used the same captures, generators and threshold rule, and its full tables are in the repository. At the strict threshold the base models collapse under client-side mutation. For \dfn{xgb}, clean recall is 0.968 and worst-case recall under the packet generator P is 0.177. Across the four families, clean recall lies between 0.958 and 0.970, and worst-case recall under P between 0.177 (\dfn{xgb}) and 0.241 (MLP), with \dfn{cat} at 0.194 and \dfn{lgbm} at 0.206.
+
+Adversarial training on one generator does not transfer, and attack-only training raises the false-alarm rate on mutated benign traffic. A defender trained on attacks altered by G1 (\dfn{adv_naive_G1}) has a mutated-benign FPR under P of 0.00407, against 0.00141 for \dfn{xgb}, which is 2.9 times the baseline on all 10 seeds. Symmetric training on the two feature-space generators does not transfer to the packet generator either: \dfn{adv_sym_G1G2} reaches worst-case recall of 0.937 under G1 and 0.929 under G2, but 0.489 under P, and \dfn{adv_sym_P} reaches 0.834 under P but 0.463 under G1.
+
+%------------------------------------------------------------------------------
+\subsection{Held-out evaluation}
+\label{sec:heldout}
+
+Table~\ref{tab:heldout} gives the per-generator comparison for \dfn{xgb} on Tuesday and Friday. Each defender is evaluated under the leave-one-generator-out protocol of Section~\ref{sec:protocol}. Fold-free defenders are evaluated under all three held-out generators, and the fold defenders \dfn{B4}, \dfn{B6} and \dfn{MOSAIC} under the generator held out in each fold. The columns G1, G2 and P give the mutated-benign FPR under that generator, P2 is the mean over the three folds under the unseen packet attacker P2, and Worst is the largest of the four. The standard deviation of E1 over seeds ranges from 0.021 (\dfn{B4}) to 0.109 (\dfn{MOSAIC}).
+
+\begin{table*}[tp]
+\centering
+\caption{Per-generator held-out evaluation for \dfn{xgb} on CIC-IDS2017 Tuesday and Friday (10 seeds, FPR $10^{-3}$). E1 is the mean over seeds. FPR columns are mutated-benign false-alarm rates at each defender's threshold; Worst is the maximum over G1, G2, P and P2. The target is $10^{-3}$, and no entry in the Worst column is at or below it.}
+\label{tab:heldout}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lcccccccc}
+\toprule
+Defender & E1 & Clean recall & Clean test FPR & G1 & G2 & P & P2 & Worst \\
+\midrule
+\dfn{xgb}    & 0.125 & 0.968 & 9.9e-4 & 1.20e-3 & 2.43e-4 & 1.38e-3 & 1.24e-3 & 1.38e-3 \\
+B1           & 0.256 & 0.968 & 1.00e-3 & 2.76e-3 & 7.12e-4 & 4.06e-3 & 3.17e-3 & 4.06e-3 \\
+B2           & 0.370 & 0.968 & 9.8e-4 & 5.14e-3 & 8.79e-4 & 2.59e-3 & 1.95e-3 & 5.14e-3 \\
+B3a          & 0.421 & 0.969 & 1.02e-3 & 1.16e-2 & 1.68e-3 & 2.99e-3 & 2.27e-3 & 1.16e-2 \\
+B3b          & 0.443 & 0.969 & 9.8e-4 & 3.37e-3 & 1.42e-3 & 2.57e-3 & 2.44e-3 & 3.37e-3 \\
+B4           & 0.699 & 0.966 & 1.00e-3 & 4.80e-4 & 9.26e-4 & 5.91e-3 & 3.94e-3 & 5.91e-3 \\
+B5           & 0.214 & 0.970 & 9.6e-4 & 9.90e-3 & 7.90e-4 & 7.26e-4 & 1.23e-3 & 9.90e-3 \\
+B6           & 0.540 & 0.969 & 1.02e-3 & 1.35e-3 & 6.67e-4 & 5.54e-4 & 2.11e-3 & 2.11e-3 \\
+\dfn{MOSAIC} & 0.446 & 0.955 & 1.1e-4 & 1.27e-3 & 1.89e-4 & 2.53e-4 & 5.56e-4 & 1.27e-3 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The base model has the lowest E1, at 0.125, and every defender improves on it. The best baseline is \dfn{B4}, with E1 of 0.699. \dfn{MOSAIC} has E1 of 0.446, below \dfn{B4} and \dfn{B6} (0.540) and above the other baselines. Its clean recall is lower, at 0.955 against about 0.97, and its realised clean FPR is about $10^{-4}$, an order of magnitude below the target. Section~\ref{sec:discussion} discusses this threshold effect.
+
+%------------------------------------------------------------------------------
+\subsection{The trade-off between recall and false alarms}
+\label{sec:tradeoff}
+
+Figure~\ref{fig:tradeoff} plots E1 against the worst-case mutated-benign FPR, with one marker per defender and the dashed line at the nominal FPR of $10^{-3}$. The thin line joins the non-dominated defenders, those for which no other defender has both higher E1 and a lower worst-case FPR. Three defenders are non-dominated: \dfn{MOSAIC}, \dfn{B6} and \dfn{B4}. Every other defender is dominated by \dfn{MOSAIC}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/tradeoff.pdf}
+\caption{E1 against the worst-case mutated-benign FPR for \dfn{xgb} on CIC-IDS2017 Tuesday and Friday (10 seeds, FPR $10^{-3}$). The worst case is the maximum over G1, G2, P and P2 (Table~\ref{tab:heldout}). The dashed line marks $10^{-3}$, and the thin line joins the non-dominated defenders, MOSAIC, B6 and B4.}
+\label{fig:tradeoff}
+\end{figure}
+
+No defender stays at or below the $10^{-3}$ target under its worst held-out attacker, and neither does the undefended model, at $1.38{\times}10^{-3}$. Among the non-dominated defenders, \dfn{MOSAIC} has the lowest worst-case FPR, $1.27{\times}10^{-3}$, close to that of the base model, and the lowest E1 of the three, at 0.446. \dfn{B6} reaches E1 0.540 at $2.11{\times}10^{-3}$, and \dfn{B4} reaches 0.699 at $5.91{\times}10^{-3}$, which is 5.9 times the target and is reached under P. The only defenders with higher E1 than \dfn{MOSAIC} are \dfn{B6} and \dfn{B4}, and both exceed the target. The other baselines have lower E1 than \dfn{B6}, and their worst-case FPRs lie between $3.37{\times}10^{-3}$ and $1.16{\times}10^{-2}$, which is 3.4 to 11.6 times the target.
+
+We report this trade-off and do not read it as an improvement. Moving from \dfn{MOSAIC} to \dfn{B6} to \dfn{B4} buys held-out recall with false alarms on mutated benign traffic, and no defender in the study gets recall above that of \dfn{MOSAIC} while keeping the worst-case FPR at or below the target.
+
+%------------------------------------------------------------------------------
+\subsection{Pre-registered test, per-fold comparison and ablations}
+\label{sec:tests}
+
+The pre-registered primary hypothesis H1 compares the E1 of \dfn{MOSAIC} with that of the best baseline, \dfn{B4}. It was not rejected. The difference in E1 is $-0.253$, with a 95\% bootstrap confidence interval from $-0.317$ to $-0.185$, and the one-sided Wilcoxon exact $p$-value is 1. H2 to H4 were not tested, because fixed-sequence testing stops at the first hypothesis that is not rejected. We therefore report \dfn{MOSAIC} as the strongest combination of the 2026 mechanisms that we tried, and do not describe it as an improvement.
+
+Table~\ref{tab:perfold} compares the two defenders that use the symmetric union of the training generators, \dfn{MOSAIC_T} and \dfn{B6_T}, fold by fold. The entries are worst-case recall under the held-out generator of each fold. \dfn{MOSAIC_T} has lower worst-case recall than \dfn{B6_T} in all three folds, so the deficit is not produced by one fold.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-fold comparison of \dfn{MOSAIC_T} and \dfn{B6_T} for \dfn{xgb} on Tuesday and Friday. Entries are worst-case recall (WCR) under the held-out generator, mean over 10 seeds.}
+\label{tab:perfold}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Fold (held out) & \dfn{MOSAIC_T} WCR & \dfn{B6_T} WCR & Difference \\
+\midrule
+G1G2 (P)  & 0.339 & 0.489 & $-0.150$ \\
+G1P (G2)  & 0.466 & 0.587 & $-0.122$ \\
+G2P (G1)  & 0.534 & 0.545 & $-0.011$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablation} reports the ablations. Each removes or changes one component of \dfn{MOSAIC}, keeping the rest. Mutation-aware calibration is also added to the baselines. The threshold rule accounts for most of the gap to \dfn{B4}. With the plateau-aware threshold in place of the mutation-aware calibration, the E1 of \dfn{MOSAIC} rises from 0.446 to 0.611. That is 0.165 of the 0.253 gap, about two thirds, and the remaining gap to \dfn{B4} (0.699) is 0.088. \dfn{B4} with the same kind of mutation-aware calibration reaches 0.591, which still exceeds the calibrated \dfn{MOSAIC} at 0.446. The attack-only variant is much weaker, at 0.079, so symmetric augmentation with mutated benign copies is an important part of the combination.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablations of \dfn{MOSAIC}, and mutation-aware calibration (calibrated) added to the baselines, for \dfn{xgb} on Tuesday and Friday. Values are mean E1 over seeds. Two seeds of the \dfn{B4} calibration variant could not reach the target FPR, so that row uses 8 seeds. These results are descriptive.}
+\label{tab:ablation}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcc}
+\toprule
+Variant & Threshold & E1 & Seeds \\
+\midrule
+\dfn{MOSAIC} (full) & mutation-aware & 0.446 & 10 \\
+\dfn{MOSAIC}, plateau threshold & plateau        & 0.611 & 10 \\
+\dfn{MOSAIC}, no monotone part & mutation-aware & 0.382 & 10 \\
+\dfn{MOSAIC}, plain union & mutation-aware & 0.415 & 10 \\
+\dfn{MOSAIC}, attack copies only & mutation-aware & 0.079 & 10 \\
+\dfn{B1}, calibrated & mutation-aware & 0.180 & 10 \\
+\dfn{B2}, calibrated & mutation-aware & 0.304 & 10 \\
+\dfn{B3a}, calibrated & mutation-aware & 0.268 & 10 \\
+\dfn{B3b}, calibrated & mutation-aware & 0.387 & 10 \\
+\dfn{B5}, calibrated & mutation-aware & 0.125 & 10 \\
+\dfn{B4}, calibrated & mutation-aware & 0.591 & 8 \\
+\dfn{B4} (reference) & plateau        & 0.699 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The monotone-constraint certificate was checked on every state. No monotone decrease occurred under G1 or G2. Under P, 0.14\% of states showed a decrease, and under P2, 0.04\%. The certificate therefore holds for the feature-space generators it was built for, but not for the packet generators.
+
+The unseen attackers are reported descriptively. Under P2, \dfn{B6} reaches worst-case recall of 0.768 and \dfn{MOSAIC_all} of 0.663. Under the universal perturbation HA2, \dfn{B6} reaches 0.796 and \dfn{MOSAIC_all} 0.798. \dfn{MOSAIC_all} is trained on all three generators and is not held out, so these values do not test H1 or any other hypothesis.
+
+%------------------------------------------------------------------------------
+\subsection{Other model families and the Wednesday capture}
+\label{sec:families}
+
+The primary comparison was repeated for three further families, \dfn{lgbm}, \dfn{cat} and \dfn{mlp}, with 10 seeds. These families ran a reduced baseline set. \dfn{lgbm} and \dfn{cat} ran B1, B3b and B6; \dfn{mlp} ran B2, B3b and B6; and B4 and B5 were run for \dfn{xgb} only. The best baseline in each family is therefore the best of this reduced set, which is B6 in all three. Table~\ref{tab:families} compares \dfn{MOSAIC} with that baseline, and adds the base model of the second capture, CIC-IDS2017 Wednesday, where the replication was only partial (Section~\ref{sec:screening}). The difference is the E1 of \dfn{MOSAIC} minus that of the best baseline, so a negative value means that the baseline has higher E1.
+
+\begin{table}[htbp]
+\centering
+\caption{E1 of \dfn{MOSAIC} and of the best baseline in each family (mean over 10 seeds, FPR $10^{-3}$). For \dfn{lgbm}, \dfn{cat} and \dfn{mlp} the best baseline is the best of the reduced set. The Wednesday row is \dfn{xgb} on CIC-IDS2017 Wednesday, with all baselines.}
+\label{tab:families}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+Family & Best baseline & E1 baseline & E1 \dfn{MOSAIC} & Diff. \\
+\midrule
+\dfn{lgbm} (Tue/Fri) & B6 & 0.593 & 0.450 & $-0.143$ \\
+\dfn{cat} (Tue/Fri)  & B6 & 0.597 & 0.296 & $-0.301$ \\
+\dfn{mlp} (Tue/Fri)  & B6 & 0.393 & 0.334 & $-0.060$ \\
+\dfn{xgb} (Wed)      & B3b & 0.899 & 0.645 & $-0.254$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On Tuesday and Friday, the difference is negative in all three families. The family-level rule of the pre-registration requires that the sign agrees in at least two of the three families and that the mean difference is at least 0.025 in magnitude. Both conditions hold, so the negative direction replicates across families, but only over the reduced baseline sets. On Wednesday, the base \dfn{xgb} has E1 of 0.836, the best baseline \dfn{B3b} 0.899, \dfn{B4} 0.893 and \dfn{MOSAIC} 0.645. The ceiling effect is strong on this capture, and \dfn{MOSAIC} is again below the best baseline. The strict-FPR check passed in every run: no defender exceeded a mean clean test FPR of $1.2\times10^{-3}$.
+
+%------------------------------------------------------------------------------
+\subsection{Which benchmarks can test this}
+\label{sec:screening}
+
+Nine packet sources were screened before any full run, in four steps. S1 checks the labels and the behaviour of each attack family. S2 checks the number of connection flows per family after deduplication. S3 checks the vantage share. S4 compares the macro clean recall of \dfn{xgb_robust}, a model restricted to features the attacker cannot change, with that of \dfn{xgb} at FPR $10^{-3}$, and is interpretable when the ratio is at most 0.8. A source needs at least $10/\mathrm{FPR}$ benign test flows, that is 10,000 at FPR $10^{-3}$, and a source that falls below this is inconclusive whatever the other screens show.
+
+\begin{table*}[tp]
+\centering
+\caption{Screening of nine packet sources. Outcomes are summarised; ``not run'' means that an earlier screen failed.}
+\label{tab:screen}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+Source & Screens & Outcome \\
+\midrule
+CIC-IDS2017 Tue and Fri & S1 and S2 pass & primary study \\
+CIC-IDS2017 Wed & S1 to S3 pass; S4 ratio 0.26 & full run, partial replication \\
+CIC-IDS2017 Thu & S1 and S2 fail & rejected \\
+HIKARI-2021 & S1 and S2 fail & rejected \\
+TON\_IoT & S2 fails for backdoor; S4 ratio 0.998 & inconclusive \\
+CTU-13 & S2 passes for one family; S4 ratio 0.347 & inconclusive \\
+Zenodo 24560977 & S2 fails (no connection flows) & rejected \\
+CSE-CIC-IDS2018 & S1 and S2 pass; S4 recall 1.000 & negative control \\
+CIC-IoT2023 & S1 fails & no-go \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Of the six new sources, one passes every screen, two are inconclusive and three fail. The CSE-CIC-IDS2018 capture is a negative control. Its features that no generator can change already separate benign and attack flows, so no client-side mutation can cross that boundary, and every defender looks robust on it. The check needs only one extra model and should precede any robustness comparison, so a dataset that fails the separability precondition cannot be used to rank defenders. The CIC-IDS2017 Wednesday capture is the only further source that passes all screens. Its replication holds only in part: the collapse holds for two of the four families, and the full cross-generator check holds for none.
+
+\FloatBarrier
