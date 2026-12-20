@@ -35,20 +35,43 @@ The undefended detector is XGBoost~\cite{chen2016xgboost} with 300 trees of dept
 \subsection{Operating point and metrics}
 \label{sec:metrics}
 
-\paragraph{Operating point.} Every detector is set to an FPR of $10^{-3}$ by a split-conformal threshold on benign calibration flows~\cite{angelopoulos2021,dang2026fuzzyconformal}. The benign test split has 105,820 flows, enough to measure an FPR of $10^{-3}$ with about 100 expected false alarms. Combined sets its threshold so that the FPR is also at most $10^{-3}$ on benign calibration flows altered by its training attackers.
+\paragraph{Operating point.} Let $s(x)$ be the detector's score and $\mathrm{cal}=\{x_1,\dots,x_c\}$ the benign calibration flows. Every detector is set to a target FPR $\alpha=10^{-3}$ by the split-conformal threshold~\cite{angelopoulos2021,dang2026fuzzyconformal}
+\begin{equation}
+\tau_\alpha = q_\alpha(\mathrm{cal}) = s_{(\lceil (c+1)(1-\alpha)\rceil)},
+\label{eq:conformal}
+\end{equation}
+the $\lceil (c+1)(1-\alpha)\rceil$-th smallest calibration score (moved to the next distinct score when many calibration scores tie at it), which gives a benign FPR of at most $\alpha$ for exchangeable benign flows. The benign test split has 105,820 flows, enough to measure an FPR of $10^{-3}$ with about 100 expected false alarms. Combined uses a mutation-aware threshold over its training attackers $\mathcal{H}$,
+\begin{equation}
+\tau^{\mathcal{H}}_\alpha=\max\Bigl(q_\alpha(\mathrm{cal}),\ \max_{h\in\mathcal{H}} q_\alpha\bigl(h(\mathrm{cal})\bigr)\Bigr),
+\label{eq:mutthr}
+\end{equation}
+so that the FPR is also at most $\alpha$ on benign calibration flows altered by each training attacker (up to 30,000 calibration flows with packets).
 
-\paragraph{Worst-case recall.} For each attack family we take the lowest recall over budgets and search strategies, and then average over the five families with equal weight. A defence that fails against one budget fails for an operator who faces that budget.
+\paragraph{Worst-case recall.} Let $\mathcal{B}$ be the 21 budgets, $\mathcal{S}$ the three search strategies and $X_c$ the test flows of attack family $c\in\mathcal{C}$. For an attacker $h$, a budget $b$ and a strategy $\varsigma$, let $h_{b,\varsigma}(x)$ be the altered flow. The worst-case recall is
+\begin{equation}
+\begin{split}
+\mathrm{WCR}(h)=\frac{1}{|\mathcal{C}|}\sum_{c\in\mathcal{C}}\ &\min_{b\in\mathcal{B},\,\varsigma\in\mathcal{S}}\ \mathrm{rec}_c(h_{b,\varsigma}),\\
+\mathrm{rec}_c(h_{b,\varsigma})&=\frac{1}{|X_c|}\sum_{x\in X_c}\mathbb{1}\bigl[s(h_{b,\varsigma}(x))>\tau\bigr].
+\end{split}
+\label{eq:wcr}
+\end{equation}
+Families have equal weight, and the minimum is taken per family: a defence that fails against one budget fails for an operator who faces that budget.
 
 \paragraph{Held-out worst-case recall.} Defences that learn from attackers are trained on two of Scale, Add and Packet and tested against the third. Their held-out worst-case recall is the mean over the three choices of the held-out attacker. Defences that do not learn from attackers are tested against all three, and the same mean is reported. Burst is never used for training.
 
-\paragraph{False alarms on altered benign traffic.} An attacker's changes also occur in benign traffic: delays from congestion, padding by applications, extra acknowledgements. A defence that learns ``altered means attack'' raises false alarms on such traffic, and its clean FPR does not show it. We therefore pass 30,000 benign test flows through each attacker at random budgets and report the FPR at the detector's threshold. We call it the altered-benign FPR. With 30,000 flows about 30 false alarms are expected at the target, and the standard error of one split's rate is about $0.18\times10^{-3}$, so values close to $10^{-3}$ should be read with that noise in mind.
+\paragraph{False alarms on altered benign traffic.} An attacker's changes also occur in benign traffic: delays from congestion, padding by applications, extra acknowledgements. A defence that learns ``altered means attack'' raises false alarms on such traffic, and its clean FPR does not show it. We therefore pass a set $N$ of 30,000 benign test flows through each attacker at random budgets $b\sim\mathcal{B}$ and report
+\begin{equation}
+\mathrm{FPR}_{\mathrm{alt}}(h)=\frac{1}{|N|}\sum_{x\in N}\mathbb{1}\bigl[s(h_b(x))>\tau\bigr],
+\label{eq:fpralt}
+\end{equation}
+the altered-benign FPR, and its worst case over attackers. With 30,000 flows about 30 false alarms are expected at the target, and the standard error of one split's rate is about $0.18\times10^{-3}$, so values close to $10^{-3}$ should be read with that noise in mind.
 
 \paragraph{Seeds and pre-registration.} Results are means over 10 random splits of one data pool; confidence intervals are bootstrap intervals over these splits and describe stability across splits, not inference about other networks. The defence evaluation, its primary hypothesis and its statistics were pre-registered before the runs (Appendix~\ref{app:prereg}).
 
 \subsection{Measuring the causal reach}
 \label{sec:reachmethod}
 
-A feature is \emph{changed} by an attacker if the attacker changes its value on more than 0.1\% of 4,000 training flows (2,000 benign, 2,000 attack) at random budgets. We call a feature \emph{direct} if Scale or Add changes it, \emph{coupled} if only Packet or Burst changes it, and \emph{unreachable} if no attacker changes it. The coupled features are thus the part of the client's reach that our feature-space attackers do not model. Classes are the majority over five seeds.
+We estimate the classes of Definition~\ref{def:classes} with Algorithm~\ref{alg:reach}: $\mathcal{G}=\{\text{Scale},\text{Add}\}$, $\mathcal{P}=\{\text{Packet},\text{Burst}\}$, $\varepsilon=0.1\%$, 4,000 check flows per seed (2,000 benign, 2,000 attack) at random budgets, and the majority over five seeds. The coupled features are thus the part of the client's reach that our feature-space attackers do not model.
 
 To find the mechanism behind each coupled feature, we apply one packet action at a time to the same flows. A coupled feature is labelled \emph{insertion} if inserting acknowledgements changes it, \emph{shift} if delays change it on flows that stay shorter than 120\,s, and \emph{cut} if delays change it on flows that the extractor splits at 120\,s.
 

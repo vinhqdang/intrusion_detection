@@ -1,0 +1,139 @@
+\section{A Model of Client-Side Reach}
+\label{sec:model}
+
+This section states the attacker's reach formally and derives when and how often a client's delays cut a flow. The derivation explains the main mechanism behind the coupled features, gives a condition under which a monotone certificate can hold, and yields a closed-form estimate of the cut probability that we check against re-extraction in Section~\ref{sec:cutcheck}.
+
+\subsection{Flows, extractors and client actions}
+
+A connection is a time-ordered packet sequence $f=(p_1,\dots,p_n)$ with $p_i=(t_i,d_i,\ell_i,h_i)$: time since the first packet ($t_1=0$), direction $d_i\in\{\mathrm{c},\mathrm{s}\}$ (client or server), size, and header fields. Write $g_i=t_i-t_{i-1}$ for the gap before packet $i$. An extractor with configuration $\theta=(T,T_{\mathrm{act}},I)$ (flow or active timeout $T$, activity timeout $T_{\mathrm{act}}$, inactive timeout $I$, with $I=\infty$ meaning no inactive timeout) first keeps the prefix
+\begin{equation}
+K_\theta(f)=\bigl\{\,i : t_i\le T \text{ and } g_j\le I \text{ for all } 1<j\le i\,\bigr\}
+\label{eq:prefix}
+\end{equation}
+and then computes a feature vector $\phi_\theta(f)=\psi_{T_{\mathrm{act}}}\bigl(K_\theta(f)\bigr)\in\mathbb{R}^{76}$ from the kept packets; packets outside the prefix start new records, and only the first record is scored. Let $k(f)=\max K_\theta(f)$ be the last kept packet.
+
+A client action $a$ may (i) delay each client data packet $i\in C(f)=\{i>1:d_i=\mathrm{c},\ \text{payload}>0\}$ by $\delta_i\ge 0$, (ii) pad client payloads, and (iii) insert client packets. It cannot remove packets or change server packets. Delays shift every later packet, because the server answers later:
+\begin{equation}
+t'_i = t_i + D_i,\qquad D_i=\sum_{j\le i,\ j\in C(f)} \delta_j .
+\label{eq:shift}
+\end{equation}
+The Packet attacker at budget multiplier $m$ draws $\delta_j$ independently from an exponential distribution with mean $\bar\delta=(m-1)\,W(f)/|C(f)|$, where $W(f)$ is the flow's forward inter-arrival total, the time between its first and its last client packet, so that $\mathbb{E}[D_n]=(m-1)W(f)$. Both $W(f)$ and $|C(f)|$ are taken over the whole clean flow, also when only a prefix is kept; $\bar\delta>0$ requires $m>1$ and $W(f)>0$.
+
+\begin{definition}[Reach]
+For a distribution $\mathcal{D}$ of flows, a distribution $\mathcal{P}$ of client actions and a threshold $\varepsilon$, the reach is the set of features that the actions change on more than a share $\varepsilon$ of flows:
+\begin{equation}
+R_\varepsilon(\mathcal{P};\theta)=\Bigl\{\,j : \Pr_{f\sim\mathcal{D},\,a\sim\mathcal{P}}\bigl[\phi_{\theta,j}(a(f))\neq\phi_{\theta,j}(f)\bigr]>\varepsilon\,\Bigr\}.
+\end{equation}
+For an attacker $\mathcal{G}$ that edits feature vectors directly, $R_\varepsilon(\mathcal{G})$ is defined in the same way with $g(\phi_\theta(f))$ in place of $\phi_\theta(a(f))$.
+\end{definition}
+
+\begin{definition}[Feature classes]
+\label{def:classes}
+Given feature-space attackers $\mathcal{G}$ and packet-level attackers $\mathcal{P}$, the \emph{direct} features are $\mathcal{F}_D=R_\varepsilon(\mathcal{G})$, the \emph{coupled} features are $\mathcal{F}_C=R_\varepsilon(\mathcal{P};\theta)\setminus\mathcal{F}_D$, and the \emph{unreachable} features are the rest.
+\end{definition}
+
+Coupled features exist because $\phi_\theta$ is not a function of the client's packets alone: it depends on the server's packets through Eq.~\eqref{eq:shift} and on the timeouts through Eq.~\eqref{eq:prefix}. The class of a feature is therefore a property of the pair $(\mathcal{P},\theta)$, not of the feature. Algorithm~\ref{alg:reach} estimates the classes from a packet sample.
+
+\begin{algorithm}[tp]
+\caption{Packet-level reach estimation}
+\label{alg:reach}
+\small
+\begin{algorithmic}[1]
+\Require packet sample of benign and attack flows; extractor $\phi_\theta$; feature-space attackers $\mathcal{G}$; packet-level attackers $\mathcal{P}$; threshold $\varepsilon$; number of seeds $R$
+\Ensure class of each feature $j\in\{1,\dots,76\}$
+\For{$u=1,\dots,R$}
+  \State draw check flows $Q_u$ (benign and attack) from the sample
+  \For{each attacker $h\in\mathcal{G}\cup\mathcal{P}$}
+    \For{each $f\in Q_u$}
+      \State draw a random budget $b$
+      \State $y_f\gets h_b(\phi_\theta(f))$ \textbf{if} $h\in\mathcal{G}$ \textbf{else} $\phi_\theta(h_b(f))$ \Comment{re-extract}
+    \EndFor
+    \State $\rho_{h,j}\gets |Q_u|^{-1}\sum_{f\in Q_u}\mathbb{1}[y_{f,j}\neq\phi_{\theta,j}(f)]$ for all $j$
+  \EndFor
+  \State $\mathrm{cls}_u(j)\gets$ direct if $\max_{h\in\mathcal{G}}\rho_{h,j}>\varepsilon$; else coupled if $\max_{h\in\mathcal{P}}\rho_{h,j}>\varepsilon$; else unreachable
+\EndFor
+\State \Return majority over $u$ of $\mathrm{cls}_u(j)$ for each $j$ (ties to the more reachable class)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{When a delay cuts a flow}
+
+\begin{lemma}[Cut condition]
+\label{lem:cut}
+Let $I=\infty$ and let the action consist of delays only. The altered flow keeps fewer packets than the clean flow, $K_\theta(a(f))\subsetneq K_\theta(f)$, if and only if $t_k + D_k > T$ with $k=k(f)$.
+\end{lemma}
+\begin{proof}
+By Eq.~\eqref{eq:shift}, $D_i$ is non-decreasing in $i$, so $t'_i\le t'_k$ for all $i\le k$. If $t_k+D_k\le T$, every packet $i\le k$ stays within $T$, and packets $i>k$ had $t_i>T$ and still have $t'_i\ge t_i>T$; the prefix is unchanged. If $t_k+D_k>T$, packet $k$ leaves the prefix.\qed
+\end{proof}
+
+\begin{proposition}[Cut probability]
+\label{prop:cutprob}
+Under the Packet attacker's delays, with $n_k=|C(f)\cap\{1,\dots,k\}|\ge1$ delayed packets up to $k$, $\bar\delta>0$ and slack $\sigma=T-t_k\ge 0$,
+\begin{equation}
+\Pr[\mathrm{cut}\mid f] \;=\; \Pr\bigl[\Gamma_{n_k,\bar\delta}>\sigma\bigr] \;=\; e^{-\sigma/\bar\delta}\sum_{r=0}^{n_k-1}\frac{(\sigma/\bar\delta)^r}{r!}.
+\label{eq:erlang}
+\end{equation}
+where $\Gamma_{n,\bar\delta}$ is a Gamma variable with shape $n$ and scale $\bar\delta$. If $n_k=0$ the flow cannot be cut. For any delay distribution whose expected total delay is at most $B$, $\Pr[\mathrm{cut}\mid f]\le B/\sigma$ for $\sigma>0$, and no cut is possible when the total delay is bounded by $B_{\max}\le\sigma$.
+\end{proposition}
+\begin{proof}
+$D_k$ is a sum of $n_k$ independent exponentials with mean $\bar\delta$, an Erlang variable; Eq.~\eqref{eq:erlang} is its survival function, and Lemma~\ref{lem:cut} turns it into the cut probability. If $n_k=0$, $D_k=0$. The bound is Markov's inequality applied to $D_k\le D_n$ with $\mathbb{E}[D_n]\le B$.\qed
+\end{proof}
+
+With the Packet attacker, $B=(m-1)W(f)$, so the bound reads $\Pr[\mathrm{cut}]\le(m-1)W(f)/(T-t_k)$ whatever the shape of the delays: a flow whose forward activity is short compared with its slack to the timeout is rarely cut. This is why short attack connections are rarely cut under a 120\,s timeout (Section~\ref{sec:reach}). For long benign sessions the bound gives no protection, and Eq.~\eqref{eq:erlang} gives the actual probability; a shorter $T$ reduces the slack of attack flows as well.
+
+\begin{proposition}[Inactive timeout]
+\label{prop:inactive}
+With an inactive timeout $I<\infty$, a delayed packet $j$ in the prefix ends the flow if $g_j+\delta_j>I$. Under exponential delays,
+\begin{equation}
+\Pr[\text{no inactive cut}\mid f]=\prod_{j\in C(f)\cap K_\theta(f)}\Bigl(1-e^{-(I-g_j)/\bar\delta}\Bigr).
+\label{eq:inactive}
+\end{equation}
+Hence every flow with at least one delayed packet in the prefix and $\bar\delta>0$ can be cut with positive probability, whatever the active timeout $T$.
+\end{proposition}
+\begin{proof}
+By Eq.~\eqref{eq:shift}, $t'_j-t'_{j-1}=g_j+\delta_j$ for $j\in C(f)$ and $g_j$ otherwise, and all clean gaps in the prefix satisfy $g_j\le I$. The delays are independent, so the probability that no delayed gap exceeds $I$ is the product of the exponential distribution functions at $I-g_j$, each smaller than one.\qed
+\end{proof}
+
+Proposition~\ref{prop:inactive} is the formal reason why a long active timeout alone does not remove the cut in NetFlow-style exporters (Section~\ref{sec:timeouts}). When both timeouts apply, we combine Eqs.~\eqref{eq:erlang} and~\eqref{eq:inactive} as $1-(1-P_T)(1-P_I)$, which treats the two events as independent. Both events become more likely when a single delay is large, so they are positively associated, and the combined value tends to over-estimate the cut probability.
+
+\subsection{When a monotone certificate can hold}
+
+A monotone defence constrains the detector to be non-decreasing in features that the client is assumed only to increase, such as forward packet counts and byte totals, and treats server-side counts as fixed~\cite{abbasi2026monotone}. Its certificate states that no increase-only action can lower the score.
+
+\begin{proposition}[Validity of monotone certificates]
+\label{prop:mono}
+Let $j$ be a feature that is a sum of non-negative per-packet contributions over the prefix (a count, a byte total or a header total). If a delay-only action cuts the flow and a removed packet contributes to $j$, then $\phi_{\theta,j}$ decreases; with padding and insertion the change is the added contribution minus the removed one, which can be negative. A sufficient condition for the certificate to hold on flow $f$ against actions whose total delay is at most $B_{\max}$ is
+\begin{equation}
+t_{k(f)}+B_{\max}\le T \quad\text{and}\quad \max_{j\in C(f)\cap K_\theta(f)} g_j + B_{\max}\le I .
+\label{eq:certcond}
+\end{equation}
+For delay distributions with unbounded support, such as the exponential delays of the Packet attacker, no finite $B_{\max}$ exists, so the condition cannot be established on any flow with $n_k\ge1$; such a flow is cut with positive probability (Proposition~\ref{prop:cutprob}), and the certificate can then be violated.
+\end{proposition}
+\begin{proof}
+A cut removes the packets after the new prefix from the scored record, and a sum of non-negative terms over a smaller set is not larger, and strictly smaller if a removed term is positive. Inserted packets do not move existing ones, so under Eq.~\eqref{eq:certcond} Lemma~\ref{lem:cut} and the gap argument of Proposition~\ref{prop:inactive} exclude a cut of the original packets; without a cut, delays, padding and insertions only add to these sums. With unbounded delays, $\Pr[D_k>T-t_k]>0$ whenever $n_k\ge1$ and $\bar\delta>0$.\qed
+\end{proof}
+
+Proposition~\ref{prop:mono} explains the certificate violations of Section~\ref{sec:reach}: they are rare where flows are short compared with $T$ (Tuesday and Friday) and frequent where they are long (the denial-of-service flows of Wednesday). It is also consistent with the empty constraint set derived from the Packet attacker (Section~\ref{sec:pkdef}): the monotone features that Packet decreases include the counts and totals covered by Proposition~\ref{prop:mono}.
+
+\subsection{Building a defence from an attacker set}
+
+The defences that learn from attackers differ in which attackers they learn from. Algorithm~\ref{alg:combined} states the Combined defence with its attacker set $\mathcal{H}$ as an explicit input, so that $\mathcal{H}$ may hold feature-space attackers, packet-level attackers that re-extract flows with $\phi_\theta$, or both (Section~\ref{sec:pkdef}). Line~4 keeps, for each training attack flow, the altered copy that the undefended detector scores lowest; line~6 adds altered benign copies so that alteration alone is not evidence of attack; line~8 is the threshold of Eq.~\eqref{eq:mutthr}. With $\mathcal{H}$ fixed, the threshold controls the FPR at $\alpha$ on calibration flows altered by each attacker in $\mathcal{H}$, and so, in expectation, on test flows altered in the same way; the remaining question, which Section~\ref{sec:defences} answers empirically, is how much of the recall transfers to attackers outside $\mathcal{H}$.
+
+\begin{algorithm}[tp]
+\caption{Combined defence built from an attacker set $\mathcal{H}$}
+\label{alg:combined}
+\small
+\begin{algorithmic}[1]
+\Require training flows $(x_i,y_i)$; benign calibration flows $\mathrm{cal}$; attacker set $\mathcal{H}$; undefended score $s_0$; monotone feature set $M$ (Appendix~\ref{app:defences}); target FPR $\alpha$
+\Ensure detector $s$ and threshold $\tau$
+\State $X^+\gets\emptyset$, $X^-\gets\emptyset$
+\For{each sampled training attack flow $x_i$ ($y_i=1$; 2,000 per family)}
+  \State $h(x_i)\gets$ greedy copy of $x_i$ by each $h\in\mathcal{H}$ at the full budget ($m=5$)
+  \State $X^+\gets X^+\cup\{\arg\min_{h\in\mathcal{H}} s_0(h(x_i))\}$ \Comment{worst of the mixture}
+\EndFor
+\State $X^-\gets$ $|X^+|$ benign flows altered at random budgets, split equally over $h\in\mathcal{H}$
+\State train $s$ on $\{(x_i,y_i)\}\cup(X^+\times\{1\})\cup(X^-\times\{0\})$ with $s$ non-decreasing in every $j\in M$
+\State $\tau\gets\max\bigl(q_\alpha(\mathrm{cal}),\ \max_{h\in\mathcal{H}} q_\alpha(h(\mathrm{cal}))\bigr)$ \Comment{Eq.~\eqref{eq:mutthr}}
+\State \Return $(s,\tau)$
+\end{algorithmic}
+\end{algorithm}

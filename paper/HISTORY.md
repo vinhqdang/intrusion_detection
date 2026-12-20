@@ -123,6 +123,11 @@
   (+0.17 to +0.40 worst-case recall under the unseen Burst attacker; Combined from all three attackers >= 0.639 on
   every attacker within the 1e-3 altered-benign target). Related work expanded (53 references). A threshold-
   sensitivity sentence was corrected (1%: 58 reachable / 21 coupled; 5%: 45 / 8). Manuscript now 17 pages.
+- Then judged to lack formal content. Added Section 4 "A Model of Client-Side Reach": definitions of reach and
+  feature classes, a cut lemma, closed-form (Erlang) cut probability with a Markov bound, an inactive-timeout product
+  formula, a sufficient condition for monotone certificates, Algorithm 1 (reach estimation) and Algorithm 2 (Combined
+  defence from an attacker set); metric equations in Section 3; validation of the cut model against re-extraction
+  (300 points, r = 0.999, mean abs. error 0.003; src/idsbench/pcap/cut_model.py). Manuscript now 21 pages.
 
 ## Lessons
 

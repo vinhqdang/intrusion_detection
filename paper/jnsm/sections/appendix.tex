@@ -38,11 +38,7 @@ Raw packets are read into flows with a bidirectional five-tuple, a 120\,s flow t
 
 \paragraph{Symmetric.} Adds 2,000 attack copies per family and the same number of benign copies, half from each training attacker, at random budgets.
 
-\paragraph{Combined.} Monotone constraint as in Monotone; for each training attack flow, the copy with the lowest undefended score over the training attackers at $m=5$; the same number of benign copies at random budgets; and the threshold
-\begin{equation}
-\tau = \max\Bigl( q(\mathrm{cal}),\ \max_{g \in T} q\bigl(g(\mathrm{cal})\bigr) \Bigr),
-\end{equation}
-where $q$ is the split-conformal threshold at FPR $10^{-3}$, $\mathrm{cal}$ the benign calibration flows and $T$ the training attackers.
+\paragraph{Combined.} Algorithm~\ref{alg:combined}. The monotone set $M$ is that of Monotone, unless an inner validation split (80/20 of the training rows) shows that the constraint costs more than 0.10 macro recall; then $M$ is reduced to the five forward count, byte and header totals. For each of 2,000 training attack flows per family, the greedy full-budget copy ($m=5$) with the lowest undefended score over the training attackers $\mathcal{H}$; the same number of benign copies at random budgets, split equally over $\mathcal{H}$; and the threshold $\tau^{\mathcal{H}}_\alpha$ of Eq.~\eqref{eq:mutthr} at $\alpha=10^{-3}$.
 
 \section{Pre-registration and ablations}
 \label{app:prereg}

@@ -1,5 +1,5 @@
 \documentclass[10pt]{letter}
-\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[a4paper,margin=1.6cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
@@ -14,6 +14,7 @@ On behalf of my co-authors, I submit the manuscript \emph{``Which Flow Features 
 Flow-based intrusion detectors are part of the monitoring stack that network operators run, and recent defences make them robust to evasion by deciding which flow features an attacker can change. The manuscript shows that this decision, usually made feature by feature, misses what a client that only controls its own packets can change once the flow extractor and its timeouts are taken into account. Its findings are:
 \begin{itemize}
 \item On CIC-IDS2017 captures, such a client changes 62 of 76 flow features; 25 of them change only indirectly, mostly because a delay makes the extractor split the flow at its timeout. The same classes hold on two further captures.
+\item A formal model explains the split: the manuscript proves when a client's delays cut a flow, derives the cut probability in closed form for active and inactive timeouts, and gives a sufficient condition for monotone robustness certificates that unbounded delays violate. Its predicted cut rates match re-extraction across ten timeout configurations (r = 0.999).
 \item The exporter's timeouts set this reach. Across 12 extractor configurations that emulate NetFlow-style active and inactive timeouts, the split disappears only with a 30-minute active timeout and no inactive timeout; a 15\,s inactive timeout restores it.
 \item Under attackers they were not trained on, none of eight defence configurations keeps false alarms on altered benign traffic at the $10^{-3}$ target, and defences trained without a packet-level attacker lose the most recall against one.
 \item When the defences learn from a packet-level attacker, their recall against a second, unseen packet-level attacker rises by 0.17 to 0.40, and a combined defence that learns from both kinds of attacker stays within the false-alarm target for every attacker tested.

@@ -98,3 +98,17 @@ T 1800\,s, I 15\,s & 0.185 & 0.205 & 3.1 & 0.270 & 0.265 & 4.1 \\
 \end{table}
 
 Neither inactive timeout we tried, 15\,s or 60\,s, reduced the number of coupled features, and an inactive timeout is the usual way for exporters to expire idle flows~\cite{hofstede2014}. The set of features a client can reach therefore depends on the timeout configuration, and it should be recomputed whenever the timeouts change.
+
+\subsection{The cut model predicts the measured cuts}
+\label{sec:cutcheck}
+
+Propositions~\ref{prop:cutprob} and~\ref{prop:inactive} give the probability that the Packet attacker's delays (its timing operation alone) cut a flow from the clean packet timestamps alone, without re-extraction. We computed this probability for every check flow and averaged it over the flows of each seed, side (benign or attack), delay level ($m\in\{1.5,2,4\}$) and extractor configuration (the ten configurations with a 5\,s activity timeout), and compared it with the share of flows that the re-extraction of Section~\ref{sec:timeouts} found cut. Figure~\ref{fig:cutmodel} shows the 300 pairs. The mean absolute error is 0.003 and the correlation 0.999; the correlation is helped by the wide range of the values, so the absolute errors are the more informative numbers. The clean flows are the records of the 120\,s extraction, so with a 300\,s active timeout only a few benign flows can be pushed past the timeout (3.2\% predicted, 3.3\% measured), and with 1800\,s and no inactive timeout the check reduces to both values being zero. For example, at the CICFlowMeter setting and $m=1.5$ the model predicts 9.1\% of benign flows cut and the re-extraction finds 9.2\%; at a 15\,s flow timeout and $m=4$ it predicts 59.3\% of attack flows and the re-extraction finds 59.1\%. The largest error, 0.05 on one seed (0.04 averaged over seeds), occurs with a 60\,s active and a 15\,s inactive timeout at the largest delay level for attack flows. There both timeouts are likely to fire, and the model over-predicts, as expected from the positive association of the two cut events. Under a flow timeout alone the formula is exact in distribution (Lemma~\ref{lem:cut}); the largest error there, 0.015, is within the sampling noise of the drawn delays.
+
+\begin{figure}[tp]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/cutmodel.pdf}
+\caption{Share of flows cut by the Packet attacker's delays: predicted by Eqs.~\eqref{eq:erlang} and~\eqref{eq:inactive} from clean timestamps versus measured by re-extraction. Each point is one seed, side, delay level and extractor configuration (ten configurations, three levels, five seeds); the dashed line is equality.}
+\label{fig:cutmodel}
+\end{figure}
+
+The model turns the reach of the cut into a quantity that an operator can compute for their own traffic and timeouts before deploying a detector: it needs the timestamps of the clean flows and a delay budget, not an attack implementation. It also explains why attack flows are rarely cut in Table~\ref{tab:reach}: the bound $(m-1)W(f)/(T-t_k)$ is small for short attack connections, whose forward activity is a small part of the slack to the timeout, while for long benign sessions the bound is loose and the exact Erlang probability is substantial.

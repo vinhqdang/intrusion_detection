@@ -37,3 +37,56 @@ def test_mono_pk_drops_only_above_threshold():
     dec["Flow Duration"] = 0.001
     out = mono_pk(dec)
     assert "Bwd IAT Min" not in out and "Flow Duration" in out and len(out) == len(MONO) - 1
+
+
+def _simulate_cut(M, seg, S, m, T_us, I_us, n=4000, seed=0):
+    """Monte Carlo share of flows that keep fewer packets after Exp(delta) delays, causal shift."""
+    from idsbench.pcap import pgen as P
+    from idsbench.pcap.pgen import timing_delta
+    rng = np.random.default_rng(seed)
+    delta = timing_delta(M, seg, np.full(S, float(m)), S)
+    starts = np.flatnonzero(np.r_[True, seg[1:] != seg[:-1]])
+    pos = np.arange(len(M)) - np.repeat(starts, np.diff(np.r_[starts, len(M)]))
+    delayed = (M[:, P.DIR] == 0) & (M[:, P.PAY] > 0) & (pos > 0)
+    clean = np.bincount(seg[cut_mask(seg, M[:, P.TS], T_us, I_us)], minlength=S)
+    cuts = np.zeros(S)
+    for _ in range(n):
+        d = np.where(delayed, rng.exponential(1.0, len(M)) * delta[seg], 0.0)
+        csum = np.zeros(len(M))
+        for s in range(S):
+            idx = np.flatnonzero(seg == s)
+            csum[idx] = np.cumsum(d[idx])
+        ts = M[:, P.TS] + csum
+        kept = np.bincount(seg[cut_mask(seg, ts, T_us, I_us)], minlength=S)
+        cuts += kept < clean
+    return cuts / n
+
+
+def _toy_flows():
+    from idsbench.pcap import pgen as P
+    # flow 0: client data at 0, 20, 40, 60 s, server replies; flow 1: short flow ending at 3 s
+    rows = [(0, 0, 0, 10), (0, 0, 1, 0), (0, 20, 0, 10), (0, 21, 1, 0), (0, 40, 0, 10), (0, 60, 0, 10), (0, 61, 1, 0),
+            (1, 0, 0, 10), (1, 1, 0, 10), (1, 2, 1, 0), (1, 3, 0, 10)]
+    seg = np.array([r[0] for r in rows])
+    M = np.zeros((len(rows), 9), dtype=np.int64)
+    M[:, P.TS] = np.array([r[1] for r in rows]) * US
+    M[:, P.DIR] = [r[2] for r in rows]
+    M[:, P.PAY] = [r[3] for r in rows]
+    return M, seg
+
+
+def test_predict_cut_matches_simulation_flow_timeout():
+    from idsbench.pcap.cut_model import predict_cut
+    M, seg = _toy_flows()
+    p = predict_cut(M, seg, 2, 2.0, 90 * US, None)
+    sim = _simulate_cut(M, seg, 2, 2.0, 90 * US, None)
+    assert np.allclose(p, sim, atol=0.03)
+    assert 0.05 < p[0] < 0.95
+
+
+def test_predict_cut_matches_simulation_inactive_timeout():
+    from idsbench.pcap.cut_model import predict_cut
+    M, seg = _toy_flows()
+    p = predict_cut(M, seg, 2, 2.0, 1800 * US, 25 * US)
+    sim = _simulate_cut(M, seg, 2, 2.0, 1800 * US, 25 * US)
+    assert np.allclose(p, sim, atol=0.03)

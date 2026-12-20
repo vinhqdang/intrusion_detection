@@ -52,3 +52,14 @@ Question: is the reach map specific to Tuesday/Friday of CIC-IDS2017?
   0.08-0.49 under Scale and Add. Monotone-PK drops all 15 MONO features on every seed (identical to xgb).
   BOTH: Symmetric >= 0.89 on all attackers (Burst 0.93) at worst FPR 2.9e-3; Combined >= 0.64 on all at worst FPR
   0.9e-3; Removal-BOTH drops the 37 direct features and ACK Flag Count (Burst 0.54).
+
+## D. Closed-form cut model
+
+`python -I -m idsbench.pcap.cut_model` predicts, per flow, the probability that the Packet attacker's timing action
+cuts the flow, from the clean timestamps only: under a flow/active timeout T the cut happens iff t_k + D_k > T with
+D_k ~ Gamma(n_k, delta) (exact); under an inactive timeout I, P(no cut) = prod_j (1 - exp(-(I - g_j)/delta)) (exact);
+with both, 1 - (1 - P_T)(1 - P_I) (independence approximation). Compared with the share of cut flows measured by
+re-extraction in the timeout sweep (10 configurations with A = 5 s, levels 1.5/2/4, benign and attack, 5 seeds; 300
+points): correlation 0.999, mean absolute error 0.003, max 0.05 (T60 + I15, attack, level 4). Output:
+`results/timeout_sweep/cut_model.csv`; figure `paper/jnsm/figures/cutmodel.pdf`. Tests in
+`tests/test_jnsm_extensions.py` check the formula against Monte Carlo simulation.
