@@ -47,6 +47,9 @@
 | 2026-12-02 | Prepared for submission to Computer Networks |
 | 2026-12-02 | Submitted to Computer Networks (Elsevier), COMNET-D-26-10109. Submitted version: commit `273564f`, files in `paper/submission/`. |
 | 2026-12-16 | Rejected by Computer Networks: limited innovation, and the contribution is not sufficiently demonstrated |
+| 2026-12-17 | Submitted to the International Journal of Information Security (Springer). Submitted version: commit `384ac80`, files in `paper/submission_ijis/`. |
+| 2026-12-20 | Rejected by IJIS (editor decision, clarity); transfer offered |
+| 2026-12-20 | Transferred and submitted to the Journal of Network and Systems Management (Springer). Submitted version: commit `f6f9e1e`, files in `paper/jnsm/submission/`. |
 
 ## 2026-12-02: prepared for Computer Networks (Elsevier)
 
@@ -106,7 +109,7 @@
   of the art. The editor called the problem relevant. A transfer to another Springer journal was offered (journal
   not named in the email).
 
-## 2026-12-20: rewritten for the Journal of Network and Systems Management (not yet submitted)
+## 2026-12-20: rewritten for and submitted to the Journal of Network and Systems Management
 
 - Springer transfer options: Scientific Reports, J. Supercomputing, JNSM, JCEN, Discover Computing, Discover Applied
   Sciences. JNSM chosen (flow monitoring and operations fit).
@@ -128,6 +131,10 @@
   formula, a sufficient condition for monotone certificates, Algorithm 1 (reach estimation) and Algorithm 2 (Combined
   defence from an attacker set); metric equations in Section 3; validation of the cut model against re-extraction
   (300 points, r = 0.999, mean abs. error 0.003; src/idsbench/pcap/cut_model.py). Manuscript now 21 pages.
+- Submitted on 2026-12-20 to JNSM (Springer) via transfer from IJIS. Title as above; authors Quang-Vinh Dang
+  (corresponding), Dat Le, Minh Ngoc Dinh. Submitted version: commit `f6f9e1e`; files in `paper/jnsm/submission/`
+  (manuscript.pdf, latex_source.zip, Fig1-4.eps, cover_letter.pdf, README.txt with the submission-system fields).
+  Manuscript number: not yet recorded.
 
 ## Lessons
 
