@@ -98,7 +98,17 @@
   (Figure 1), citations for the 1e-3 operating point (Axelsson 2000; Sommer and Paxson 2010), reference titles
   printed (`spphys_t.bst`). Submitted files: `paper/submission_ijis/` at commit 384ac80.
 
+## 2026-12-20: rejected by IJIS (editor decision, no reviewer reports)
+
+- Editor: Savio Sciancalepore. Reason: the contribution is not communicated clearly; the text is "highly compressed
+  and convoluted", the links between research problem, analysis and security insight are not explained, and several
+  central findings are stated ambiguously, so it is hard to tell what is demonstrated and how it advances the state
+  of the art. The editor called the problem relevant. A transfer to another Springer journal was offered (journal
+  not named in the email).
+
 ## Lessons
 
 - State the novelty against the closest prior work early and explicitly, as a contrast table in the introduction; listing findings is not enough.
 - Before submitting, check the journal's Guide for Authors for scope policies on AI/ML. Computers & Security does not consider ML-based security papers.
+- Clarity is a rejection reason on its own: one question, one claim per section, each finding stated once in plain
+  words with its number, and the link from problem to analysis to security insight spelled out before the details.
