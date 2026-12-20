@@ -1,0 +1,129 @@
+\section{Q2: What the Missing Reach Does to Defences}
+\label{sec:defences}
+
+\paragraph{Answer.} Three results answer Q2. (i) Against attackers they were not trained on, no defence keeps the altered-benign FPR at the $10^{-3}$ target, and higher recall comes with more false alarms (F2, Section~\ref{sec:heldout}). (ii) Leaving the packet-level attacker out of training costs more recall than leaving out a feature-space attacker (F3, Section~\ref{sec:price}). (iii) A detector that keeps only the features a feature-space model calls safe is exposed through the coupled features, both in recall and in false alarms (F4, Sections~\ref{sec:fa} and~\ref{sec:ceiling}). We link (ii) and (iii) to the coupled features; (i) has other causes as well, since several defences exceed the target already under a feature-space attacker.
+
+\subsection{Held-out evaluation}
+\label{sec:heldout}
+
+Without a defence, the detector is not robust at the strict operating point. Its clean recall is 0.968, and its worst-case recall under Packet falls to 0.177 (10 seeds). Table~\ref{tab:heldout} reports every defence. All keep clean recall near 0.97 at the realised clean FPR of about $10^{-3}$, except Combined, whose stricter threshold gives 0.955 at about $10^{-4}$.
+
+\begin{table*}[tp]
+\centering
+\caption{Held-out evaluation on CIC-IDS2017 Tuesday and Friday (XGBoost, 10 seeds, FPR target $10^{-3}$). Held-out WCR: worst-case recall against attackers not used in training, mean over the three held-out choices. Altered-benign FPR: false-alarm rate on benign test flows altered by each attacker. For Removal, Symmetric and Combined, each attacker's column uses the model trained without that attacker; for Burst, which no model trains on, it averages the three models. Worst: the largest of the four. No entry in the Worst column meets the target.}
+\label{tab:heldout}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}
+\toprule
+& Held-out & Clean & & \multicolumn{5}{c}{Altered-benign FPR ($\times10^{-3}$)} \\
+\cmidrule(l){5-9}
+Defence & WCR & recall & Clean FPR & Scale & Add & Packet & Burst & Worst \\
+\midrule
+Undefended & 0.125 & 0.968 & 1.0 & 1.20 & 0.24 & 1.38 & 1.24 & 1.38 \\
+Monotone   & 0.256 & 0.968 & 1.0 & 2.76 & 0.71 & 4.06 & 3.17 & 4.06 \\
+PGD-AT     & 0.370 & 0.968 & 1.0 & 5.14 & 0.88 & 2.59 & 1.95 & 5.14 \\
+Noise-A    & 0.421 & 0.969 & 1.0 & 11.6 & 1.68 & 2.99 & 2.27 & 11.6 \\
+Noise-S    & 0.443 & 0.969 & 1.0 & 3.37 & 1.42 & 2.57 & 2.44 & 3.37 \\
+Removal    & 0.699 & 0.966 & 1.0 & 0.48 & 0.93 & 5.91 & 3.94 & 5.91 \\
+Surrogate  & 0.214 & 0.970 & 1.0 & 9.90 & 0.79 & 0.73 & 1.23 & 9.90 \\
+Symmetric  & 0.540 & 0.969 & 1.0 & 1.35 & 0.67 & 0.55 & 2.11 & 2.11 \\
+Combined   & 0.446 & 0.955 & 0.1 & 1.27 & 0.19 & 0.25 & 0.56 & 1.27 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Every defence raises held-out recall above the undefended 0.125, and every defence, including the undefended model, exceeds the false-alarm target on altered benign traffic for at least one attacker. Figure~\ref{fig:tradeoff} plots held-out recall against the worst altered-benign FPR. Three defences are not dominated by another one: Combined (recall 0.446, worst FPR $1.27\times10^{-3}$), Symmetric (0.540, $2.11\times10^{-3}$) and Removal (0.699, $5.91\times10^{-3}$). Along this line, each gain in recall is paid for with false alarms. The highest recall, that of Removal, comes with 5.9 times the target FPR, reached under Packet. For an operator whose link carries one million benign flows a day, the target means about 1,000 false alarms a day; Removal would raise about 5,900 when benign traffic is altered as Packet alters it. Undefended and Combined exceed the target only slightly, within about two standard errors; the other defences exceed it clearly.
+
+\begin{figure}[tp]
+\centering
+\includegraphics[width=\columnwidth]{figures/tradeoff.pdf}
+\caption{Held-out worst-case recall against the worst altered-benign FPR (Table~\ref{tab:heldout}). The dashed line is the $10^{-3}$ target; the solid line joins the defences that no other defence beats on both axes.}
+\label{fig:tradeoff}
+\end{figure}
+
+A recall figure alone would rank Removal as the most robust defence, and a false-alarm figure on clean traffic would not separate the defences at all: all are at about $10^{-3}$. The next three subsections ask whether the coupled features explain part of this picture: Section~\ref{sec:price} compares defences trained with and without the packet-level attacker, Section~\ref{sec:fa} attributes false alarms to feature classes, and Section~\ref{sec:ceiling} trains detectors on each feature class.
+
+\subsection{Not knowing the packet-level attacker costs the most}
+\label{sec:price}
+
+If a defence fails only because it never saw the attacker, it should recover once that attacker is in training. Table~\ref{tab:price} compares Combined trained with and without each attacker. The recall lost by not knowing the attacker is 0.11 for Scale and 0.20 for Add, but 0.35 for Packet. For Burst, which no defence is trained on, Combined trained with Packet keeps 0.711 and Combined trained without it keeps 0.315. In all these comparisons the informed defence stays at or below the FPR target on altered benign traffic, so its recall is not bought with false alarms.
+
+\begin{table}[tp]
+\centering
+\caption{Recall lost by not knowing the attacker (Combined, 10 seeds). Inf.: trained with the test attacker (for Burst: with Packet). Uninf.: trained without it. Gap with 95\% bootstrap interval over seeds. FPR: altered-benign FPR under the test attacker, informed / uninformed ($\times10^{-3}$).}
+\label{tab:price}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+Test & Inf. & Uninf. & Gap [95\% CI] & FPR \\
+\midrule
+Scale  & 0.640 & 0.534 & 0.106 [0.031, 0.181] & 0.4 / 1.2 \\
+Add    & 0.670 & 0.466 & 0.204 [0.119, 0.288] & 0.9 / 0.2 \\
+Packet & 0.690 & 0.339 & 0.351 [0.290, 0.422] & 0.5 / 0.3 \\
+Burst  & 0.711 & 0.315 & 0.396 [0.329, 0.463] & 0.8 / 0.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two observations follow. First, the packet-level attackers are the ones a feature-space training set misses most. This is consistent with the coupled features: no feature-space attacker moves them, so a defence trained only on feature-space attackers has never seen them move. The packet-level and feature-space attackers also differ in other ways, so this comparison does not isolate the coupled features; Sections~\ref{sec:fa} and~\ref{sec:ceiling} do. Second, knowledge of Packet carries over to Burst, a different allocation of the same budget. Symmetric shows the same pattern (0.907 against 0.490 under Burst), but its informed version raises $3.1\times10^{-3}$ false alarms, so we do not rely on it.
+
+\subsection{The false alarms of Removal come from coupled features}
+\label{sec:fa}
+
+Removal is the defence with the highest recall and the most false alarms. When it is trained without Packet, it removes the features whose perturbability under Scale and Add is above the median. On all ten seeds these are exactly the 37 direct features, so the model it keeps uses only coupled and unreachable features: precisely the features that a feature-space model calls safe.
+
+We passed all 105,820 benign test flows through Packet and through Burst (three seeds) and counted the flows that become false alarms. For each such flow we then reset the coupled features, or the direct ones, to their clean values and scored it again (Table~\ref{tab:fa}). Removal raises 1,671 false alarms under Packet, 4.3 times the 386 of the undefended model. Since Removal uses no direct feature, resetting the coupled features clears all its alarms by construction; what the experiment shows is the size of the effect. A model of features that the feature-space threat model calls safe is more sensitive to packet-level changes of benign traffic than a model of all features. The coupled features that clear the most alarms on their own are the ACK count (57\% of alarms), Active Min (44\%), Bwd IAT Std (39\%) and Bwd Packet Length Mean (31\%), one from each mechanism in Table~\ref{tab:reach}.
+
+\begin{table}[tp]
+\centering
+\caption{False alarms on altered benign flows (317,460 flows per attacker, three seeds; training attackers Scale and Add). Cleared: share of false alarms that disappear when the coupled or the direct features are reset to their clean values.}
+\label{tab:fa}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{Packet} & \multicolumn{3}{c}{Burst} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Defence & Alarms & Coupled & Direct & Alarms & Coupled & Direct \\
+\midrule
+Undefended & 386  & 44\% & 83\% & 329  & 40\% & 92\% \\
+Removal    & 1671 & 100\% & 0\% & 1297 & 100\% & 0\% \\
+Symmetric  & 158  & 17\% & 93\% & 131  & 20\% & 95\% \\
+Combined   & 96   & 39\% & 98\% & 92   & 14\% & 99\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Symmetric and Combined, which train on altered benign copies, raise far fewer false alarms, and theirs are carried mostly by direct features. This is consistent with training on altered benign traffic teaching a detector that movement of a feature is not by itself a sign of attack, but only for the features that its training attackers move.
+
+\subsection{Removing the feature-space reach is not enough}
+\label{sec:ceiling}
+
+Removal suggests a simple design rule: train only on features the attacker cannot change. Table~\ref{tab:subset} tests this rule directly with detectors trained on subsets of the features (five seeds). The detector on the unreachable and coupled features (39 features) is the one a designer would build from a feature-space threat model. It keeps clean recall at 0.966, and Scale and Add cannot affect it, since they change none of its features; a feature-space evaluation would therefore call it fully robust. Under Packet its worst-case recall is 0.522 and its altered-benign FPR is $5.5\times10^{-3}$, close to Removal. The detector on the direct features alone fails under every attacker. The unreachable features alone cannot support the operating point: their scores take few distinct values (on one seed, 8.8\% of benign calibration flows tie at the highest score), so no threshold reaches FPR $10^{-3}$.
+
+\begin{table}[tp]
+\centering
+\caption{Detectors trained on feature subsets (XGBoost, FPR $10^{-3}$, five seeds). Worst-case recall per attacker and altered-benign FPR under Packet ($\times10^{-3}$). U + C: unreachable and coupled features. The unreachable features alone reach no threshold at $10^{-3}$.}
+\label{tab:subset}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccccc}
+\toprule
+Features & $n$ & Clean & Scale & Add & Packet & Burst & FPR \\
+\midrule
+All & 76 & 0.968 & 0.122 & 0.095 & 0.176 & 0.175 & 1.6 \\
+Direct & 37 & 0.964 & 0.000 & 0.000 & 0.087 & 0.087 & 2.6 \\
+U + C & 39 & 0.966 & 0.967 & 0.967 & 0.522 & 0.495 & 5.5 \\
+Unreachable & 14 & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A feature-space evaluation would report the 39-feature detector as fully robust at no clean cost. Against a client that writes packets it loses about half its recall and raises false alarms at five times the target.
+
+\subsection{Robustness of the evaluation}
+\label{sec:checks}
+
+The pre-registered primary hypothesis was that Combined would beat the best other defence in held-out recall. It did not: the difference to Removal is $-0.253$ (95\% interval $-0.317$ to $-0.185$). We therefore present Combined as the strongest combination we tried, not as an improvement, and report its ablations in Appendix~\ref{app:prereg}. Combined also stays below the best defence for three further model families (LightGBM, CatBoost and a multilayer perceptron), where Symmetric beats it by 0.06 to 0.30. On the Wednesday capture of CIC-IDS2017, the best defence is Noise-S, which beats Combined by 0.25 (Appendix~\ref{app:families}).

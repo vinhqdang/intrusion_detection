@@ -1,0 +1,50 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,decorations.pathreplacing,backgrounds}
+\definecolor{cdir}{HTML}{2C6FB7}
+\definecolor{ccou}{HTML}{D9822B}
+\definecolor{cunr}{HTML}{8A8A8A}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\small,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=1.55cm, text width=3.0cm, inner sep=4pt, fill=white},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  feat/.style={draw, align=left, execute at begin node=\raggedright, text width=5.2cm, inner sep=4pt, minimum height=1.25cm}]
+
+% pipeline
+\node[box] (cli) {\textbf{Client (attacker)}\\[2pt]\footnotesize delays, pads and\\ \footnotesize inserts its own packets};
+\node[box, right=1.5cm of cli] (srv) {\textbf{Protocol and server}\\[2pt]\footnotesize replies follow the\\ \footnotesize client's packets in time};
+\node[box, right=1.5cm of srv] (ext) {\textbf{Flow extractor}\\[2pt]\footnotesize activity timeout 5\,s\\ \footnotesize flow timeout 120\,s};
+\draw[arr] (cli) -- node[above,font=\sffamily\footnotesize]{packets} (srv);
+\draw[arr] (srv) -- node[above,font=\sffamily\footnotesize]{packets} (ext);
+
+% feature record
+\node[feat, fill=cdir!15, draw=cdir, below=1.35cm of cli.south west, anchor=north west, xshift=0cm] (dir)
+  {\textbf{\color{cdir}Direct (37)}\\ \footnotesize forward sizes, counts and inter-arrival times, duration, rates};
+\node[feat, fill=ccou!15, draw=ccou, right=0.35cm of dir] (cou)
+  {\textbf{\color{ccou}Coupled (25)}\\ \footnotesize backward packets and bytes, FIN/RST/PSH counts, Idle/Active, Bwd IAT Std/Min, ACK count};
+\node[feat, fill=cunr!15, draw=cunr, right=0.35cm of cou, text width=3.6cm] (unr)
+  {\textbf{\color{cunr}Unreachable (14)}\\ \footnotesize SYN count, initial windows; 9 constant};
+
+\node[fit=(dir)(cou)(unr), draw, dashed, inner sep=5pt, label={[font=\sffamily\footnotesize\bfseries,anchor=south]north:Flow record (76 features)}] (rec) {};
+\draw[arr] (ext.south) -- (ext.south |- rec.north);
+
+\draw[arr, cdir, dashed] (cli.south) -- node[right, font=\sffamily\scriptsize, text=cdir, align=left, pos=0.35]{feature-space view} (cli.south |- dir.north);
+% mechanisms into coupled
+\node[font=\sffamily\scriptsize, align=left, text width=5.4cm, anchor=north west, execute at begin node=\raggedright] at ($(cou.south west)+(0.05,-0.12)$)
+ {\textbf{shift}: server replies move with delayed packets\\
+  \textbf{idle}: a delay opens a gap $>$ 5\,s\\
+  \textbf{cut}: flow passes 120\,s, server packets drop out\\
+  \textbf{insertion}: inserted ACKs};
+
+% braces
+\draw[decorate, decoration={brace, amplitude=6pt, mirror}, very thick, cdir]
+  ($(dir.south west)+(0,-1.35)$) -- node[below=7pt, font=\sffamily\footnotesize, align=center, text=cdir]{What a feature-space threat model\\ lets the client change (Scale, Add attackers)} ($(dir.south east)+(0,-1.35)$);
+\draw[decorate, decoration={brace, amplitude=6pt, mirror}, very thick, ccou]
+  ($(dir.south west)+(0,-2.55)$) -- node[below=7pt, font=\sffamily\footnotesize, align=center, text=ccou]{What the client actually changes through packets (Packet, Burst attackers): its \emph{causal reach}} ($(cou.south east)+(0,-2.55)$);
+
+% consequences
+\node[draw=ccou, rounded corners=2pt, font=\sffamily\footnotesize, align=left, text width=3.6cm, anchor=north west, fill=ccou!6, execute at begin node=\raggedright] at ($(unr.south west)+(0,-0.35)$)
+ {Defences that treat the coupled features as fixed miss evasions through them and raise false alarms when benign flows move along them.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,55 @@
+\section{Threat Model and Experimental Setup}
+\label{sec:setup}
+
+\subsection{Threat model}
+\label{sec:threat}
+
+The attacker controls the client socket of a connection and nothing else. It may delay its own packets, pad their payload up to the maximum segment size, and insert extra packets; on TCP connections the inserted packets are pure acknowledgements. It may not remove or shrink anything, and it may not change a server packet. Server packets still move in time when the client packets they answer are delayed. The attacker cannot see the detector's model. Two of our search strategies may query the detector's score (score-level black-box access); the third has no access and transfers changes found against the undefended model.
+
+The attacker's effort is a budget. A budget picks one or more of the three actions (delay, pad, insert) and a multiplier $m \in \{1.5, 2, 5\}$ that bounds how much each action may grow the flow; for example, $m=2$ allows the total delay to equal the flow's original forward inter-arrival time. This gives 21 budgets. The largest multiplier describes a strong client (Appendix~\ref{app:attackers}).
+
+\subsection{Data and flow extractor}
+\label{sec:data}
+
+We use the Tuesday and Friday packet captures of CIC-IDS2017~\cite{sharafaldin2018}, with five attack families: FTP-Patator, SSH-Patator, Bot, PortScan and DDoS. Flows are extracted with CICFlowMeter-style rules: bidirectional five-tuple, 120\,s flow timeout, 5\,s activity timeout, and closure on reset or on the second FIN. Each flow is joined to the published CIC labels (Appendix~\ref{app:data}). We keep connection flows only, that is TCP flows with a complete handshake and UDP flows with at least two packets, because a scan probe that never connects has nothing for a client to evade with. Duplicate rows are removed before any split. Each flow has 76 features. The same extractor is used for training, calibration, testing and every attack.
+
+\subsection{Attackers}
+\label{sec:attackers}
+
+We use two attackers that act on feature vectors, as most defences assume, and two that act on packets.
+
+\begin{itemize}
+\item \textbf{Scale} multiplies the client's inter-arrival times, packet sizes and packet counts by the multiplier and updates the derived features.
+\item \textbf{Add} adds a delay to each client inter-arrival time, pads and inserts packets, and also delays the server's replies on request--response flows. It is written independently of Scale.
+\item \textbf{Packet} rewrites the client's packets in the capture and re-extracts the flow with the detector's extractor. Delays are drawn per packet, padding is drawn per packet, and inserted acknowledgements are spread over the connection. Every later packet, client or server, shifts by the delay added before it. A flow that becomes longer than 120\,s is cut by the extractor, as it would be in deployment.
+\item \textbf{Burst} is a second packet-level attacker with the same budget, used only for testing. It puts the whole delay before a single packet, pads each packet with probability one half to its largest allowed size, and inserts all acknowledgements in one burst.
+\end{itemize}
+
+For each budget, three search strategies look for the change that lowers the detector's score most: a greedy search, a stronger coordinate search, and a transfer of the change found against the undefended model. We report the worst case over strategies and all 21 budgets, including the strong $m=5$.
+
+\subsection{Detectors and defences}
+\label{sec:defenders}
+
+The undefended detector is XGBoost~\cite{chen2016xgboost} with 300 trees of depth 8, scored by its raw margin. All defences in Table~\ref{tab:defences} use the same model unless their mechanism requires otherwise. Their implementation is described in Appendix~\ref{app:defences}. Three defences learn from attacker examples: Removal, Symmetric and Combined. For them the choice of training attackers matters, and we evaluate them with a held-out protocol (Section~\ref{sec:metrics}).
+
+\subsection{Operating point and metrics}
+\label{sec:metrics}
+
+\paragraph{Operating point.} Every detector is set to an FPR of $10^{-3}$ by a split-conformal threshold on benign calibration flows~\cite{angelopoulos2021,dang2026fuzzyconformal}. The benign test split has 105,820 flows, enough to measure an FPR of $10^{-3}$ with about 100 expected false alarms. Combined sets its threshold so that the FPR is also at most $10^{-3}$ on benign calibration flows altered by its training attackers.
+
+\paragraph{Worst-case recall.} For each attack family we take the lowest recall over budgets and search strategies, and then average over the five families with equal weight. A defence that fails against one budget fails for an operator who faces that budget.
+
+\paragraph{Held-out worst-case recall.} Defences that learn from attackers are trained on two of Scale, Add and Packet and tested against the third. Their held-out worst-case recall is the mean over the three choices of the held-out attacker. Defences that do not learn from attackers are tested against all three, and the same mean is reported. Burst is never used for training.
+
+\paragraph{False alarms on altered benign traffic.} An attacker's changes also occur in benign traffic: delays from congestion, padding by applications, extra acknowledgements. A defence that learns ``altered means attack'' raises false alarms on such traffic, and its clean FPR does not show it. We therefore pass 30,000 benign test flows through each attacker at random budgets and report the FPR at the detector's threshold. We call it the altered-benign FPR. With 30,000 flows about 30 false alarms are expected at the target, and the standard error of one split's rate is about $0.18\times10^{-3}$, so values close to $10^{-3}$ should be read with that noise in mind.
+
+\paragraph{Seeds and pre-registration.} Results are means over 10 random splits of one data pool; confidence intervals are bootstrap intervals over these splits and describe stability across splits, not inference about other networks. The defence evaluation, its primary hypothesis and its statistics were pre-registered before the runs (Appendix~\ref{app:prereg}).
+
+\subsection{Measuring the causal reach}
+\label{sec:reachmethod}
+
+A feature is \emph{changed} by an attacker if the attacker changes its value on more than 0.1\% of 4,000 training flows (2,000 benign, 2,000 attack) at random budgets. We call a feature \emph{direct} if Scale or Add changes it, \emph{coupled} if only Packet or Burst changes it, and \emph{unreachable} if no attacker changes it. The coupled features are thus the part of the client's reach that our feature-space attackers do not model. Classes are the majority over five seeds.
+
+To find the mechanism behind each coupled feature, we apply one packet action at a time to the same flows. A coupled feature is labelled \emph{insertion} if inserting acknowledgements changes it, \emph{shift} if delays change it on flows that stay shorter than 120\,s, and \emph{cut} if delays change it on flows that the extractor splits at 120\,s.
+
+\paragraph{Implementation and tool use.} The code, the result files and the pre-registration are public at \url{https://github.com/vinhqdang/intrusion_detection}. Generative AI tools were used to support code writing and the editing of the text. The research ideas, the study design and the interpretation of the results are the authors' own. The authors reviewed all code, checked every reported number against the result files, and take full responsibility for the article.

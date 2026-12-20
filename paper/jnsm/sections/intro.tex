@@ -1,0 +1,38 @@
+\section{Introduction}
+\label{sec:intro}
+
+Network operators increasingly use machine-learning classifiers on flow records to detect attacks. On public benchmarks such as CIC-IDS2017 these classifiers often reach an area under the ROC curve close to one. Two properties matter more in operation. The first is a low false-positive rate (FPR): attacks are rare among flows, so most alarms are false unless the FPR is very low~\cite{axelsson2000}, and false alarms are a main reason why such detectors are hard to run~\cite{sommer2010}. The second is resistance to cheap evasion. Real attackers rarely compute gradients against a model; they change their traffic in simple ways~\cite{apruzzese2022gradients}. The cheapest change is to the attacker's own end of the connection: the client can delay its packets, pad them, or send extra ones without changing what the attack does.
+
+Several recent defences address this client-side threat~\cite{abbasi2026monotone,abdelnabi2026constrained,mohamed2026robustids,elshehaby2026ps,yang2026had}. They share one design step. Each decides which flow features the attacker can change, and then makes the detector tolerant to changes in those features: it constrains the model to be monotone in them, trains on perturbed copies, or removes them. The decision is made in feature space, feature by feature. For example, a monotone defence treats the server's packet counts and byte totals as fixed, because the client cannot write the server's packets~\cite{abbasi2026monotone}.
+
+This step has a gap. The client does not write flow features; it writes packets. The features are computed by a flow extractor from the client's packets, from the server's replies, and from the extractor's own timeouts. A client action therefore changes features it never touches. When the client delays a packet, the server's reply comes later, so the server-side timing changes. When a delay creates a gap longer than the extractor's activity timeout, idle periods appear in the record. When the total delay makes the flow longer than the flow timeout, the extractor splits the flow, and the record that is scored loses server packets, server bytes and closing flags. Pierazzi et al.\ call such changes side effects of a problem-space attack~\cite{pierazzi2020}. We call the full set of features that a client changes, directly or through these side effects, its \emph{causal reach} (Figure~\ref{fig:concept}).
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{figures/concept.pdf}
+\caption{Causal reach of a client-side attacker. A feature-space threat model assumes that the client changes only the direct features (blue). The client's packets also change the coupled features (orange), through the server's replies and the extractor's timeouts. Counts are from CIC-IDS2017 Tuesday and Friday (Section~\ref{sec:reach}).}
+\label{fig:concept}
+\end{figure*}
+
+This paper asks three questions.
+\begin{itemize}
+\item[Q1.] Which flow features can a client-side attacker change, and through which mechanisms?
+\item[Q2.] What happens to recent defences when the attacker's reach is larger than the one they were designed for?
+\item[Q3.] What should operators and defence designers do differently?
+\end{itemize}
+
+To answer them we use CIC-IDS2017 packet captures and four attackers. Two change flow features directly, as most defences assume; we call them feature-space attackers. Two rewrite the client's packets and re-extract every flow with the detector's own extractor; we call them packet-level attackers. A feature is \emph{direct} if a feature-space attacker changes it, \emph{coupled} if only a packet-level attacker changes it, and \emph{unreachable} if no attacker changes it. ``Causal'' is meant in the mechanistic sense: a feature is in the reach if an intervention on the client's packets, followed by re-extraction, changes it. We make no statistical causal claim.
+
+The paper establishes five findings. The first answers Q1, the next three answer Q2, and the last answers Q3.
+
+\begin{itemize}
+\item[F1.] \emph{The client's reach is larger than the feature-space model.} The packet-level attackers change 62 of the 76 flow features: the 37 direct features and 25 coupled ones. Most coupled features change because a delay makes the extractor split the flow at its 120\,s timeout. Twelve of them are features that a published monotone defence treats as unchangeable (Section~\ref{sec:reach}).
+\item[F2.] \emph{No defence keeps its false-alarm rate on altered benign traffic.} We test eight defence configurations against attackers they were not trained on, at an FPR of $10^{-3}$ on clean traffic, and pass benign traffic through each attacker. Every configuration, including the undefended detector, exceeds $10^{-3}$ on altered benign traffic for at least one attacker, and higher recall comes with more false alarms (Section~\ref{sec:heldout}).
+\item[F3.] \emph{Missing a packet-level attacker costs the most recall.} Combined loses 0.35 of its worst-case recall against the packet-level attacker when that attacker is left out of its training, against 0.11 and 0.20 for the feature-space attackers (Section~\ref{sec:price}).
+\item[F4.] \emph{Keeping only the features a feature-space model calls safe is not safe.} A detector restricted to coupled and unreachable features is immune to feature-space attackers, but loses half its recall to the packet-level attacker and raises 5.5 times the target FPR on altered benign traffic. The feature-removal defence with the highest recall is such a detector, with 4.3 times the false alarms of the undefended one. The 14 unreachable features alone cannot reach the operating point at all (Sections~\ref{sec:fa} and~\ref{sec:ceiling}).
+\item[F5.] \emph{Threat models should be derived from packets.} The attacker's reach should be computed with the detector's own extractor and timeouts, and defences should report false alarms on benign traffic altered at the packet level (Section~\ref{sec:discussion}).
+\end{itemize}
+
+F1 is a measurement and F2 to F4 are evaluations; none depends on a statistical model. The defence evaluation of F2 was pre-registered. The analyses behind F1, F3 and F4 were designed after it, on the same data, and are exploratory. One of the eight configurations, Combined, is our own combination of the defences' mechanisms. We include it as a stress test of what these mechanisms can achieve together, not as a proposed method: it did not beat the best single defence. Code, data processing and all result files are public.
+
+Section~\ref{sec:related} reviews flow extraction, evasion and recent defences. Section~\ref{sec:setup} describes the threat model, the data, the attackers, the defences and the metrics. Sections~\ref{sec:reach} and~\ref{sec:defences} answer Q1 and Q2. Section~\ref{sec:discussion} answers Q3 and discusses limitations.

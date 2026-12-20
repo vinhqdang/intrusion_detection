@@ -1,0 +1,39 @@
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{Flow extraction}
+
+A flow-based detector does not see packets. A flow extractor such as CICFlowMeter, which produced the CIC datasets~\cite{sharafaldin2018}, groups packets into bidirectional flows by their five-tuple and computes about 80 statistics per flow: counts, sizes and inter-arrival times in each direction, flag counts, and active and idle periods. Two timeouts shape the record. The activity timeout (5\,s in our extractor) separates active periods from idle ones. The flow timeout (120\,s) ends a flow: packets after it start a new flow, and only the first part is scored as the original connection. Several studies show that extractor details change what a detector learns and how it is evaluated~\cite{engelen2021,lanvin2023,flood2024smells,arp2022dos}. We use the same observation from the attacker's side: the extractor decides which features a client action changes.
+
+\subsection{Evasion in feature space and in problem space}
+
+Pierazzi et al.\ distinguish feature-space attacks, which change feature vectors, from problem-space attacks, which change the real object and recompute its features~\cite{pierazzi2020}. A problem-space change can have side effects: features change because the object was rebuilt, not because the attacker targeted them. Constrained feature-space attacks on flows add domain rules to keep feature vectors plausible~\cite{chernikova2022,sheatsley2022,teuffenbach2020}. Packet-level attacks change real traffic~\cite{hashemi2019,liu2026netmasquerade,gong2026flowuap}, and Verkerken et al.\ give a host-space threat model close to our client-side one~\cite{verkerken2026hostspace}. What has not been measured is how large the side effects are for a client that controls only its own packets, and what they do to defences built on a feature-space model.
+
+\subsection{Recent defences and what they assume}
+
+Table~\ref{tab:defences} lists the defences we evaluate. All of them define the attacker's capability feature by feature. Abbasi et al.\ constrain gradient boosting to be monotone in the features an increase-only client raises, treat server-side features as fixed, and give a certificate of unevadability under that model~\cite{abbasi2026monotone}. Abdel-Nabi trains against a projected gradient attack constrained to feasible feature changes~\cite{abdelnabi2026constrained}. Mohamed and Taherdoost compare adversarial training with noise augmentation on controllable features~\cite{mohamed2026robustids}. ElShehaby and Matrawy score how easily each feature can be perturbed and remove the most perturbable ones~\cite{elshehaby2026ps}. Yang et al.\ train against a surrogate class of attacks whose manipulable features are perturbed~\cite{yang2026had}. Most of these defences are validated against the perturbation used to build them, and none reports false alarms on benign traffic altered by a packet-level attacker at a strict FPR.
+
+\begin{table*}[tp]
+\centering
+\caption{Defence configurations evaluated in this paper, as we implemented them (Appendix~\ref{app:defences}). The last column marks defences that are built from copies produced by our attackers; they are evaluated only against an attacker left out of their training (Section~\ref{sec:metrics}). The other defences use their own perturbations.}
+\label{tab:defences}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{8.2cm}c@{}}
+\toprule
+Name & Source & Mechanism & Uses our attackers \\
+\midrule
+Undefended & -- & XGBoost on all 76 features & no \\
+Monotone & Abbasi et al.~\cite{abbasi2026monotone} & XGBoost constrained to be non-decreasing in 15 client-increasable features; 15 server-side features treated as fixed & no \\
+PGD-AT & Abdel-Nabi~\cite{abdelnabi2026constrained} & Training on copies from an increase-only projected gradient attack & no \\
+Noise-A, Noise-S & Mohamed and Taherdoost~\cite{mohamed2026robustids} & Training on noise-perturbed attack copies (A), or attack and benign copies (S) & no \\
+Removal & ElShehaby and Matrawy~\cite{elshehaby2026ps} & Remove the features whose perturbability under the training attackers is above the median & yes \\
+Surrogate & Yang et al.~\cite{yang2026had} & Third class of attacks with perturbed manipulable features & no \\
+Symmetric & this paper & Training on attack and benign copies from the training attackers & yes \\
+Combined & this paper & Monotone constraint, symmetric worst-case copies and a threshold calibrated on altered benign traffic & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Evaluations of robustness}
+
+Tramèr et al.\ show that defences tested only against the attacks they were built for can fail against others~\cite{tramer2020adaptive}. Two recent evaluations for intrusion detection test attacks in normalised feature space with accuracy as the only metric~\cite{tasfia2026revisiting}, or train and test adversarial training with the same packet-level perturbation~\cite{ntakokoungni2026windows}. Neither holds the attacker out of training or counts false alarms on altered benign traffic. We do both, and we explain the results through the attacker's causal reach.

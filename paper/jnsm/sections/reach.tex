@@ -1,0 +1,31 @@
+\section{Q1: What the Client Reaches}
+\label{sec:reach}
+
+\paragraph{Answer.} A client that only delays, pads and inserts its own packets changes 62 of the 76 flow features. Thirty-seven are direct: the feature-space attackers change them too. Twenty-five are coupled: they change only when the flow is re-extracted from packets. The remaining 14 are unreachable, and nine of those are constant in this data. The counts depend on the threshold for ``changed'' (0.1\% of flows): at 1\% the client changes 59 features, of which 22 coupled, and at 5\% it changes 51, of which 14 coupled.
+
+\paragraph{The coupled features.} Table~\ref{tab:reach} groups the 25 coupled features by mechanism. Most of them (16) change only through the flow cut. When the added delay makes a connection longer than the 120\,s flow timeout, the extractor ends the flow, and the scored record loses the server packets, server bytes and closing flags that arrive later. The other nine change through more than one mechanism, and the cut is always among them. Two server timing features also change on flows that are not cut, because the server's replies move with the delayed client packets. The ACK count also changes through inserted acknowledgements. The six active and idle features change through all three: a delay can open a gap longer than the 5\,s activity timeout, and an inserted packet can close one.
+
+\begin{table*}[tp]
+\centering
+\caption{The 25 coupled features: features that no feature-space attacker changes but the packet-level attackers do. Shares are the percentage of benign and of attack flows whose value the Packet attacker changes at a random budget (mean over five seeds). ``Fixed in Monotone'' counts the features that the Monotone defence treats as unchangeable.}
+\label{tab:reach}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{7.4cm}ccc@{}}
+\toprule
+Mechanism & Features & Benign (\%) & Attack (\%) & Fixed in\\
+& & & & Monotone \\
+\midrule
+cut & Total Backward Packets, Total Length of Bwd Packets, Subflow Bwd Packets, Subflow Bwd Bytes, Bwd Header Length, Bwd Packet Length Max, Min, Mean and Std, Avg Bwd Segment Size & 0.3--6.8 & 0.0--0.5 & 9 of 10 \\
+cut & FIN, RST and PSH Flag Count, Fwd PSH Flags, Bwd PSH Flags, min\_seg\_size\_forward & 0.3--4.4 & 0.0--0.6 & 3 of 6 \\
+shift, cut & Bwd IAT Std, Bwd IAT Min & 4.1--19.7 & 0.9--55.8 & 0 of 2 \\
+insertion, cut & ACK Flag Count & 23.3 & 57.2 & 0 of 1 \\
+insertion, shift, cut & Active Std, Active Min, Idle Mean, Idle Std, Idle Max, Idle Min & 12.8--20.2 & 10.3--51.5 & 0 of 6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Benign and attack flows are reached differently.} The cut features change on up to 6.8\% of benign flows but on at most 0.6\% of attack flows. Long benign sessions are the flows that a delay pushes past the timeout; short attack connections rarely are. The insertion and shift features behave the other way: the ACK count changes on 57.2\% of attack flows and Bwd IAT Std on 55.8\%, because a regular, short attack flow is easy to disturb with one extra packet or one long gap. For a defender this means that the coupled features offer the attacker a route to evasion and, on benign traffic, a route to false alarms.
+
+\paragraph{Fixed features are not fixed.} The Monotone defence treats 15 features as unchangeable: the server's packet counts and sizes, the SYN, FIN and RST counts, the initial window sizes and the minimum forward segment size. Twelve of them are coupled, all through the flow cut; the other three (SYN Flag Count and the two initial window sizes) are unreachable under our threat model. Two of its 15 monotone features, Bwd IAT Min and ACK Flag Count, are coupled as well. As a result its monotonicity can be violated. We counted the attacker's search states in which a monotone feature decreases. On Tuesday and Friday this happens in 0.14\% of states under Packet (at most 4.3\% for one budget) and 0.04\% under Burst; on the Wednesday capture of CIC-IDS2017, whose denial-of-service flows are long, it happens in 28\% of states under both. It never happens under the feature-space attackers. The certificate holds for the attacker it was designed against and can fail for a client that writes packets, how often depending on the traffic.
+
+\paragraph{What remains unreachable.} Nine of the 14 unreachable features (the three URG features and six bulk-transfer features) are constant in this data. The other five are the SYN, CWE and ECE flag counts and the two initial window sizes. Our threat model keeps the client's socket options fixed; a client that also chose its initial window would leave even fewer features out of reach.

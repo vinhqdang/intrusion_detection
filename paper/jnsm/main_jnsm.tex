@@ -1,0 +1,77 @@
+\documentclass[twocolumn]{svjour3}
+
+\smartqed  % flush right qed marks
+
+\journalname{Journal of Network and Systems Management}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\sloppy
+
+% Model and feature names are written verbatim (underscores are kept as typed).
+\newcommand{\dfn}[1]{\texttt{\detokenize{#1}}}
+
+\hypersetup{pdftitle={Which Flow Features Can a Client-Side Attacker Change? A Packet-Level Analysis of Defences for Machine-Learning Intrusion Detection},pdfauthor={Quang-Vinh Dang, Dat Le, Minh Ngoc Dinh}}
+\begin{document}
+
+\title{Which Flow Features Can a Client-Side Attacker Change? A Packet-Level Analysis of Defences for Machine-Learning Intrusion Detection}
+
+\titlerunning{Which flow features can a client-side attacker change?}
+
+\author{Quang-Vinh Dang \and Dat Le \and Minh Ngoc Dinh}
+
+\authorrunning{Q.-V. Dang et al.}
+
+\institute{Q.-V. Dang (corresponding author) \at British University Vietnam, Hung Yen, Vietnam \\
+\email{vinh.dq4@buv.edu.vn} \\
+ORCID: 0000-0002-3877-8024
+\and
+D. Le \at Ho Chi Minh City University of Economics and Finance, Ho Chi Minh City, Vietnam \\
+\email{datla@uef.edu.vn}
+\and
+M.N. Dinh \at Millennia Education, Vietnam \\
+\email{minh.dinh@maeducation.com}}
+
+\date{Received: date / Accepted: date}
+
+\maketitle
+
+\input{sections/abstract}
+
+\input{sections/intro}
+\input{sections/related}
+\input{sections/setup}
+\input{sections/reach}
+\input{sections/defences}
+\input{sections/discussion}
+
+%==============================================================================
+% Back matter (Springer: Statements and Declarations, before the appendix and references)
+\section*{Statements and Declarations}
+
+\paragraph{Competing interests.} The authors have no relevant financial or non-financial interests to disclose.
+
+\paragraph{Funding.} No funding was received for conducting this study.
+
+\paragraph{Author contributions.} Q.-V.D. conceived the study and designed the threat model, the attackers, the evaluation protocol and the causal-reach analyses; implemented the software; ran the experiments; and wrote the original draft. D.L. reviewed the related work on defences for network intrusion detection, checked the implementation of the defences against their published descriptions, and contributed to the interpretation of the results. M.N.D. validated the reported numbers against the result files, checked the figures and tables, and contributed to the interpretation of the results. All authors reviewed and edited the manuscript and approved the final version.
+
+\paragraph{Data availability.} The datasets are public: the CIC-IDS2017 raw captures and flow tables, the CSE-CIC-IDS2018 captures and flow tables, the CIC-IoT2023 captures, and the further packet sources screened in Appendix~\ref{app:families} (HIKARI-2021, TON\_IoT, CTU-13 and Zenodo record 24560977). The code that builds the flows, the attackers, the defences and the tables, together with the result files, is available at \url{https://github.com/vinhqdang/intrusion_detection}. The raw captures are distributed by the Canadian Institute for Cybersecurity and by a public mirror; their SHA-256 digests are reported in the code and data repository.
+
+\paragraph{Ethics approval.} Not applicable: the study uses public, anonymised network traffic datasets and involves no human participants or animals.
+
+\paragraph{Use of generative AI.} During the preparation of this work the authors used generative AI tools to support writing and coding. All research ideas, the study design and the interpretation of the results are the authors' own. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
+\input{sections/appendix}
+
+\bibliographystyle{spphys_t}
+\bibliography{refs}
+
+\end{document}

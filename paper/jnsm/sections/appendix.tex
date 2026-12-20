@@ -1,0 +1,95 @@
+%==============================================================================
+\appendix
+
+\section{Attackers}
+\label{app:attackers}
+
+In the code and result files, Scale, Add, Packet and Burst are named G1, G2, P and P2.
+
+\paragraph{Scale.} Multiplies the forward inter-arrival times and the flow duration by $m$ (delay), scales forward packet lengths up to 1500 bytes (pad), and scales the forward packet and byte totals (insert). Derived features are updated by delta rules that keep the original offset. Backward timing and the active and idle features are unchanged.
+
+\paragraph{Add.} Adds a delay with mean $\delta=(m-1)\,\overline{\mathrm{IAT}}_\mathrm{fwd}$ (at least 1\,ms) to each client inter-arrival, so that the added duration equals that of Scale at the same $m$. Forward IAT total, mean, maximum, minimum and standard deviation and the flow duration are updated accordingly. On flows with more than one packet in each direction the server answers later: the backward IAT total, mean and maximum and the active mean and maximum grow by the share of the delay that falls between server packets. Padding draws each client data packet uniformly up to $\min(\mathrm{MTU}, m\bar{x})$, and insertion adds $\lceil (m-1)n_\mathrm{fwd}\rceil$ zero-payload forward packets.
+
+\paragraph{Packet.} Works on the packet list and calls the detector's extractor. Delay adds an exponential delay with mean $(m-1)I/n_d$ before each of the $n_d$ client data packets after the first, where $I$ is the original forward inter-arrival total; every later packet moves by the delay added so far. Padding grows each client data packet to a size drawn uniformly between its size and $\min(\mathrm{MSS}, m\cdot\mathrm{size})$, with MSS 1460 bytes for TCP and 1472 for UDP. Insertion adds $\lceil(m-1)n_\mathrm{fwd}\rceil$ pure acknowledgements at uniform times between the third and the last packet, only on TCP flows with a complete handshake that last at least 2\,s; other flows receive none. The order is insertion, padding, delay, so inserted packets are also delayed. Packets beyond 120\,s from the flow start fall into a new flow, and the first part is scored.
+
+\paragraph{Burst.} Same budget as Packet. The total delay $(m-1)I$ is placed before one client data packet chosen at random; each data packet is padded with probability one half to $\min(\mathrm{MSS}, m\cdot\mathrm{size})$; the acknowledgements are inserted as one burst, 1\,ms apart, at a random time.
+
+\paragraph{Search strategies.} The greedy search tries group subsets with two levels per group. The coordinate search sweeps five levels in $[1,m]$ per group with one restart. The transfer strategy replays the states found by the coordinate search against the undefended model.
+
+\paragraph{Cost of the largest multiplier.} At $m=5$ the delay totals four times the original forward inter-arrival time, and packet sizes and counts may grow fivefold. Such traffic is plausible for brute-force and bot traffic, which is not latency-critical, but it describes a strong client, not a cheap one.
+
+\section{Data}
+\label{app:data}
+
+Raw packets are read into flows with a bidirectional five-tuple, a 120\,s flow timeout, a 5\,s activity timeout and closure on a reset or the second FIN; a SYN always opens a new flow. Each flow is joined to the CIC flow table by its direction-free five-tuple and a start time within 60\,s, after a +3\,h time-zone shift. Unmatched flows are dropped and counted; the attack match rate is above 90\% on both days. A flow takes an attack label when its matched rows include that label and it matches the family's published attacker and victim; otherwise it takes the majority label of its matched rows, with ties to benign. Thirty of the 76 features agree with the published CIC values within 1\% on at least 90\% of matched flows; the others differ in flag and header accounting, a known property of CICFlowMeter~\cite{engelen2021,lanvin2023}. The SHA-256 digest of each capture is recorded in the repository.
+
+\section{Defence implementation}
+\label{app:defences}
+
+\paragraph{Monotone.} XGBoost with a $+1$ monotone constraint on 15 features that an increase-only client cannot reduce (forward counts, sizes and timing totals, ACK count and backward IAT statistics). Fifteen further features are treated as unchangeable. The record reconstruction and TTL features of the source do not exist in CICFlowMeter records and are not used.
+
+\paragraph{PGD-AT.} An increase-only attack $x'=x\exp(d)$ with $d\in[0,\log 5]$, projected onto the feasible box with a 1500-byte length cap and recomputed dependent features, 10 signed steps against a multilayer perceptron. XGBoost is trained on clean rows plus attack copies of 2,000 training attack flows per family.
+
+\paragraph{Noise-A and Noise-S.} Each controllable quantity is multiplied by an independent factor from $U(1,m)$, with $m$ drawn from $\{1.5,2,5\}$ per row. Noise-A adds 2,000 noisy attack copies per family; Noise-S adds the same number of noisy benign copies as well.
+
+\paragraph{Removal.} The perturbability of a feature is the share of 2,000 training flows whose value the training attackers change, averaged over the 21 budgets. Features above the median are removed. The score is computed separately for each choice of training attackers, from training flows only.
+
+\paragraph{Surrogate.} XGBoost with three classes (benign, attack, attack with perturbed manipulable features); the alert score is the logit of one minus the benign probability. Manipulable features are those above the median of a variance-based evasion potential under budget noise.
+
+\paragraph{Symmetric.} Adds 2,000 attack copies per family and the same number of benign copies, half from each training attacker, at random budgets.
+
+\paragraph{Combined.} Monotone constraint as in Monotone; for each training attack flow, the copy with the lowest undefended score over the training attackers at $m=5$; the same number of benign copies at random budgets; and the threshold
+\begin{equation}
+\tau = \max\Bigl( q(\mathrm{cal}),\ \max_{g \in T} q\bigl(g(\mathrm{cal})\bigr) \Bigr),
+\end{equation}
+where $q$ is the split-conformal threshold at FPR $10^{-3}$, $\mathrm{cal}$ the benign calibration flows and $T$ the training attackers.
+
+\section{Pre-registration and ablations}
+\label{app:prereg}
+
+The hypotheses, metrics and statistics were fixed before the 10-seed runs (repository commit 6a9d7ab), with an amendment before the runs that fixed defects found on two pilot seeds, the most important being that the perturbability score of Removal had seen the held-out attacker. The primary hypothesis H1 stated that Combined exceeds the best other defence in held-out recall by at least 0.05, tested with a one-sided Wilcoxon signed-rank test over seeds. H1 was not supported ($p=1$), so the later hypotheses were not tested. Table~\ref{tab:ablation} gives the ablations of Combined and the effect of its threshold rule on the other defences; they are descriptive. Most of the gap to Removal comes from Combined's strict threshold.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablations (held-out worst-case recall, 10 seeds unless stated). ``Calibrated'': threshold set on benign flows altered by the training attackers, as in Combined.}
+\label{tab:ablation}
+\footnotesize
+\begin{tabular}{lc}
+\toprule
+Variant & Held-out WCR \\
+\midrule
+Combined & 0.446 \\
+Combined, ordinary threshold & 0.611 \\
+Combined, no monotone constraint & 0.382 \\
+Combined, plain union of copies & 0.415 \\
+Combined, attack copies only & 0.079 \\
+Removal, calibrated (8 seeds) & 0.591 \\
+Removal & 0.699 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Other model families, the Wednesday capture and dataset screening}
+\label{app:families}
+
+Table~\ref{tab:families} repeats the main comparison for three further model families with a reduced set of defences, and for XGBoost on the Wednesday capture of CIC-IDS2017. Combined is below the best defence in every case.
+
+\begin{table}[htbp]
+\centering
+\caption{Held-out worst-case recall of the best defence and of Combined (10 seeds). LightGBM and CatBoost ran Monotone, Noise-S and Symmetric; the MLP ran PGD-AT, Noise-S and Symmetric.}
+\label{tab:families}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccc}
+\toprule
+Model & Best & WCR & Combined & Diff. \\
+\midrule
+LGBM (Tue/Fri) & Symmetric & 0.593 & 0.450 & $-0.143$ \\
+CatB. (Tue/Fri) & Symmetric & 0.597 & 0.296 & $-0.301$ \\
+MLP (Tue/Fri) & Symmetric & 0.393 & 0.334 & $-0.060$ \\
+XGB (Wed) & Noise-S & 0.899 & 0.645 & $-0.254$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nine packet sources were screened for labels, attack-family sizes, benign volume (at least $10^4$ benign test flows for FPR $10^{-3}$) and whether features that no attacker can change already separate the classes. CIC-IDS2017 Tuesday and Friday is the primary study. CIC-IDS2017 Wednesday passes all screens and gives a partial replication. TON\_IoT and CTU-13 are inconclusive; CIC-IDS2017 Thursday, HIKARI-2021, a Zenodo capture (record 24560977) and CIC-IoT2023 fail the label or size screens. CSE-CIC-IDS2018 is separable on unchangeable features alone, so every defence looks robust on it and it cannot rank defences.

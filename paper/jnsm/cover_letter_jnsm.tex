@@ -1,0 +1,29 @@
+\documentclass[10pt]{letter}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\signature{Quang-Vinh Dang\\British University Vietnam\\Hung Yen, Vietnam\\vinh.dq4@buv.edu.vn\\ORCID: 0000-0002-3877-8024}
+\date{\today}
+\begin{document}
+\begin{letter}{The Editors-in-Chief\\Journal of Network and Systems Management}
+\opening{Dear Editors,}
+
+On behalf of my co-authors, I submit the manuscript \emph{``Which Flow Features Can a Client-Side Attacker Change? A Packet-Level Analysis of Defences for Machine-Learning Intrusion Detection''} for consideration in the \emph{Journal of Network and Systems Management}. The manuscript was transferred from the \emph{International Journal of Information Security}, where the editor found the topic relevant but the presentation unclear. We have rewritten it completely around three explicit questions and answers.
+
+Flow-based intrusion detectors are part of the monitoring stack that network operators run, and recent defences make them robust to evasion by deciding which flow features an attacker can change. The manuscript shows that this decision, usually made feature by feature, misses what a client that only controls its own packets can change once the flow extractor and its timeouts are taken into account. Its findings are:
+\begin{itemize}
+\item On CIC-IDS2017 captures, such a client changes 62 of 76 flow features; 25 of them change only indirectly, mostly because a delay makes the extractor split the flow at its 120\,s timeout.
+\item Under attackers they were not trained on, none of eight defence configurations keeps false alarms on altered benign traffic at the $10^{-3}$ target. Defences trained without a packet-level attacker lose the most recall against one, and the defence with the highest recall raises 4.3 times the undefended model's false alarms through the indirectly changed features.
+\item The practical consequence for operators: the attacker's reach should be derived from packets with the detector's own extractor, extractor timeouts should be treated as security parameters, and false alarms should be measured on benign traffic altered at the packet level.
+\end{itemize}
+
+The work addresses the management of network monitoring systems: how an extractor configuration and an operating point shape what a detector can be trusted with. The defence evaluation was pre-registered; the analyses that explain it are reported as exploratory. The code, the pre-registration and all result files are publicly available at \texttt{https://github.com/vinhqdang/intrusion\_detection}, and all datasets are public.
+
+This manuscript is original, has not been published, and is not under consideration by any other journal or conference. All three authors (Quang-Vinh Dang, Dat Le and Minh Ngoc Dinh) have approved the submission, and I act as corresponding author. We have no competing interests to declare, and the work received no specific funding. The use of generative AI tools to support coding and the editing of the text is documented in the Methods section and in the Statements and Declarations, as the journal requires.
+
+Thank you for considering this submission.
+
+\closing{Sincerely,}
+\end{letter}
+\end{document}

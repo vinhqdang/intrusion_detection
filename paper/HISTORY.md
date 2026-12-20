@@ -106,6 +106,17 @@
   of the art. The editor called the problem relevant. A transfer to another Springer journal was offered (journal
   not named in the email).
 
+## 2026-12-20: rewritten for the Journal of Network and Systems Management (not yet submitted)
+
+- Springer transfer options: Scientific Reports, J. Supercomputing, JNSM, JCEN, Discover Computing, Discover Applied
+  Sciences. JNSM chosen (flow monitoring and operations fit).
+- Complete rewrite in `paper/jnsm/` for clarity: three questions (which features can a client reach; what this means
+  for defences; what operators should do), each answered in plain words before the evidence; attacker and defence
+  names in words (Scale, Add, Packet, Burst; Monotone, Removal, Symmetric, Combined); pre-registration, ablations and
+  model families moved to the appendix; NetFlow/IPFIX timeouts discussed; 13 pages.
+- New title: "Which Flow Features Can a Client-Side Attacker Change? A Packet-Level Analysis of Defences for
+  Machine-Learning Intrusion Detection". Package in `paper/jnsm/submission/`.
+
 ## Lessons
 
 - State the novelty against the closest prior work early and explicitly, as a contrast table in the introduction; listing findings is not enough.
