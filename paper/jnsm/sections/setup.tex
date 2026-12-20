@@ -52,4 +52,12 @@ A feature is \emph{changed} by an attacker if the attacker changes its value on 
 
 To find the mechanism behind each coupled feature, we apply one packet action at a time to the same flows. A coupled feature is labelled \emph{insertion} if inserting acknowledgements changes it, \emph{shift} if delays change it on flows that stay shorter than 120\,s, and \emph{cut} if delays change it on flows that the extractor splits at 120\,s.
 
+\subsection{Additional analyses}
+\label{sec:extensions}
+
+Three further analyses test whether the reach map generalises and whether it is useful; none was pre-registered.
+\emph{Other captures:} the reach measurement is repeated on CIC-IDS2017 Wednesday and on CSE-CIC-IDS2018 with the same extractor and attackers (five seeds each).
+\emph{Timeouts:} the reach measurement is repeated under 12 extractor configurations that vary the flow or active timeout (15 to 1800\,s), the activity timeout (1 to 15\,s) and a NetFlow-style inactive timeout (none, 15\,s or 60\,s). Clean and altered flows are re-extracted from the same packets under each configuration; for five configurations the undefended detector and Monotone are also retrained on the re-extracted flows and attacked by Packet and Burst (three seeds).
+\emph{Packet-derived defences:} Removal, Symmetric and Combined are rebuilt with their knowledge of the attacker taken from a different source: from Scale and Add (the feature-space source, as in the main evaluation's fold that holds out Packet), from Packet alone (the packet source), or from all three (both sources). Monotone is rebuilt with the packet source by dropping from its constraint set every feature that Packet decreases on more than 0.1\% of flows. Every variant is attacked by all four attackers, with Burst unseen by all of them (ten seeds).
+
 \paragraph{Implementation and tool use.} The code, the result files and the pre-registration are public at \url{https://github.com/vinhqdang/intrusion_detection}. Generative AI tools were used to support code writing and the editing of the text. The research ideas, the study design and the interpretation of the results are the authors' own. The authors reviewed all code, checked every reported number against the result files, and take full responsibility for the article.

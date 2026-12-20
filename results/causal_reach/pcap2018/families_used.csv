@@ -1,0 +1,10 @@
+family,rows_after_dedup,evaluated,reason
+FTP-BruteForce,0,False,fewer than 500 rows after dedup
+SSH-Bruteforce,94207,True,
+GoldenEye,26860,True,
+Slowloris,5015,True,
+SlowHTTPTest,0,False,fewer than 500 rows after dedup
+BruteForce-Web,268,False,fewer than 500 rows after dedup
+BruteForce-XSS,117,False,fewer than 500 rows after dedup
+SQLInjection,53,False,fewer than 500 rows after dedup
+Bot,142925,True,

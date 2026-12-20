@@ -1,7 +1,7 @@
 \section{Q1: What the Client Reaches}
 \label{sec:reach}
 
-\paragraph{Answer.} A client that only delays, pads and inserts its own packets changes 62 of the 76 flow features. Thirty-seven are direct: the feature-space attackers change them too. Twenty-five are coupled: they change only when the flow is re-extracted from packets. The remaining 14 are unreachable, and nine of those are constant in this data. The counts depend on the threshold for ``changed'' (0.1\% of flows): at 1\% the client changes 59 features, of which 22 coupled, and at 5\% it changes 51, of which 14 coupled.
+\paragraph{Answer.} A client that only delays, pads and inserts its own packets changes 62 of the 76 flow features. Thirty-seven are direct: the feature-space attackers change them too. Twenty-five are coupled: they change only when the flow is re-extracted from packets. The remaining 14 are unreachable, and nine of those are constant in this data. The counts depend on the threshold for ``changed'' (0.1\% of flows): at 1\% the client changes 58 features, of which 21 coupled, and at 5\% it changes 45, of which 8 coupled; the 37 direct features stay direct at every threshold. The same classes hold for 75 and 73 of the 76 features on two further captures (Section~\ref{sec:othercaps}), and the number of coupled features is set by the extractor's timeouts: a NetFlow-style inactive timeout keeps 24 of them even with a 30-minute active timeout (Section~\ref{sec:timeouts}).
 
 \paragraph{The coupled features.} Table~\ref{tab:reach} groups the 25 coupled features by mechanism. Most of them (16) change only through the flow cut. When the added delay makes a connection longer than the 120\,s flow timeout, the extractor ends the flow, and the scored record loses the server packets, server bytes and closing flags that arrive later. The other nine change through more than one mechanism, and the cut is always among them. Two server timing features also change on flows that are not cut, because the server's replies move with the delayed client packets. The ACK count also changes through inserted acknowledgements. The six active and idle features change through all three: a delay can open a gap longer than the 5\,s activity timeout, and an inserted packet can close one.
 
@@ -26,6 +26,75 @@ insertion, shift, cut & Active Std, Active Min, Idle Mean, Idle Std, Idle Max, I
 
 \paragraph{Benign and attack flows are reached differently.} The cut features change on up to 6.8\% of benign flows but on at most 0.6\% of attack flows. Long benign sessions are the flows that a delay pushes past the timeout; short attack connections rarely are. The insertion and shift features behave the other way: the ACK count changes on 57.2\% of attack flows and Bwd IAT Std on 55.8\%, because a regular, short attack flow is easy to disturb with one extra packet or one long gap. For a defender this means that the coupled features offer the attacker a route to evasion and, on benign traffic, a route to false alarms.
 
-\paragraph{Fixed features are not fixed.} The Monotone defence treats 15 features as unchangeable: the server's packet counts and sizes, the SYN, FIN and RST counts, the initial window sizes and the minimum forward segment size. Twelve of them are coupled, all through the flow cut; the other three (SYN Flag Count and the two initial window sizes) are unreachable under our threat model. Two of its 15 monotone features, Bwd IAT Min and ACK Flag Count, are coupled as well. As a result its monotonicity can be violated. We counted the attacker's search states in which a monotone feature decreases. On Tuesday and Friday this happens in 0.14\% of states under Packet (at most 4.3\% for one budget) and 0.04\% under Burst; on the Wednesday capture of CIC-IDS2017, whose denial-of-service flows are long, it happens in 28\% of states under both. It never happens under the feature-space attackers. The certificate holds for the attacker it was designed against and can fail for a client that writes packets, how often depending on the traffic.
+\paragraph{Fixed features are not fixed.} The Monotone defence treats 15 features as unchangeable: the server's packet counts and sizes, the SYN, FIN and RST counts, the initial window sizes and the minimum forward segment size. Twelve of them are coupled, all through the flow cut; the other three (SYN Flag Count and the two initial window sizes) are unreachable on Tuesday and Friday under our threat model. Two of its 15 monotone features, Bwd IAT Min and ACK Flag Count, are coupled as well. As a result its monotonicity can be violated. We counted the attacker's search states in which a monotone feature decreases. On Tuesday and Friday this happens in 0.14\% of states under Packet (at most 4.3\% for one budget) and 0.04\% under Burst; on the Wednesday capture of CIC-IDS2017, whose denial-of-service flows are long, it happens in 28\% of states under both. It never happens under the feature-space attackers. The certificate holds for the attacker it was designed against and can fail for a client that writes packets, how often depending on the traffic.
 
 \paragraph{What remains unreachable.} Nine of the 14 unreachable features (the three URG features and six bulk-transfer features) are constant in this data. The other five are the SYN, CWE and ECE flag counts and the two initial window sizes. Our threat model keeps the client's socket options fixed; a client that also chose its initial window would leave even fewer features out of reach.
+
+\subsection{The reach map holds on other captures}
+\label{sec:othercaps}
+
+The counts above come from one capture. We repeated the measurement on the Wednesday capture of CIC-IDS2017, whose attacks are four denial-of-service tools, and on six days of CSE-CIC-IDS2018, recorded on a different testbed with partly different attacks (Appendix~\ref{app:families}). The extractor and the attackers are unchanged. On Wednesday, 75 of the 76 features fall in the same class as on Tuesday and Friday: 37 direct, 26 coupled and 13 unreachable. The one difference is the SYN flag count, which the cut changes on a small share of Wednesday flows and which therefore becomes coupled. On CSE-CIC-IDS2018, 73 features agree: 37 direct, 24 coupled and 15 unreachable. The SYN flag count again becomes coupled, and the minimum backward packet length and the minimum forward segment size become unreachable, because the Packet attacker changes them on fewer than 0.1\% of the flows of that capture. The direct class is identical on all three captures, and in every capture the cut is the main mechanism (15 to 17 of the coupled features). On these three captures, all from CIC testbeds, the reach map therefore depends on the extractor and the client's actions more than on the capture.
+
+\subsection{The timeouts decide the reach}
+\label{sec:timeouts}
+
+Most coupled features exist because of a timeout, and timeouts are configuration. CICFlowMeter uses a 120\,s flow timeout; NetFlow and IPFIX exporters use an active timeout, which plays the same role, and an inactive timeout, which ends a flow after a silent gap~\cite{hofstede2014}. Vendors and operators choose different values, and these choices change the flow records that analysis sees~\cite{velan2020}. We therefore recomputed the reach map under 12 configurations of our extractor, some of which add a NetFlow-style inactive timeout. They emulate exporter timeouts; they do not reproduce other parts of an exporter, such as flag-based expiry, cache pressure, sampling or its feature set. Each configuration re-extracts both the clean and the altered flows from the same packets; at the CICFlowMeter setting the re-extracted features equal the original ones on all 623,253 flows. For active timeouts above 120\,s the clean flows are those of the original extraction, so the comparison isolates what the attacker can change, not what a longer timeout would have merged in a new capture.
+
+\begin{table}[tp]
+\centering
+\caption{Reach of the client under extractor timeouts (5 seeds, 0.1\% threshold). T: flow or active timeout; A: CICFlowMeter activity timeout; I: inactive timeout (none in CICFlowMeter). Dir., Coup., Unr.: number of direct, coupled and unreachable features. Fixed: coupled features among the 15 that Monotone treats as unchangeable. Cut (\%): share of benign and of attack flows that end earlier after the Packet attacker's changes than in the clean re-extraction, at a random budget. Activity timeouts of 1\,s and 15\,s give the same classes as 5\,s.}
+\label{tab:timeouts}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+T (s) & A (s) & I (s) & Dir. & Coup. & Unr. & Fixed & \multicolumn{2}{c}{Cut (\%)} \\
+ & & & & & & & Ben. & Att. \\
+\midrule
+15 & 5 & -- & 37 & 25 & 14 & 12 & 10.0 & 19.0 \\
+30 & 5 & -- & 37 & 24 & 15 & 11 & 8.4 & 7.9 \\
+60 & 5 & -- & 37 & 24 & 15 & 11 & 7.6 & 2.8 \\
+120 & 5 & -- & 37 & 25 & 14 & 12 & 6.8 & 0.5 \\
+300 & 5 & -- & 37 & 23 & 16 & 10 & 2.2 & 0.0 \\
+1800 & 5 & -- & 37 & 9 & 30 & 0 & 0.0 & 0.0 \\
+\midrule
+60 & 5 & 15 & 37 & 24 & 15 & 11 & 7.9 & 11.6 \\
+120 & 5 & 15 & 37 & 24 & 15 & 11 & 7.7 & 11.3 \\
+1800 & 5 & 15 & 37 & 24 & 15 & 11 & 7.5 & 11.3 \\
+1800 & 5 & 60 & 37 & 24 & 15 & 11 & 3.2 & 1.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:timeouts} gives three results.
+
+\emph{A flow timeout removes the cut only when it is far longer than the connections.} Between 15\,s and 300\,s the client reaches 23 to 25 coupled features. At 1800\,s the cut disappears, and with it all 16 cut-only features, including all 12 features that Monotone treats as fixed. The nine coupled features that remain change through the server's shifted replies and through inserted packets.
+
+\emph{A shorter timeout makes attack flows easier to cut.} At 15\,s the delays cut 19\% of altered attack flows; at 120\,s, 0.5\%.
+
+\emph{An inactive timeout brings the cut back.} With a 15\,s inactive timeout, the client again reaches 24 coupled features even with a 30-minute active timeout, because one delay longer than 15\,s ends the flow. Inserted packets now matter too: a client that sends extra packets during a silent period keeps the flow open, so 22 of the 24 coupled features change through insertion as well as through the cut. A 60\,s inactive timeout reduces the share of cut flows but not the number of coupled features.
+
+The timeouts also change what the detectors do. We retrained the undefended detector and Monotone on the flows of five configurations and attacked them with Packet and Burst (Table~\ref{tab:timeoutdet}). Worst-case recall moves little: between 0.18 and 0.21 for the undefended detector and between 0.25 and 0.30 for Monotone. The false alarms of the undefended detector on altered benign traffic are higher with a 30\,s timeout or a 15\,s inactive timeout ($2.6$ to $3.4\times10^{-3}$) than with the 120\,s or 300\,s timeout ($1.5$ to $1.6\times10^{-3}$); the standard deviation over the three seeds is 0.5 to $1.1\times10^{-3}$. Monotone's false alarms vary between configurations by less than their seed-to-seed spread (1.6 to $2.1\times10^{-3}$), so we draw no conclusion for it. Both the clean and the altered flows change with the configuration, so these differences cannot be attributed to the cut alone.
+
+\begin{table}[tp]
+\centering
+\caption{Detectors retrained under five extractor configurations (three seeds, FPR $10^{-3}$ on clean traffic). WCR: worst-case recall over greedy and strong search and 21 budgets. FPR: the larger of the mean altered-benign FPRs under Packet and Burst ($\times10^{-3}$); the seed standard deviation is 0.5 to 1.1 for Undefended and 1.6 to 2.1 for Monotone. T: flow or active timeout; I: inactive timeout; the first row is the CICFlowMeter setting.}
+\label{tab:timeoutdet}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Undefended} & \multicolumn{3}{c}{Monotone} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Config. & Packet & Burst & FPR & Packet & Burst & FPR \\
+\midrule
+T 120\,s & 0.176 & 0.176 & 1.6 & 0.300 & 0.276 & 4.8 \\
+T 30\,s & 0.185 & 0.191 & 2.6 & 0.271 & 0.257 & 7.4 \\
+T 300\,s & 0.176 & 0.176 & 1.5 & 0.302 & 0.276 & 4.8 \\
+T 60\,s, I 15\,s & 0.196 & 0.211 & 3.4 & 0.273 & 0.249 & 5.0 \\
+T 1800\,s, I 15\,s & 0.185 & 0.205 & 3.1 & 0.270 & 0.265 & 4.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Neither inactive timeout we tried, 15\,s or 60\,s, reduced the number of coupled features, and an inactive timeout is the usual way for exporters to expire idle flows~\cite{hofstede2014}. The set of features a client can reach therefore depends on the timeout configuration, and it should be recomputed whenever the timeouts change.

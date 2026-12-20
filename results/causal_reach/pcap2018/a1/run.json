@@ -1,0 +1,37 @@
+{
+  "analysis": "a1",
+  "settings": {
+    "dataset": "pcap2018",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "seeds_done": [
+    {
+      "seed": 0,
+      "seconds": 10.3
+    },
+    {
+      "seed": 1,
+      "seconds": 8.7
+    },
+    {
+      "seed": 2,
+      "seconds": 10.7
+    },
+    {
+      "seed": 3,
+      "seconds": 10.8
+    },
+    {
+      "seed": 4,
+      "seconds": 10.0
+    }
+  ],
+  "total_seconds": 50.5,
+  "wall_seconds_this_call": 50.5
+}

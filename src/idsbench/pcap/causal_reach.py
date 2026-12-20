@@ -655,6 +655,7 @@ def main(argv=None):
     ap.add_argument("analysis", choices=ANALYSES)
     ap.add_argument("--seeds", default=None, help="e.g. 0-4 (defaults: a1 0-4, a3 0-2, a4 0-4)")
     ap.add_argument("--out", default=str(OUT_DEFAULT))
+    ap.add_argument("--dataset", default=DATASET, help="pcap2017 (primary), cicids2017_wed or pcap2018 (a1 only)")
     ap.add_argument("--resume", action="store_true", help="keep the finished seeds of an interrupted run")
     ap.add_argument("--n-flows", type=int, default=E4_FLOWS, help="E4 flows per family (a4)")
     ap.add_argument("--n-aug", type=int, default=2000, help="augmentation copies (a3, a4)")
@@ -683,14 +684,18 @@ def main(argv=None):
 
     _mutation.STRONG_LEVELS = STRONG_LEVELS
     _mutation.STRONG_RESTARTS = STRONG_RESTARTS
-    cache, _, fams, _, _ = load_dataset(DATASET)
+    dataset = args.dataset
+    if dataset != DATASET and args.analysis != "a1":
+        raise SystemExit("--dataset other than pcap2017 is supported for a1 only")
+    cache, _, fams, _, _ = load_dataset(dataset)
     used, table, view, X, label = analysis_families(cache, fams)
     table.to_csv(out / "families_used.csv", index=False)
-    log(f"[{args.analysis}] {DATASET}: families {', '.join(used)}; rows {len(X)}")
+    log(f"[{args.analysis}] {dataset}: families {', '.join(used)}; rows {len(X)}")
 
     if args.analysis == "a1":
-        write_mono_p(out)
-        drive("a1", out, seeds, args.resume, {"dataset": DATASET, "seeds": seeds},
+        if dataset == DATASET:
+            write_mono_p(out)
+        drive("a1", out, seeds, args.resume, {"dataset": dataset, "seeds": seeds},
               lambda s: a1_seed(view, X, label, s), TABLES["a1"], after=a1_after)
     elif args.analysis == "a3":
         classes = read_classes(out)

@@ -1,0 +1,77 @@
+feature,class,mechanism,in_INVARIANT,in_MONO,share_P_benign,share_P_attack,share_P2_benign,share_P2_attack,share_G1_both,share_G2_both,n_seeds,classes_by_seed,mechanisms_by_seed
+Flow Duration,direct,-,False,True,0.40869999999999995,0.5581,0.4312,0.5581,0.5666,0.51345,5,direct|direct|direct|direct|direct,timing_shift+timing_cut|timing_shift|timing_shift|timing_shift|timing_shift+timing_cut
+Total Fwd Packets,direct,-,False,True,0.2048,0.5695,0.20470000000000002,0.5695,0.57105,0.57105,5,direct|direct|direct|direct|direct,count+timing_cut|count|count|count|count+timing_cut
+Total Backward Packets,unreachable,-,True,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Total Length of Fwd Packets,direct,-,False,True,0.5524,0.5386,0.42119999999999996,0.306,0.8455999999999999,0.5564,5,direct|direct|direct|direct|direct,length+timing_cut|length|length|length|length+timing_cut
+Total Length of Bwd Packets,unreachable,-,True,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Fwd Packet Length Max,direct,-,False,True,0.5394,0.5384,0.3795,0.2988,0.55545,0.52455,5,direct|direct|direct|direct|direct,length+timing_cut|length|length|length|length+timing_cut
+Fwd Packet Length Min,direct,-,False,False,0.35,0.0,0.11939999999999999,0.0,0.1839,0.1817,5,direct|direct|direct|direct|direct,length|length|length|length|length
+Fwd Packet Length Mean,direct,-,False,False,0.6475,0.8407,0.5246999999999999,0.6127,0.56245,0.8426,5,direct|direct|direct|direct|direct,count+length+timing_cut|count+length|count+length|count+length|count+length+timing_cut
+Fwd Packet Length Std,direct,-,False,False,0.5402,0.8407,0.4194,0.7227,0.38839999999999997,0.75325,5,direct|direct|direct|direct|direct,count+length+timing_cut|count+length|count+length|count+length|count+length+timing_cut
+Bwd Packet Length Max,unreachable,-,True,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Bwd Packet Length Min,unreachable,-,True,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Bwd Packet Length Mean,unreachable,-,True,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Bwd Packet Length Std,unreachable,-,True,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Flow Bytes/s,direct,-,False,False,0.7522,0.8287000000000001,0.6708999999999999,0.7112,0.9773,0.8062999999999999,5,direct|direct|direct|direct|direct,length+timing_shift+timing_cut|length+timing_shift|length+timing_shift|length+timing_shift|length+timing_shift+timing_cut
+Flow Packets/s,direct,-,False,False,0.5189,0.8472,0.5414,0.8472,0.84595,0.82545,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Flow IAT Mean,direct,-,False,False,0.5189,0.8472,0.5414,0.8472,0.83525,0.82445,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Flow IAT Std,direct,-,False,False,0.5187,0.8472,0.5414,0.8472,0.5135,0.51345,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Flow IAT Max,direct,-,False,False,0.3184,0.6973,0.2844,0.7086,0.41150000000000003,0.41235,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Flow IAT Min,direct,-,False,False,0.1048,0.0388,0.09530000000000001,0.037,0.3076,0.3263,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift
+Fwd IAT Total,direct,-,False,True,0.42119999999999996,0.5581,0.4354,0.5581,0.5122500000000001,0.51345,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Fwd IAT Mean,direct,-,False,False,0.5189,0.8472,0.5414,0.8472,0.774,0.7752,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Fwd IAT Std,direct,-,False,False,0.33140000000000003,0.8472,0.33140000000000003,0.8472,0.40069999999999995,0.51345,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Fwd IAT Max,direct,-,False,False,0.4962,0.7085,0.4784,0.7089000000000001,0.5122500000000001,0.51345,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Fwd IAT Min,direct,-,False,False,0.301,0.13999999999999999,0.2738,0.11080000000000001,0.49474999999999997,0.51345,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Bwd IAT Total,direct,-,False,True,0.2123,0.5581,0.2097,0.5581,0.0,0.5093,5,direct|direct|direct|direct|direct,timing_shift+timing_cut|timing_shift|timing_shift|timing_shift|timing_shift+timing_cut
+Bwd IAT Mean,direct,-,False,True,0.2123,0.5581,0.2097,0.5581,0.0,0.5093,5,direct|direct|direct|direct|direct,timing_shift+timing_cut|timing_shift|timing_shift|timing_shift|timing_shift+timing_cut
+Bwd IAT Std,coupled,timing_shift,False,False,0.19690000000000002,0.5579000000000001,0.1943,0.5579000000000001,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,timing_shift+timing_cut|timing_shift|timing_shift|timing_shift|timing_shift+timing_cut
+Bwd IAT Max,direct,-,False,True,0.1921,0.4655,0.19319999999999998,0.5456,0.0,0.5093,5,direct|direct|direct|direct|direct,timing_shift+timing_cut|timing_shift|timing_shift|timing_shift|timing_shift+timing_cut
+Bwd IAT Min,coupled,timing_shift,False,True,0.0196,0.0041,0.017400000000000002,0.0041,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,timing_shift+timing_cut|timing_shift|timing_shift|timing_shift|timing_shift+timing_cut
+Fwd PSH Flags,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Bwd PSH Flags,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Fwd URG Flags,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Bwd URG Flags,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Fwd Header Length,direct,-,False,True,0.2048,0.5695,0.20470000000000002,0.5695,0.57105,0.57105,5,direct|direct|direct|direct|direct,count+timing_cut|count|count|count|count+timing_cut
+Bwd Header Length,unreachable,-,True,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Fwd Packets/s,direct,-,False,False,0.5189,0.8472,0.4968,0.6533,0.60935,0.6869,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Bwd Packets/s,direct,-,False,False,0.40679999999999994,0.5581,0.4293,0.5581,0.56565,0.5125,5,direct|direct|direct|direct|direct,timing_shift+timing_cut|timing_shift|timing_shift|timing_shift|timing_shift+timing_cut
+Min Packet Length,direct,-,False,False,0.33890000000000003,0.0,0.11539999999999999,0.0,0.17775,0.1817,5,direct|direct|direct|direct|direct,length|length|length|length|length
+Max Packet Length,direct,-,False,True,0.1517,0.027600000000000003,0.14689999999999998,0.027200000000000002,0.1332,0.07305,5,direct|direct|direct|direct|direct,length+timing_cut|length|length|length|length+timing_cut
+Packet Length Mean,direct,-,False,False,0.6481,0.8412000000000001,0.53,0.7232000000000001,0.84335,0.84315,5,direct|direct|direct|direct|direct,count+length+timing_cut|count+length|count+length|count+length|count+length+timing_cut
+Packet Length Std,direct,-,False,False,0.6479999999999999,0.8412000000000001,0.5294000000000001,0.7232000000000001,0.8416,0.8426500000000001,5,direct|direct|direct|direct|direct,count+length+timing_cut|count+length|count+length|count+length|count+length+timing_cut
+Packet Length Variance,direct,-,False,False,0.6479999999999999,0.8412000000000001,0.5294000000000001,0.7232000000000001,0.8416,0.8426500000000001,5,direct|direct|direct|direct|direct,count+length+timing_cut|count+length|count+length|count+length|count+length+timing_cut
+FIN Flag Count,unreachable,-,True,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+SYN Flag Count,unreachable,-,True,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+RST Flag Count,unreachable,-,True,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+PSH Flag Count,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+ACK Flag Count,coupled,count,False,True,0.20470000000000002,0.5695,0.20470000000000002,0.5695,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,count+timing_cut|count|count|count|count+timing_cut
+URG Flag Count,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+CWE Flag Count,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+ECE Flag Count,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Down/Up Ratio,direct,-,False,False,0.0796,0.0348,0.0796,0.0348,0.22749999999999998,0.22749999999999998,5,direct|direct|direct|direct|direct,count+timing_cut|count|count|count|count
+Average Packet Size,direct,-,False,False,0.6481,0.8412000000000001,0.53,0.7232000000000001,0.84335,0.84315,5,direct|direct|direct|direct|direct,count+length+timing_cut|count+length|count+length|count+length|count+length+timing_cut
+Avg Fwd Segment Size,direct,-,False,False,0.6475,0.8407,0.5246999999999999,0.6127,0.56245,0.8426,5,direct|direct|direct|direct|direct,count+length+timing_cut|count+length|count+length|count+length|count+length+timing_cut
+Avg Bwd Segment Size,unreachable,-,False,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Fwd Avg Bytes/Bulk,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Fwd Avg Packets/Bulk,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Fwd Avg Bulk Rate,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Bwd Avg Bytes/Bulk,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Bwd Avg Packets/Bulk,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Bwd Avg Bulk Rate,unreachable,-,False,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Subflow Fwd Packets,direct,-,False,True,0.2048,0.5695,0.20470000000000002,0.5695,0.57105,0.57105,5,direct|direct|direct|direct|direct,count+timing_cut|count|count|count|count+timing_cut
+Subflow Fwd Bytes,direct,-,False,True,0.5524,0.5386,0.42119999999999996,0.306,0.8455999999999999,0.5564,5,direct|direct|direct|direct|direct,length+timing_cut|length|length|length|length+timing_cut
+Subflow Bwd Packets,unreachable,-,True,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Subflow Bwd Bytes,unreachable,-,True,False,0.0001,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,timing_cut|-|-|-|timing_cut
+Init_Win_bytes_forward,unreachable,-,True,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Init_Win_bytes_backward,unreachable,-,True,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+act_data_pkt_fwd,direct,-,False,True,0.0001,0.0,0.0,0.0,0.55865,0.0,5,direct|direct|direct|direct|direct,timing_cut|-|-|-|timing_cut
+min_seg_size_forward,unreachable,-,True,False,0.0,0.0,0.0,0.0,0.0,0.0,5,unreachable|unreachable|unreachable|unreachable|unreachable,-|-|-|-|-
+Active Mean,direct,-,False,False,0.19039999999999999,0.5155000000000001,0.1664,0.4953,0.0,0.5093,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Active Std,coupled,count+timing_shift,False,False,0.12730000000000002,0.1052,0.1156,0.2113,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Active Max,direct,-,False,False,0.189,0.5155000000000001,0.1461,0.4899,0.0,0.5093,5,direct|direct|direct|direct|direct,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Active Min,coupled,count+timing_shift,False,False,0.1493,0.5152,0.09809999999999999,0.4952,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Idle Mean,coupled,count+timing_shift,False,False,0.20179999999999998,0.4617,0.2016,0.5105000000000001,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Idle Std,coupled,count+timing_shift,False,False,0.1295,0.1058,0.13269999999999998,0.21139999999999998,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Idle Max,coupled,count+timing_shift,False,False,0.1947,0.43979999999999997,0.1727,0.49050000000000005,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut
+Idle Min,coupled,count+timing_shift,False,False,0.1856,0.3971,0.1379,0.40679999999999994,0.0,0.0,5,coupled|coupled|coupled|coupled|coupled,count+timing_shift+timing_cut|count+timing_shift|count+timing_shift|count+timing_shift|count+timing_shift+timing_cut

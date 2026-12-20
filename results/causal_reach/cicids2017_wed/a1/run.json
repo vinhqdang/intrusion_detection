@@ -1,0 +1,37 @@
+{
+  "analysis": "a1",
+  "settings": {
+    "dataset": "cicids2017_wed",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "seeds_done": [
+    {
+      "seed": 0,
+      "seconds": 5.9
+    },
+    {
+      "seed": 1,
+      "seconds": 5.8
+    },
+    {
+      "seed": 2,
+      "seconds": 5.3
+    },
+    {
+      "seed": 3,
+      "seconds": 5.6
+    },
+    {
+      "seed": 4,
+      "seconds": 5.6
+    }
+  ],
+  "total_seconds": 28.2,
+  "wall_seconds_this_call": 28.1
+}

@@ -1,7 +1,7 @@
 \section{Q2: What the Missing Reach Does to Defences}
 \label{sec:defences}
 
-\paragraph{Answer.} Three results answer Q2. (i) Against attackers they were not trained on, no defence keeps the altered-benign FPR at the $10^{-3}$ target, and higher recall comes with more false alarms (F2, Section~\ref{sec:heldout}). (ii) Leaving the packet-level attacker out of training costs more recall than leaving out a feature-space attacker (F3, Section~\ref{sec:price}). (iii) A detector that keeps only the features a feature-space model calls safe is exposed through the coupled features, both in recall and in false alarms (F4, Sections~\ref{sec:fa} and~\ref{sec:ceiling}). We link (ii) and (iii) to the coupled features; (i) has other causes as well, since several defences exceed the target already under a feature-space attacker.
+\paragraph{Answer.} Four results answer Q2. (i) Against attackers they were not trained on, no defence keeps the altered-benign FPR at the $10^{-3}$ target, and higher recall comes with more false alarms (F3, Section~\ref{sec:heldout}). (ii) Leaving the packet-level attacker out of training costs more recall than leaving out a feature-space attacker (F4, Section~\ref{sec:price}). (iii) A detector that keeps only the features a feature-space model calls safe is exposed through the coupled features, both in recall and in false alarms (F5, Sections~\ref{sec:fa} and~\ref{sec:ceiling}). (iv) Rebuilding the defences from the packet-level attacker instead of the feature-space ones raises their worst-case recall against a second, unseen packet-level attacker by 0.17 to 0.40; a combined defence built from all three attackers keeps a worst-case recall of 0.639 or more against every attacker, with altered-benign FPR within the target (F6, Section~\ref{sec:pkdef}). Results (ii) to (iv) are consistent with the coupled features playing a role, but they do not isolate it; (i) has other causes as well, since several defences exceed the target already under a feature-space attacker.
 
 \subsection{Held-out evaluation}
 \label{sec:heldout}
@@ -122,6 +122,59 @@ Unreachable & 14 & -- & -- & -- & -- & -- & -- \\
 \end{table}
 
 A feature-space evaluation would report the 39-feature detector as fully robust at no clean cost. Against a client that writes packets it loses about half its recall and raises false alarms at five times the target.
+
+\subsection{Defences built from the packet-level reach}
+\label{sec:pkdef}
+
+If the coupled features are part of the problem, a defence that takes its knowledge of the attacker from packets should do better against a packet-level attacker it has not seen. We tested this by rebuilding four defences from three sources of knowledge (Section~\ref{sec:extensions}): the feature-space attackers Scale and Add, the packet-level attacker Packet alone, or all three. ``Knowledge'' means different things for different defences: the perturbability scores that Removal uses to select features, the attack and benign copies that Symmetric and Combined train on, the attackers whose altered benign traffic sets Combined's threshold, and Monotone's constraint set. Combined keeps its monotone constraint on the 15 increase-only features in every variant; only its copies and its threshold change. Burst, which no model sees, is the common test. Table~\ref{tab:pkdef} and Figure~\ref{fig:sources} give the results over ten seeds.
+
+\begin{table*}[tp]
+\centering
+\caption{Defences rebuilt from three sources of knowledge about the attacker (ten seeds, FPR $10^{-3}$ on clean traffic). Worst-case recall per attacker; an asterisk marks attackers that the variant used. Burst is unseen by every variant. FPR: the largest altered-benign FPR over the four attackers ($\times10^{-3}$).}
+\label{tab:pkdef}
+\footnotesize
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Defence & Knowledge from & Clean & Scale & Add & Packet & Burst & FPR \\
+\midrule
+Undefended & -- & 0.968 & 0.109 & 0.088 & 0.177 & 0.178 & 1.4 \\
+\midrule
+Monotone & Scale, Add & 0.968 & 0.302* & 0.168* & 0.298 & 0.277 & 4.0 \\
+ & Packet & \multicolumn{6}{c}{empty constraint set: identical to Undefended} \\
+\midrule
+Removal & Scale, Add & 0.965 & 0.965* & 0.965* & 0.523 & 0.491 & 5.7 \\
+ & Packet & 0.961 & 0.750 & 0.883 & 0.516* & 0.662 & 3.5 \\
+ & Scale, Add, Packet & 0.965 & 0.963* & 0.963* & 0.539* & 0.536 & 3.0 \\
+\midrule
+Symmetric & Scale, Add & 0.969 & 0.937* & 0.929* & 0.489 & 0.490 & 1.6 \\
+ & Packet & 0.969 & 0.444 & 0.555 & 0.851* & 0.874 & 3.1 \\
+ & Scale, Add, Packet & 0.969 & 0.940* & 0.897* & 0.915* & 0.930 & 2.9 \\
+\midrule
+Combined & Scale, Add & 0.957 & 0.855* & 0.708* & 0.339 & 0.315 & 0.9 \\
+ & Packet & 0.955 & 0.460 & 0.295 & 0.721* & 0.712 & 0.9 \\
+ & Scale, Add, Packet & 0.953 & 0.639* & 0.670* & 0.690* & 0.663 & 0.9 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/sources.pdf}
+\caption{Defences rebuilt from three sources of attacker knowledge, tested against the unseen Burst attacker (ten seeds). (a) Worst-case recall. (b) The largest altered-benign FPR over the four attackers; the dashed line is the $10^{-3}$ target.}
+\label{fig:sources}
+\end{figure*}
+
+Four results follow.
+
+\emph{Knowledge from one packet-level attacker transfers to another.} Taking the knowledge from Packet instead of from Scale and Add raises worst-case recall under Burst by 0.17 for Removal (95\% interval 0.09 to 0.25), by 0.38 for Symmetric (0.34 to 0.43) and by 0.40 for Combined (0.34 to 0.46). Packet and Burst differ in how they place delays and insertions but share the same action set and implementation, so this is transfer between two packet-level attackers of one threat model.
+
+\emph{Knowledge from packets alone does not cover feature-space changes.} The same variants lose 0.08 to 0.49 of recall against Scale and Add, which they never saw. Packet changes every direct feature, but not in the proportions that Scale and Add do; for Removal, its perturbability scores keep four direct features (among them the forward data-packet count and the down/up ratio) that Scale then exploits.
+
+\emph{The packet source cannot be used for monotone constraints.} Monotone needs features that the attacker can only increase. Under the 120\,s timeout, the cut lets Packet decrease each of the 15 monotone features on more than 0.1\% of flows, on every seed. A constraint set derived from packets is therefore empty, and the defence reduces to the undefended detector. The monotone certificate exists only for the feature-space attacker.
+
+\emph{Using both sources gives the most balanced defences.} Symmetric built from all three attackers keeps a worst-case recall of at least 0.89 against every attacker, including 0.93 under Burst, but raises $2.9\times10^{-3}$ false alarms on altered benign traffic. Combined built from all three keeps 0.639 or more against every attacker at an altered-benign FPR of at most $0.9\times10^{-3}$, for a clean recall of 0.953, 0.015 below the undefended detector. Among the rebuilt variants, it is the only one that stays within the false-alarm target on altered benign traffic for all four attackers while keeping more than half of its recall against each. Two qualifications apply: three of the four attackers are in its training set, and its threshold is calibrated on benign traffic altered by them, which is part of why its false alarms stay low and its clean recall is lower. Removal does not benefit from the second source in the same way: with all three attackers its median rule drops the 37 direct features and the ACK count and keeps the other 24 coupled features, much as with the feature-space source.
+
+In short, defences that learn from a packet-level attacker, re-extracted with the detector's own extractor, were substantially more robust to a second packet-level attacker they had not seen, and learning from both kinds of attacker gave the most balanced results. Whether this transfer extends to packet-level attackers with other actions remains open.
 
 \subsection{Robustness of the evaluation}
 \label{sec:checks}

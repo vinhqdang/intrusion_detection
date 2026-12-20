@@ -116,6 +116,13 @@
   model families moved to the appendix; NetFlow/IPFIX timeouts discussed; 13 pages.
 - New title: "Which Flow Features Can a Client-Side Attacker Change? A Packet-Level Analysis of Defences for
   Machine-Learning Intrusion Detection". Package in `paper/jnsm/submission/`.
+- Same day, before submission: the draft was judged too thin (diagnosis only). Three exploratory analyses added
+  (docs/jnsm_extensions.md): reach map on CIC-IDS2017 Wednesday and CSE-CIC-IDS2018 (75/76 and 73/76 classes agree);
+  12 extractor timeout configurations including NetFlow-style inactive timeouts (a 15 s inactive timeout keeps 24
+  coupled features even with a 30 min active timeout); defences rebuilt from packet-level vs feature-space attackers
+  (+0.17 to +0.40 worst-case recall under the unseen Burst attacker; Combined from all three attackers >= 0.639 on
+  every attacker within the 1e-3 altered-benign target). Related work expanded (53 references). A threshold-
+  sensitivity sentence was corrected (1%: 58 reachable / 21 coupled; 5%: 45 / 8). Manuscript now 17 pages.
 
 ## Lessons
 
